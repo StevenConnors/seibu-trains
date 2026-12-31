@@ -9,7 +9,7 @@ const stage = document.getElementById("fleet-stage");
 const visual = document.getElementById("fleet-visual");
 const canvas = document.getElementById("fleet-canvas");
 const posterLayer = document.getElementById("fleet-posters");
-const posterLinks = [...posterLayer.querySelectorAll(".fleet-poster")];
+const posterImage = document.getElementById("fleet-poster");
 const loading = document.getElementById("fleet-loading");
 const copy = document.querySelector(".fleet-copy");
 const countLabel = document.getElementById("fleet-count");
@@ -24,10 +24,16 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 const params = new URLSearchParams(window.location.search);
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
+if (MeshoptDecoder.supported && typeof MeshoptDecoder.useWorkers === "function" && typeof Worker === "function") {
+  try {
+    MeshoptDecoder.useWorkers(Math.min(2, Math.max(1, navigator.hardwareConcurrency || 2)));
+  } catch {}
+}
 const raycaster = new THREE.Raycaster();
-const angleStep = THREE.MathUtils.degToRad(7);
-const noseRadius = 75;
-const railLength = 52;
+const angleStep = THREE.MathUtils.degToRad(9);
+const noseRadius = 80;
+const railLength = 180;
+const groundSize = 340;
 const fallbackSize = { length: 41, height: 5.2, width: 2.95 };
 const paperColor = new THREE.Color(0xf4f2ea);
 const nightColor = new THREE.Color(0x101216);
@@ -46,6 +52,8 @@ const dimensions = trains.map(() => ({ ...fallbackSize }));
 const materialRecords = trains.map(() => []);
 const modelMeshes = trains.map(() => []);
 const prefetched = new Set();
+const loadTimeline = [];
+const pageStart = performance.now();
 const longTasks = [];
 let longTaskObserver;
 if (typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
@@ -62,7 +70,6 @@ let keyLight;
 let fillLight;
 let rimLight;
 let haloMaterial;
-let bedMaterial;
 let focusIndex = 0;
 let targetIndex = 0;
 let cameraIndex = 0;
@@ -74,8 +81,9 @@ let frameId = 0;
 let lastFrame = 0;
 let visible = true;
 let deferredStarted = false;
-let remainderStarted = false;
-let neighborPromise;
+let modelQueueStarted = false;
+let firstModelRendered = false;
+let initialMeasurement = Promise.resolve();
 let initialPromise;
 
 const requestedFocus = Number(params.get("focus"));
@@ -109,6 +117,19 @@ function applyMaterialRecord(record) {
   if (record.baseColor && material.color) {
     material.color.copy(record.baseColor).multiplyScalar(focused ? 1 : .66);
   }
+  let opacity = record.baseOpacity;
+  if (name === "window" && record.baseTransparent) opacity = .451 - nightMix * .182;
+  if (record.fadeOpacity < 1) {
+    if (!material.transparent) {
+      material.transparent = true;
+      material.needsUpdate = true;
+    }
+    material.depthWrite = false;
+  } else {
+    material.transparent = record.baseTransparent;
+    material.depthWrite = record.baseDepthWrite;
+  }
+  material.opacity = opacity * record.fadeOpacity;
   if (!material.emissive) return;
   if (name === "head" || name === "marker") {
     material.emissive.set(0xe5faff);
@@ -119,7 +140,6 @@ function applyMaterialRecord(record) {
   } else if (name === "window") {
     material.emissive.set(0xffc77b);
     material.emissiveIntensity = nightMix * .9;
-    if (material.transparent) material.opacity = .451 - nightMix * .182;
   } else if (name === "display") {
     material.emissiveIntensity = 1.7 + nightMix * 7;
   } else if (name === "destination") {
@@ -214,39 +234,55 @@ function addHeadlights(model, trainIndex) {
   void trainIndex;
 }
 
-function makeContactShadow(length, width) {
-  const plane = new THREE.Mesh(contactGeometry, contactMaterial);
-  plane.rotation.x = -Math.PI / 2;
-  plane.position.set(length * .52, -.012, 0);
-  plane.scale.set(length + 3, width + 1.3, 1);
-  plane.renderOrder = -1;
-  return plane;
-}
-
-const contactCanvas = document.createElement("canvas");
-contactCanvas.width = contactCanvas.height = 128;
-const contactContext = contactCanvas.getContext("2d");
-const contactGradient = contactContext.createRadialGradient(64, 64, 8, 64, 64, 64);
-contactGradient.addColorStop(0, "rgba(22,19,16,.44)");
-contactGradient.addColorStop(.52, "rgba(22,19,16,.22)");
-contactGradient.addColorStop(1, "rgba(22,19,16,0)");
-contactContext.fillStyle = contactGradient;
-contactContext.fillRect(0, 0, 128, 128);
-const contactTexture = new THREE.CanvasTexture(contactCanvas);
-contactTexture.colorSpace = THREE.SRGBColorSpace;
-const contactMaterial = new THREE.MeshBasicMaterial({
-  map: contactTexture,
+const ballastFadeCanvas = document.createElement("canvas");
+ballastFadeCanvas.width = ballastFadeCanvas.height = 256;
+const ballastFadeContext = ballastFadeCanvas.getContext("2d");
+const ballastFadeGradient = ballastFadeContext.createRadialGradient(128, 128, 0, 128, 128, 128);
+ballastFadeGradient.addColorStop(0, "#ffffffff");
+ballastFadeGradient.addColorStop(.65, "#ffffffff");
+ballastFadeGradient.addColorStop(1, "#000000ff");
+ballastFadeContext.fillStyle = ballastFadeGradient;
+ballastFadeContext.fillRect(0, 0, 256, 256);
+const ballastFade = new THREE.CanvasTexture(ballastFadeCanvas);
+ballastFade.minFilter = THREE.LinearFilter;
+const ballastGeometry = new THREE.PlaneGeometry(groundSize, groundSize);
+const ballastMaterial = new THREE.MeshStandardMaterial({
+  color: 0x898174,
+  roughness: 1,
+  alphaMap: ballastFade,
+  transparent: true,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+});
+const contactShadowCanvas = document.createElement("canvas");
+contactShadowCanvas.width = contactShadowCanvas.height = 128;
+const contactShadowContext = contactShadowCanvas.getContext("2d");
+const contactShadowGradient = contactShadowContext.createRadialGradient(64, 64, 8, 64, 64, 64);
+contactShadowGradient.addColorStop(0, "rgba(20,18,16,.38)");
+contactShadowGradient.addColorStop(.52, "rgba(20,18,16,.18)");
+contactShadowGradient.addColorStop(1, "rgba(20,18,16,0)");
+contactShadowContext.fillStyle = contactShadowGradient;
+contactShadowContext.fillRect(0, 0, 128, 128);
+const contactShadowTexture = new THREE.CanvasTexture(contactShadowCanvas);
+const contactShadowMaterial = new THREE.MeshBasicMaterial({
+  map: contactShadowTexture,
   transparent: true,
   depthWrite: false,
   toneMapped: false,
 });
-const contactGeometry = new THREE.PlaneGeometry(1, 1);
+const contactShadowGeometry = new THREE.PlaneGeometry(1, 1);
+
+function makeContactShadow(length, width) {
+  const shadow = new THREE.Mesh(contactShadowGeometry, contactShadowMaterial);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(length * .5, -.042, 0);
+  shadow.scale.set(length + 2, width + 1.2, 1);
+  shadow.renderOrder = -1;
+  return shadow;
+}
 
 function buildTracks() {
   const sleeperCount = Math.ceil(railLength / trackPitch);
-  const bedGeometry = new THREE.BoxGeometry(trackPitch + .08, .16, 3.55);
-  bedMaterial = new THREE.MeshStandardMaterial({ color: 0x898174, roughness: 1 });
-  const beds = new THREE.InstancedMesh(bedGeometry, bedMaterial, trains.length * sleeperCount);
   const sleeperGeometry = new THREE.BoxGeometry(.225, .12, 2.07);
   const sleeperMaterial = new THREE.MeshStandardMaterial({ color: 0x928977, roughness: .93 });
   const sleepers = new THREE.InstancedMesh(sleeperGeometry, sleeperMaterial, trains.length * sleeperCount);
@@ -257,6 +293,12 @@ function buildTracks() {
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
   const scale = new THREE.Vector3(1, 1, 1);
+  const ballast = new THREE.Mesh(ballastGeometry, ballastMaterial);
+  ballast.rotation.x = -Math.PI / 2;
+  ballast.position.set(0, -.24, 0);
+  ballast.receiveShadow = true;
+  ballast.renderOrder = -2;
+  scene.add(ballast);
   let instance = 0;
   for (let trackIndex = 0; trackIndex < trains.length; trackIndex++) {
     const angle = trackAngle(trackIndex);
@@ -266,29 +308,25 @@ function buildTracks() {
     const acrossZ = Math.sin(angle);
     rotation.setFromAxisAngle(up, -Math.PI / 2 + angle);
     for (let sleeperIndex = 0; sleeperIndex < sleeperCount; sleeperIndex++) {
-      const distance = (sleeperIndex + .5) * trackPitch;
-      position.set(origin.x + rear.x * distance, -.19, origin.z + rear.z * distance);
-      beds.setMatrixAt(instance, matrix.compose(position, rotation, scale));
-      position.y = -.105;
+      const distance = (sleeperIndex + .5) * trackPitch - 20;
+      position.set(origin.x + rear.x * distance, -.105, origin.z + rear.z * distance);
       sleepers.setMatrixAt(instance, matrix.compose(position, rotation, scale));
       instance++;
     }
     for (const side of [-trackRailOffset, trackRailOffset]) {
       position.set(
-        origin.x + rear.x * railLength * .5 + acrossX * side,
+        origin.x + rear.x * (railLength * .5 - 20) + acrossX * side,
         -.006,
-        origin.z + rear.z * railLength * .5 + acrossZ * side,
+        origin.z + rear.z * (railLength * .5 - 20) + acrossZ * side,
       );
       rails.setMatrixAt(trackIndex * 2 + (side > 0 ? 1 : 0), matrix.compose(position, rotation, scale));
     }
   }
-  beds.instanceMatrix.needsUpdate = true;
   sleepers.instanceMatrix.needsUpdate = true;
   rails.instanceMatrix.needsUpdate = true;
-  beds.receiveShadow = true;
   sleepers.receiveShadow = true;
   rails.receiveShadow = true;
-  scene.add(beds, sleepers, rails);
+  scene.add(sleepers, rails);
 }
 
 function loadSceneAssets() {
@@ -299,15 +337,47 @@ function loadSceneAssets() {
     new THREE.TextureLoader().loadAsync("/assets/ballast.webp"),
   ])).then(([hdr, gravel]) => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
-    scene.environment = hdr;
     gravel.wrapS = gravel.wrapT = THREE.RepeatWrapping;
     gravel.colorSpace = THREE.SRGBColorSpace;
     gravel.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-    gravel.repeat.set(7, 1.5);
-    bedMaterial.map = gravel;
-    bedMaterial.needsUpdate = true;
-    scheduleRender();
+    gravel.repeat.set(groundSize / 12, groundSize / 12);
+    uploadTexturesWhenIdle([hdr, gravel, ballastFade, contactShadowTexture, haloMaterial?.map], () => {
+      ballastMaterial.map = gravel;
+      ballastMaterial.needsUpdate = true;
+      scene.environment = hdr;
+      scheduleRender();
+    });
   }).catch(error => console.error("Could not load railway lighting or ballast.", error));
+}
+
+function uploadTexturesWhenIdle(textures, onComplete = () => {}) {
+  const queue = [...new Set(textures.filter(Boolean))];
+  let index = 0;
+  const uploadNext = () => {
+    if (index >= queue.length) {
+      onComplete();
+      return;
+    }
+    scheduleIdle(() => {
+      if (typeof renderer?.initTexture === "function") renderer.initTexture(queue[index]);
+      index++;
+      uploadNext();
+    }, 500);
+  };
+  uploadNext();
+}
+
+function uploadModelTexturesWhenIdle(model) {
+  if (typeof renderer?.initTexture !== "function") return;
+  const textures = new Set();
+  model.traverse(object => {
+    if (!object.isMesh) return;
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) {
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+    }
+  });
+  uploadTexturesWhenIdle([...textures]);
 }
 
 function recordMaterialLighting(model, index) {
@@ -327,11 +397,19 @@ function recordMaterialLighting(model, index) {
         name: material.name.toLowerCase(),
         focused: index === focusIndex,
         baseColor: material.color?.clone(),
+        baseOpacity: material.opacity,
+        baseTransparent: material.transparent,
+        baseDepthWrite: material.depthWrite,
+        fadeOpacity: 1,
       });
     }
   });
   materialRecords[index] = records;
   for (const record of records) applyMaterialRecord(record);
+}
+
+function setModelFade(index, opacity) {
+  for (const record of materialRecords[index]) record.fadeOpacity = opacity;
 }
 
 function setModelFocus(index, focused) {
@@ -352,21 +430,42 @@ function loadModel(index) {
     model.position.y -= bounds.min.y;
     model.position.z -= center.z;
     dimensions[index] = { length: size.x, height: size.y, width: size.z };
+    uploadModelTexturesWhenIdle(model);
     addHeadlights(model, index);
     recordMaterialLighting(model, index);
     const angle = trackAngle(index);
     const origin = trackOrigin(index, new THREE.Vector3());
     groups[index].position.copy(origin);
     groups[index].rotation.y = -Math.PI / 2 + angle;
+    const shouldFade = !reducedMotion;
+    groups[index].scale.setScalar(shouldFade ? .94 : 1);
+    groups[index].userData.fadeStart = performance.now();
+    groups[index].userData.fading = shouldFade;
+    setModelFade(index, shouldFade ? 0 : 1);
     groups[index].add(makeContactShadow(size.x, size.z));
     groups[index].add(model);
     scene.add(groups[index]);
-    posterLinks[index]?.classList.add("is-loaded");
+    if (shouldFade) setTimeout(() => {
+      if (!groups[index].userData.fading) return;
+      groups[index].userData.fading = false;
+      groups[index].scale.setScalar(1);
+      setModelFade(index, 1);
+      scheduleRender();
+    }, 400);
+    loadTimeline.push({ id: trains[index].id, livery: trains[index].livery, ms: Math.round(performance.now() - pageStart) });
+    document.documentElement.dataset.heroLoadTimeline = JSON.stringify(loadTimeline);
+    if (!firstModelRendered) {
+      firstModelRendered = true;
+      posterLayer.classList.add("is-loaded");
+      document.documentElement.dataset.fleetLoadPhase = "first-model-ready";
+    }
     if (focusIndex === index) loading.textContent = "";
     scheduleRender();
     return model;
   }).catch(error => {
     modelLoads.delete(index);
+    loadTimeline.push({ id: trains[index].id, failed: true, ms: Math.round(performance.now() - pageStart) });
+    document.documentElement.dataset.heroLoadTimeline = JSON.stringify(loadTimeline);
     if (focusIndex === index) loading.textContent = "[ MODEL UNAVAILABLE ]";
     throw error;
   });
@@ -381,7 +480,8 @@ function setOverlay(index, animate = true) {
   const train = trains[index];
   countLabel.textContent = `[ ${String(index + 1).padStart(2, "0")} / ${String(trains.length).padStart(2, "0")} ]`;
   seriesLabel.textContent = `${train.id} / SERIES`;
-  nameLabel.textContent = train.name[data.lang];
+  const displayName = train.name[data.lang];
+  nameLabel.textContent = data.lang === "en" ? displayName.replace(/\bseries\b/gi, "Series") : displayName;
   nicknameLabel.textContent = train.nickname[data.lang] || "";
   nicknameLabel.hidden = !train.nickname[data.lang];
   dossierLink.href = train.href;
@@ -392,7 +492,7 @@ function setOverlay(index, animate = true) {
     button.classList.toggle("is-current", selected);
     button.setAttribute("aria-current", String(selected));
   });
-  posterLinks.forEach((link, posterIndex) => link.classList.toggle("is-current", posterIndex === index));
+  if (!firstModelRendered) posterImage.src = train.poster;
   loading.textContent = renderer && !modelMeshes[index].length
     ? `[ ${data.lang === "en" ? "LOADING" : "読込中"} ${String(index + 1).padStart(2, "0")} / ${String(trains.length).padStart(2, "0")} ]`
     : "";
@@ -412,14 +512,14 @@ function fitSettings(indexValue) {
   const viewportWidth = visual.clientWidth || window.innerWidth;
   const aspect = camera.aspect;
   const mobile = viewportWidth < 640;
-  const sideAngle = THREE.MathUtils.degToRad(mobile ? 12 : 20);
+  const sideAngle = THREE.MathUtils.degToRad(mobile ? 18 : 20);
   const elevation = mobile ? .045 : .06;
   const horizontalFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
   const projectedWidth = length * Math.sin(sideAngle) + width * Math.cos(sideAngle);
   const projectedHeight = height * Math.cos(elevation) + length * Math.cos(sideAngle) * Math.sin(elevation);
-  const horizontalDistance = projectedWidth / (1.56 * Math.tan(horizontalFov / 2));
+  const horizontalDistance = projectedWidth / ((mobile ? 2 : 1.56) * Math.tan(horizontalFov / 2));
   const verticalDistance = projectedHeight / (1.62 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  const noseDistance = (length * .53 + 10) / Math.cos(sideAngle);
+  const noseDistance = mobile ? 0 : (length * .53 + 10) / Math.cos(sideAngle);
   const distance = Math.max(horizontalDistance, verticalDistance, noseDistance);
   cameraSettings.length = length;
   cameraSettings.height = height;
@@ -442,8 +542,9 @@ function cameraForIndex(indexValue) {
   const frontZ = -rearZ;
   const weight = Math.max(0, 1 - Math.abs(indexValue - Math.round(indexValue)));
   const roll = weight * 2;
-  const centerX = noseX - rearX * settings.length * .12 + frontX * roll;
-  const centerZ = noseZ - rearZ * settings.length * .12 + frontZ * roll;
+  const targetAlongTrack = settings.mobile ? settings.length * .3 : -settings.length * .12;
+  const centerX = noseX + rearX * targetAlongTrack + frontX * roll;
+  const centerZ = noseZ + rearZ * targetAlongTrack + frontZ * roll;
   const centerY = settings.height * .5;
   const sideX = -Math.cos(angle);
   const sideZ = Math.sin(angle);
@@ -515,6 +616,14 @@ function renderFrame(time) {
   cameraForIndex(cameraIndex);
   for (let index = 0; index < groups.length; index++) {
     if (!groups[index].parent) continue;
+    if (groups[index].userData.fading) {
+      const progress = Math.min(1, (performance.now() - groups[index].userData.fadeStart) / 400);
+      const eased = 1 - (1 - progress) ** 3;
+      groups[index].scale.setScalar(.94 + .06 * eased);
+      setModelFade(index, eased);
+      if (progress < 1) moving = true;
+      else groups[index].userData.fading = false;
+    }
     const angle = trackAngle(index);
     const noseX = noseRadius * Math.sin(angle);
     const noseZ = -noseRadius * Math.cos(angle);
@@ -553,7 +662,6 @@ function selectFocus(index, preserveTarget = false) {
   if (!preserveTarget) targetIndex = focusIndex;
   if (renderer) {
     loadModel(focusIndex).catch(error => console.error("Could not load the focused train.", error));
-    startRemainder();
   }
   scheduleRender();
 }
@@ -572,35 +680,79 @@ function focusFromCanvas(event) {
 }
 
 function scheduleIdle(callback, timeout = 1800) {
-  if ("requestIdleCallback" in window) window.requestIdleCallback(callback, { timeout });
-  else setTimeout(callback, Math.min(timeout, 900));
-}
-
-function adjacentIndices(index) {
-  return [index - 1, index + 1].filter(value => value >= 0 && value < trains.length);
-}
-
-function loadNeighbors() {
-  if (!neighborPromise) {
-    neighborPromise = Promise.allSettled(adjacentIndices(focusIndex).map(loadModel));
+  let called = false;
+  const run = () => {
+    if (called) return;
+    called = true;
+    callback();
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(run, { timeout });
+    setTimeout(run, timeout + 100);
+  } else {
+    setTimeout(run, Math.min(timeout, 900));
   }
-  return neighborPromise;
 }
 
-function startRemainder() {
-  if (remainderStarted || !renderer) return;
-  remainderStarted = true;
-  loadSceneAssets();
-  Promise.resolve(initialPromise).then(loadNeighbors).then(() => Promise.allSettled(
-    trains.map((_, index) => index).filter(index => !modelLoads.has(index)).map(loadModel),
-  ));
+function nextFrame() {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, 100);
+    requestAnimationFrame(finish);
+  });
+}
+
+function yieldToBrowser() {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, 300);
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(finish, { timeout: 200 });
+    } else {
+      requestAnimationFrame(finish);
+    }
+  });
+}
+
+async function loadRemainingHeroes() {
+  if (modelQueueStarted || !renderer) return;
+  modelQueueStarted = true;
+  document.documentElement.dataset.fleetLoadPhase = "queue-started";
+  for (let index = 0; index < trains.length; index++) {
+    const pending = modelLoads.get(index);
+    if (pending) {
+      await pending.catch(() => {});
+      continue;
+    }
+    document.documentElement.dataset.fleetLoadPhase = `loading-${trains[index].id}`;
+    await loadModel(index).catch(error => console.error(`Could not load ${trains[index].id}.`, error));
+    await yieldToBrowser();
+  }
+  await nextFrame();
+  await initialMeasurement;
+  publishLoadMetrics();
+  document.documentElement.dataset.fleetLoadPhase = "complete";
 }
 
 async function measureInitialLoad() {
   if (!params.has("measure")) return;
+  const initialTimeline = [...loadTimeline];
+  const initialCutoff = performance.now();
   await Promise.all([initialPromise, document.fonts?.ready]);
   const navigation = performance.getEntriesByType("navigation")[0];
-  const resources = performance.getEntriesByType("resource");
+  const resources = performance.getEntriesByType("resource").filter(item => item.startTime <= initialCutoff);
   const transferBytes = (navigation?.transferSize ?? 0) + resources.reduce((total, item) => total + item.transferSize, 0);
   const fontResources = resources.filter(item => /fonts\.(googleapis|gstatic)\.com/.test(item.name));
   const fontTransferBytes = fontResources.reduce((total, item) => total + (item.transferSize || item.encodedBodySize), 0);
@@ -613,15 +765,28 @@ async function measureInitialLoad() {
     longTaskCount: longTasks.length,
     longTaskTotalMs: Math.round(longTasks.reduce((total, duration) => total + duration, 0)),
     longTaskMaxMs: Math.round(Math.max(0, ...longTasks)),
+    modelLoadTimeline: initialTimeline,
   };
+  window.__fleetInitialMetric = metric;
   document.documentElement.dataset.startupMetric = JSON.stringify(metric);
+}
+
+function publishLoadMetrics() {
+  const metric = {
+    ...(window.__fleetInitialMetric ?? {}),
+    modelLoadTimeline: [...loadTimeline],
+    allLoadLongTaskCount: longTasks.length,
+    allLoadLongTaskTotalMs: Math.round(longTasks.reduce((total, duration) => total + duration, 0)),
+    allLoadLongTaskMaxMs: Math.round(Math.max(0, ...longTasks)),
+  };
+  window.__fleetLoadMetrics = metric;
+  document.documentElement.dataset.fleetLoadMetrics = JSON.stringify(metric);
 }
 
 function setFallback() {
   canvas.hidden = true;
   posterLayer.classList.add("is-fallback");
   posterLayer.removeAttribute("aria-hidden");
-  posterLinks.forEach(link => link.removeAttribute("tabindex"));
   loading.textContent = "";
 }
 
@@ -633,7 +798,6 @@ function initRenderer() {
     return;
   }
   posterLayer.setAttribute("aria-hidden", "true");
-  posterLinks.forEach(link => { link.tabIndex = -1; });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -745,7 +909,6 @@ function initializeInteraction() {
       setModelFocus(focusIndex, true);
       setOverlay(focusIndex);
       loadModel(focusIndex).catch(error => console.error("Could not load the focused train.", error));
-      startRemainder();
     }
     scheduleRender();
   }, { passive: false });
@@ -753,7 +916,6 @@ function initializeInteraction() {
     if (!gesture || gesture.id !== event.pointerId) return;
     if (gesture.mode === "horizontal") selectFocus(Math.round(targetIndex));
     else if (!gesture.mode && event.target === canvas) {
-      startRemainder();
       focusFromCanvas(event);
     }
     gesture = null;
@@ -775,17 +937,14 @@ if (renderer) {
   });
   initialPromise = loadModel(focusIndex);
   const startupPromise = initialPromise.then(async () => {
-    if (params.has("measure")) await measureInitialLoad();
-    scheduleIdle(() => {
-      loadSceneAssets();
-      loadNeighbors();
-    });
+    initialMeasurement = params.has("measure") ? measureInitialLoad() : Promise.resolve();
+    document.documentElement.dataset.fleetLoadPhase = "waiting-for-first-frame";
+    await nextFrame();
+    document.documentElement.dataset.fleetLoadPhase = "first-frame-rendered";
+    scheduleIdle(loadSceneAssets);
+    loadRemainingHeroes();
   });
   startupPromise.catch(error => console.error("Could not load the initial train.", error));
-  setTimeout(() => {
-    if (params.has("measure")) startupPromise.then(startRemainder);
-    else startRemainder();
-  }, 4000);
 
   const observer = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
@@ -798,5 +957,5 @@ if (renderer) {
     else scheduleRender();
   });
 } else {
-  posterLinks.forEach((link, index) => link.classList.toggle("is-current", index === focusIndex));
+  posterImage.src = trains[focusIndex].poster;
 }

@@ -183,6 +183,11 @@ function modelPath(file) {
   return file.startsWith("/") ? file : `/models/${file}`;
 }
 
+function localizedName(train, lang) {
+  const name = train.name[lang];
+  return lang === "en" ? name.replace(/\bseries\b/gi, "Series") : name;
+}
+
 function silhouette() {
   return `<svg class="train-silhouette" viewBox="0 0 360 132" role="img" aria-label="">
     <path d="M28 92V51c0-18 14-31 33-31h215c24 0 42 13 53 32l15 24v16H28Z" />
@@ -195,19 +200,12 @@ function posterFilename(hero) {
   return `${hero.split("/").at(-1).replace(/-hero\.glb$/, "")}.webp`;
 }
 
-function posterStrip(lang) {
-  const middle = (homeEntries.length - 1) / 2;
-  return homeEntries.map(({ train, livery, hero }, index) => {
-    const nickname = train.nickname[lang];
-    const title = [train.name[lang], nickname].filter(Boolean).join(" — ");
-    const href = `${trainPath(lang, train.id)}${livery ? `?livery=${encodeURIComponent(livery.id)}` : ""}`;
-    const offset = index - middle;
-    return `<a class="fleet-poster" data-poster-index="${index}" href="${href}" aria-label="${escapeHTML(title)}" style="--poster-left:${50 + offset * 15}%;--poster-top:${47 + Math.abs(offset) * 2.5}%;--poster-rotation:${offset * 2}deg"><img src="/posters/${posterFilename(hero)}" alt="" decoding="async"></a>`;
-  }).join("");
+function posterMarkup() {
+  return `<img class="fleet-poster" id="fleet-poster" src="/posters/001.webp" alt="" decoding="async">`;
 }
 
 function fleetIndex(lang) {
-  return homeEntries.map(({ train }, index) => `<button class="fleet-index-button ${index === 0 ? "is-current" : ""}" type="button" data-focus-index="${index}" aria-label="${String(index + 1).padStart(2, "0")} — ${escapeHTML(train.name[lang])}" aria-current="${index === 0 ? "true" : "false"}">${String(index + 1).padStart(2, "0")}</button>`).join("");
+  return homeEntries.map(({ train }, index) => `<button class="fleet-index-button ${index === 0 ? "is-current" : ""}" type="button" data-focus-index="${index}" aria-label="${String(index + 1).padStart(2, "0")} — ${escapeHTML(localizedName(train, lang))}" aria-current="${index === 0 ? "true" : "false"}">${String(index + 1).padStart(2, "0")}</button>`).join("");
 }
 
 function indexRows(lang) {
@@ -215,7 +213,7 @@ function indexRows(lang) {
     const nickname = train.nickname[lang];
     return `<a class="index-row" href="${trainPath(lang, train.id)}">
       <span class="index-number mono">${String(index + 1).padStart(2, "0")}</span>
-      <span class="index-title"><span class="index-series">${escapeHTML(train.name[lang])}</span>${nickname ? `<span class="index-nickname">${escapeHTML(nickname)}</span>` : ""}</span>
+      <span class="index-title"><span class="index-series">${escapeHTML(localizedName(train, lang))}</span>${nickname ? `<span class="index-nickname">${escapeHTML(nickname)}</span>` : ""}</span>
       <span class="index-arrow" aria-hidden="true">↗</span>
     </a>`;
   }).join("");
@@ -261,7 +259,7 @@ function buildHome(lang) {
     PREVIOUS: text.previous,
     NEXT: text.next,
     FLEET_COUNT: String(homeEntries.length).padStart(2, "0"),
-    FLEET_POSTERS: posterStrip(lang),
+    FLEET_POSTERS: posterMarkup(),
     FLEET_INDEX: fleetIndex(lang),
     INDEX_KICKER: text.indexKicker,
     INDEX_TITLE: text.indexTitle,
@@ -347,11 +345,11 @@ function buildTrain(train, lang) {
   const sourceList = train.sources.map(source => `<li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.title)} <span aria-hidden="true">↗</span></a></li>`).join("");
   const html = fill(templates.train, {
     LANG: lang,
-    TITLE: escapeHTML(`${train.nickname[lang] || train.name[lang]} — ${train.name[lang]} | Seibu trains`),
+    TITLE: escapeHTML(`${train.nickname[lang] || localizedName(train, lang)} — ${localizedName(train, lang)} | Seibu trains`),
     DESCRIPTION: escapeHTML(description),
     CANONICAL: canonical,
     OG_IMAGE: `${origin}/posters/${train.id}.webp`,
-    OG_ALT: escapeHTML([train.name[lang], train.nickname[lang]].filter(Boolean).join(" — ")),
+    OG_ALT: escapeHTML([localizedName(train, lang), train.nickname[lang]].filter(Boolean).join(" — ")),
     ALTERNATES: alternates(enPath, jaPath),
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
@@ -364,7 +362,7 @@ function buildTrain(train, lang) {
     PROGRESS: progress,
     ID: escapeHTML(train.id),
     ROUTE_LABEL: escapeHTML(text.routeLabel),
-    NAME: escapeHTML(train.name[lang]),
+    NAME: escapeHTML(localizedName(train, lang)),
     NICKNAME: escapeHTML(train.nickname[lang]),
     TAGLINE: escapeHTML(train.tagline[lang]),
     SCROLL_HINT: text.scrollHint,
