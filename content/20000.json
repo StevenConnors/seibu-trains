@@ -1,0 +1,191 @@
+{
+  "id": "20000",
+  "name": {
+    "en": "Seibu 20000 series",
+    "ja": "西武20000系"
+  },
+  "nickname": {
+    "en": "",
+    "ja": ""
+  },
+  "tagline": {
+    "en": "Smooth aluminium, a face framed in blue",
+    "ja": "なめらかなアルミ車体、青が縁取る顔"
+  },
+  "intro": {
+    "en": "Watch a 20000 series come into the platform. A thin blue outline follows the corners of the cab, while a deeper blue panel with horizontal ribs sits between the lamps. Above it, the wide windscreen and destination display occupy a single dark surround. The ribs stop at the nose: along the sides, a blue band and a fine white line run across smooth aluminium and four pairs of doors.\n\nThe 20000 series debuted in February 2000. Hitachi joined hollow aluminium extrusions by friction stir welding, a process that limited distortion in the lightweight body. The train also introduced a single-handle controller and exterior LED destination displays to Seibu’s commuter fleet.\n\nInside the first set, 20101F, blue bucket-shaped seats run along the walls above a tan floor. Later batches lowered the floor by 30 mm to make boarding easier. The ten-car train shown here wears the everyday silver-and-blue livery, with the full-colour displays fitted to 20101F in 2015.",
+    "ja": "ホームに入ってくる20000系を正面から見ると、細い青の縁取りが前面の丸みをなぞり、左右の灯具の間には横筋の入った青いパネルがあります。その上の黒い部分には、大きな前面窓と行先表示器。横に回ると車体はなめらかで、白い細線を添えた青帯が片側4か所の客用扉を横切ります。\n\n2000年2月に登場。日立製作所は中空のアルミ押出形材を摩擦撹拌接合でつなぎ、軽く、ひずみの少ない車体に仕上げました。西武の通勤車で初めて、ワンハンドルマスコンと車外のLED式行先表示器を採用した車両でもあります。\n\n第1編成の20101編成に乗ると、明るい茶色の床に沿って、青いバケット形のロングシートが並びます。後期の増備車では床を30 mm下げ、乗り降りの段差を小さくしました。ここで再現したのは、2015年にフルカラー表示器に交換された20101編成の、青帯を巻いた普段の姿です。"
+  },
+  "history": [
+    {
+      "year": "2000",
+      "en": "The first 20000 series sets entered passenger service on the Shinjuku Line in February.",
+      "ja": "2月、新宿線で営業運転を開始。"
+    },
+    {
+      "year": "2002",
+      "en": "Ikebukuro Line service began on 9 September with sets 20101 and 20151 borrowed from the Shinjuku Line.",
+      "ja": "9月9日、新宿線から借り入れた20101編成と20151編成で池袋線の営業運転を開始。"
+    },
+    {
+      "year": "2005",
+      "en": "Production ended with 144 cars: eight ten-car sets and eight eight-car sets.",
+      "ja": "製造を終了。10両編成と8両編成が8本ずつ、計144両そろいました。"
+    },
+    {
+      "year": "2015–2016",
+      "en": "Set 20101 received full-colour LED destination displays in August 2015. The fleet’s original three-colour displays were replaced by the end of 2016.",
+      "ja": "2015年8月に20101編成の行先表示器をフルカラーLEDに交換。従来の3色LEDは2016年までに全編成で更新されました。"
+    },
+    {
+      "year": "2019",
+      "en": "Seibu began replacing the original headlights with white LEDs in fiscal 2019.",
+      "ja": "2019年度から前照灯の白色LED化を開始。"
+    },
+    {
+      "year": "2023",
+      "en": "The first Studio Tour Tokyo Express wraps entered service in May, ahead of the opening of the Harry Potter studio tour.",
+      "ja": "5月、ハリー・ポッターのスタジオツアー開業を前に、ラッピング電車「スタジオツアー東京 エクスプレス」の運転を開始。"
+    },
+    {
+      "year": "2026",
+      "en": "Seibu and Hitachi announced that all 144 cars would return to Hitachi’s Kasado Works for refurbishment.",
+      "ja": "西武鉄道と日立製作所が、全144両を製造元の日立・笠戸事業所でリニューアルすると発表。"
+    },
+    {
+      "year": "2028",
+      "en": "Refurbished trains are scheduled to re-enter service in stages, with new equipment and revised interiors and exteriors.",
+      "ja": "主要機器を更新し、内外装も一新した車両が順次運行を始める予定です。"
+    }
+  ],
+  "service": {
+    "en": "As of 1 January 2027, the 20000 series works commuter trains on the Ikebukuro and Shinjuku lines and their Sayama and Haijima branches. Eight-car sets mainly work local trains; ten-car sets are generally used on faster services, including expresses.\n\nAll 144 cars remain in service. Seibu and Hitachi have announced a fleet-wide refurbishment, not a retirement programme. The first refurbished trains are scheduled to begin running in 2028.",
+    "ja": "2027年1月1日現在、池袋線・狭山線と新宿線・拝島線で通勤列車として運用されています。8両編成は各駅停車が中心で、10両編成は急行などの優等列車に多く使われます。\n\n全144両が引き続き活躍しています。西武鉄道と日立製作所が発表したのは引退ではなく、全車両のリニューアルです。改修を終えた車両は2028年から順次運行を始める予定です。"
+  },
+  "specs": [
+    {
+      "label": {"en": "Debut", "ja": "営業運転開始"},
+      "value": {"en": "February 2000", "ja": "2000年2月"}
+    },
+    {
+      "label": {"en": "Builder", "ja": "製造所"},
+      "value": {"en": "Hitachi, Kasado Works", "ja": "日立製作所 笠戸事業所"}
+    },
+    {
+      "label": {"en": "Built", "ja": "製造数"},
+      "value": {"en": "16 sets · 144 cars (1999–2005)", "ja": "16編成144両（1999〜2005年）"}
+    },
+    {
+      "label": {"en": "Formation", "ja": "編成"},
+      "value": {"en": "Eight 10-car sets (5 powered, 5 unpowered) and eight 8-car sets (4 powered, 4 unpowered)", "ja": "10両編成（5M5T）と8両編成（4M4T）が各8本"}
+    },
+    {
+      "label": {"en": "Car length", "ja": "車両全長"},
+      "value": {"en": "20,270 mm cab cars · 20,000 mm intermediate cars", "ja": "先頭車20,270 mm・中間車20,000 mm"}
+    },
+    {
+      "label": {"en": "Body width", "ja": "車体幅"},
+      "value": {"en": "2,800 mm", "ja": "2,800 mm"}
+    },
+    {
+      "label": {"en": "Height above rail (20101F)", "ja": "レール面からの高さ（20101編成）"},
+      "value": {"en": "3,660 mm roof · 4,060 mm over the air conditioner", "ja": "屋根3,660 mm・冷房装置上面4,060 mm"}
+    },
+    {
+      "label": {"en": "Floor height", "ja": "床面高さ"},
+      "value": {"en": "1,180 mm on 20101F · 1,150 mm on later batches", "ja": "20101編成は1,180 mm・後期車は1,150 mm"}
+    },
+    {
+      "label": {"en": "Maximum operating speed", "ja": "最高運転速度"},
+      "value": {"en": "105 km/h", "ja": "105 km/h"}
+    },
+    {
+      "label": {"en": "Gauge", "ja": "軌間"},
+      "value": {"en": "1,067 mm", "ja": "1,067 mm"}
+    },
+    {
+      "label": {"en": "Power supply", "ja": "電気方式"},
+      "value": {"en": "1,500 V DC overhead", "ja": "直流1,500 V・架空電車線方式"}
+    },
+    {
+      "label": {"en": "Traction", "ja": "主制御・主電動機"},
+      "value": {"en": "Three-level IGBT VVVF inverters · 135 kW three-phase induction motors", "ja": "3レベルIGBT素子VVVFインバータ制御・135 kWかご形三相誘導電動機"}
+    },
+    {
+      "label": {"en": "Passenger doors", "ja": "客用扉"},
+      "value": {"en": "Four pairs of sliding doors per side", "ja": "片側4か所・両開き"}
+    },
+    {
+      "label": {"en": "Seating and capacity", "ja": "座席・編成定員"},
+      "value": {"en": "Longitudinal bucket benches · 1,430 passengers (516 seated) in 10 cars, 1,140 (408 seated) in 8 cars, nominal", "ja": "バケット形ロングシート。公称定員は10両編成1,430人（座席516人）、8両編成1,140人（座席408人）"}
+    }
+  ],
+  "liveries": [
+    {
+      "id": "20101f",
+      "name": {
+        "en": "20101F · Silver and blue",
+        "ja": "20101編成・銀色の車体に青帯"
+      },
+      "glb": "/models/20000.glb",
+      "note": {
+        "en": "The standard livery pairs bare aluminium with blue and white side stripes and a blue ribbed cab panel. Other versions include the Saitama Seibu Lions’ Legend Blue L-train on ten-car set 20105F and the Harry Potter Studio Tour Tokyo Express wraps on eight-car sets 20152F and 20153F. Set 20158F also wore the Studio Tour wrap before returning to standard livery in December 2026. The wraps are not modelled.",
+        "ja": "標準塗装は、アルミ地に青と白の帯を配し、前面に青い横筋入りのパネルを備えます。特別仕様には、埼玉西武ライオンズのレジェンド・ブルーをまとった10両の20105編成「L-train」と、8両の20152・20153編成「スタジオツアー東京 エクスプレス」があります。20158編成も同ツアーのラッピングで走りましたが、2026年12月に標準の姿に戻りました。これらのラッピングはモデルには収録していません。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The model shows the ten-car 20101F with white LED headlights and the Seibu-Shinjuku express display photographed in 2022. It includes the rounded gunmetal cab surround, destination display behind tinted glass, and blue patterned bucket seats. Cars 2, 5 and 8 carry single-arm pantographs. Published figures guide the main dimensions; the cab and skirt contours, lamp optics and seat fabric are approximated from photographs. The CSD90 couplers, bogie castings and roof and underfloor equipment are simplified, and some cars share equipment geometry.",
+    "ja": "白色LED前照灯を備えた10両の20101編成を、2022年に撮影された急行西武新宿行きの姿で再現しました。丸みのある濃灰色の前面枠、色付きガラスの奥の行先表示器、青い柄入りのバケット形シートを作り込み、2・5・8号車にはシングルアーム式パンタグラフを載せています。主要寸法は公表値を参考にし、前面やスカートの曲面、灯具のレンズ、座席の生地は写真をもとに近似しました。CSD90密着連結器、台車の細部、屋根上・床下の機器は簡略化し、一部の機器形状は複数の車両で共用しています。"
+  },
+  "sources": [
+    {
+      "title": "西武鉄道｜20000系",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/20000/"
+    },
+    {
+      "title": "西武鉄道・日立製作所｜20000系全144両のリニューアル",
+      "url": "https://www.hitachi.com/ja-jp/press/articles/2026/09/0902/"
+    },
+    {
+      "title": "RailFile｜西武鉄道 20000系 20101編成",
+      "url": "https://railfile.jp/seibu/formation/2023/10/20101f.html"
+    },
+    {
+      "title": "Wikimedia Commons｜20101編成・急行西武新宿行き（2022年）",
+      "url": "https://commons.wikimedia.org/wiki/File:Seibu_Series20000-20101.jpg"
+    },
+    {
+      "title": "Wikimedia Commons｜クハ20101の車内（2023年）",
+      "url": "https://commons.wikimedia.org/wiki/File:Seibu_20000_series_Inside_Tc20101_20231125-20231125_155217.jpg"
+    },
+    {
+      "title": "鉄道ファン・railf.jp｜西武20000系の記事一覧",
+      "url": "https://railf.jp/summary/company/oote/seibu/20000/railf.html"
+    },
+    {
+      "title": "西武鉄道｜3代目L-train 車体広告資料",
+      "url": "https://www.seiburailway.jp/company/business/file/20260327_3rdL-train.pdf"
+    },
+    {
+      "title": "西武鉄道｜スタジオツアー東京 エクスプレス 車体広告資料",
+      "url": "https://www.seiburailway.jp/company/business/file/2026_HP_Studio_Tour_Tokyo.pdf"
+    },
+    {
+      "title": "2nd-train｜20158編成が通常塗装に復帰",
+      "url": "https://2nd-train.net/topics/article/80851/"
+    },
+    {
+      "title": "西武鉄道 観察日記｜ラッピング車両の編成一覧",
+      "url": "https://nishitake.blogspot.com/2023/12/20231220242.html"
+    },
+    {
+      "title": "Wikipedia｜西武20000系電車（諸元・運用）",
+      "url": "https://ja.wikipedia.org/wiki/西武20000系電車"
+    },
+    {
+      "title": "Wikipedia｜Seibu 20000 series (routes and fleet)",
+      "url": "https://en.wikipedia.org/wiki/Seibu_20000_series"
+    }
+  ]
+}
