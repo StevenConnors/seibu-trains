@@ -15,6 +15,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--base-url", default="http://127.0.0.1:5173")
 parser.add_argument("--chrome", default=os.environ.get("CHROME", default_chrome))
 parser.add_argument("--output", type=Path, default=root / "screenshots" / "page-audit")
+parser.add_argument("--lang", choices=("all", "en", "ja"), default="all")
 parser.add_argument("--virtual-time-budget", type=int, default=40000)
 args = parser.parse_args()
 
@@ -77,6 +78,10 @@ def make_contact_sheet(captures, viewport, output):
 
 
 routes = page_routes()
+if args.lang == "ja":
+    routes = [(route, slug) for route, slug in routes if route == "/ja/" or route.startswith("/ja/trains/")]
+elif args.lang == "en":
+    routes = [(route, slug) for route, slug in routes if route == "/" or route.startswith("/trains/")]
 if not routes:
     raise RuntimeError(f"No built pages found under {dist}")
 
@@ -101,9 +106,10 @@ for name, (width, height) in viewports.items():
     make_contact_sheet(captures, (width, height), contact_sheet)
     print(f"Contact sheet: {contact_sheet}")
 
-for width in (1440, 1280, 1024):
-    path = output / f"home-focus8-{width}.png"
-    capture(f"{base_url}/?focus=8", path, width, 900)
-    print(f"Home focus 8 at {width}px -> {path}")
+if args.lang in ("all", "en"):
+    for width in (1440, 1280, 1024):
+        path = output / f"home-focus8-{width}.png"
+        capture(f"{base_url}/?focus=8", path, width, 900)
+        print(f"Home focus 8 at {width}px -> {path}")
 
-print(f"Captured {len(routes)} built routes at both viewports.")
+print(f"Captured {len(routes)} {args.lang} routes at both viewports.")

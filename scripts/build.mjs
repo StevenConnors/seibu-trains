@@ -151,6 +151,30 @@ function escapeHTML(value) {
   })[char]);
 }
 
+const jaTitleLines = new Map([
+  ["電車の記憶を、走らせる。", ["電車の記憶を、", "走らせる。"]],
+  ["ニューレッドアロー", ["ニューレッドアロー"]],
+  ["サステナ車両", ["サステナ車両"]],
+  ["レオライナー", ["レオライナー"]],
+  ["52席の至福", ["52席の", "至福"]],
+  ["スマイルトレイン", ["スマイル", "トレイン"]],
+]);
+
+function displayTitleMarkup(value, lang) {
+  if (lang !== "ja") return escapeHTML(value);
+  const lines = jaTitleLines.get(value) ?? [value];
+  return lines.map(line => `<span class="display-title-line">${escapeHTML(line)}</span>`).join('<br class="display-title-break">');
+}
+
+function displayTitleStyle(value, lang, desktopWidth, mobileWidth) {
+  if (lang !== "ja") return "";
+  const lines = jaTitleLines.get(value) ?? [value];
+  const longestLine = Math.max(1, ...lines.map(line => Array.from(line).length));
+  const desktopSize = Math.min(142, Math.floor(desktopWidth / longestLine));
+  const mobileSize = Math.min(76, Math.floor(mobileWidth / longestLine));
+  return `style="--ja-display-title-size:${desktopSize}px;--ja-display-title-size-mobile:${mobileSize}px"`;
+}
+
 function safeJSON(value) {
   return JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 }
@@ -249,7 +273,8 @@ function buildHome(lang) {
     MORNING: text.morning,
     NIGHT: text.night,
     KICKER: text.kicker,
-    HEADLINE: text.headline,
+    HEADLINE: displayTitleMarkup(text.headline, lang),
+    HEADLINE_STYLE: displayTitleStyle(text.headline, lang, 760, 356),
     INTRO: text.intro,
     ARC_LABEL: text.arcLabel,
     ARC_HINT: text.arcHint,
@@ -370,7 +395,8 @@ function buildTrain(train, lang) {
     ROUTE_LABEL: escapeHTML(text.routeLabel),
     NAME: escapeHTML(seriesName),
     TITLE_CLASS: titleClass,
-    NICKNAME: escapeHTML(displayTitle),
+    TITLE_STYLE: displayTitleStyle(displayTitle, lang, 880, 330),
+    NICKNAME: displayTitleMarkup(displayTitle, lang),
     TAGLINE: escapeHTML(train.tagline[lang]),
     SCROLL_HINT: text.scrollHint,
     SCROLL_LABEL: text.scrollLabel,

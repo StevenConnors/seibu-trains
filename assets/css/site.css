@@ -720,6 +720,18 @@ button {
   font-style: italic;
 }
 
+.display-title-line {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+html[lang="ja"] .fleet-headline h1,
+html[lang="ja"] .hero-copy h1,
+html[lang="ja"] .fleet-copy h2 {
+  word-break: keep-all;
+  line-break: strict;
+}
+
 .hero-dek {
   max-width: 480px;
   margin-top: 26px;
@@ -1840,5 +1852,18 @@ html[data-theme="night"] .fleet-posters:not(.is-loaded) .fleet-poster {
   .fleet-copy.is-changing h2,
   .fleet-copy.is-changing .fleet-nickname {
     animation: none;
+  }
+}
+
+html[lang="ja"] .fleet-headline h1,
+html[lang="ja"] .hero-copy h1 {
+  font-size: var(--ja-display-title-size);
+  line-height: .9;
+}
+
+@media (max-width: 700px) {
+  html[lang="ja"] .fleet-headline h1,
+  html[lang="ja"] .hero-copy h1 {
+    font-size: var(--ja-display-title-size-mobile);
   }
 }
