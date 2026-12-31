@@ -183,7 +183,7 @@ function cameraPoints(narrow) {
   const front = [
     [trainStart + length * .006, height * .57, trainZ],
     narrow ? -19 : -32,
-    Math.max(narrow ? 8.3 : 12.4, length * (narrow ? .065 : .075)),
+    Math.max(narrow ? 22.5 : 24, length * (narrow ? .09 : .085)),
     height * (narrow ? .73 : .9),
     narrow ? .60 : .772,
     narrow ? .321 : .42,

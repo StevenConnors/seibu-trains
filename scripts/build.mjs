@@ -344,15 +344,18 @@ function buildTrain(train, lang) {
   const loader = train.status === "ready"
     ? `<div id="loader" class="mono"><span>[ ${lang === "en" ? "LOADING" : "読込中"} ${escapeHTML(train.id)} — <span id="pct">0</span>% ]</span></div>`
     : "";
+  const seriesName = localizedName(train, lang);
+  const displayTitle = train.nickname[lang] || seriesName.replace(lang === "en" ? /^Seibu\s+/ : /^西武/, "");
+  const titleClass = Array.from(displayTitle).length > 14 ? "hero-copy--long-title" : "";
   const progress = Array.from({ length: detailShot + 1 }, (_, index) => `<span class="${index === 0 ? "on" : ""}" data-progress>${String(index + 1).padStart(2, "0")}</span>`).join("");
   const sourceList = train.sources.map(source => `<li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.title)} <span aria-hidden="true">↗</span></a></li>`).join("");
   const html = fill(templates.train, {
     LANG: lang,
-    TITLE: escapeHTML(`${train.nickname[lang] || localizedName(train, lang)} — ${localizedName(train, lang)} | Seibu trains`),
+    TITLE: escapeHTML(`${displayTitle} — ${seriesName} | Seibu trains`),
     DESCRIPTION: escapeHTML(description),
     CANONICAL: canonical,
     OG_IMAGE: `${origin}/posters/${train.id}.webp`,
-    OG_ALT: escapeHTML([localizedName(train, lang), train.nickname[lang]].filter(Boolean).join(" — ")),
+    OG_ALT: escapeHTML([seriesName, displayTitle].filter(Boolean).join(" — ")),
     ALTERNATES: alternates(enPath, jaPath),
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
@@ -365,8 +368,9 @@ function buildTrain(train, lang) {
     PROGRESS: progress,
     ID: escapeHTML(train.id),
     ROUTE_LABEL: escapeHTML(text.routeLabel),
-    NAME: escapeHTML(localizedName(train, lang)),
-    NICKNAME: escapeHTML(train.nickname[lang] || ""),
+    NAME: escapeHTML(seriesName),
+    TITLE_CLASS: titleClass,
+    NICKNAME: escapeHTML(displayTitle),
     TAGLINE: escapeHTML(train.tagline[lang]),
     SCROLL_HINT: text.scrollHint,
     SCROLL_LABEL: text.scrollLabel,
