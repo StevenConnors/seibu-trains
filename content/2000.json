@@ -1,0 +1,67 @@
+{
+  "id": "2000",
+  "name": {"en": "2000 series", "ja": "2000系"},
+  "nickname": {"en": "New 2000 series", "ja": "新2000系"},
+  "tagline": {"en": "Four doors for the rush hour, in Seibu yellow.", "ja": "黄色い車体に、片側四つの両開き扉。"},
+  "intro": {
+    "en": "The 2000 series arrived on the Shinjuku Line in 1977 with four pairs of doors per side, a first for Seibu. The doors were there to shorten station stops on local trains. Under the floor, a field-chopper control system let the traction motors return electricity to the overhead line under braking.\n\nThe New 2000 arrived in 1988 with a redesigned cab and large, single-pane saloon windows. Look along the yellow side of a car on refurbished set 2093F and you can pick out four pairs of stainless-steel doors at a glance. Look up and there’s another clue to its refurbishment: three single-arm pantographs, and no separate roof ventilators.",
+    "ja": "各駅停車の乗り降りにかかる時間を短くしたい。そんな狙いから、1977年に新宿線に登場したのが2000系です。西武で初めて、両開きの扉を片側に四つ設けました。床下には界磁チョッパ制御装置を備え、減速するときは主電動機を発電機として使い、電気を架線に戻します。\n\n1988年に登場した新2000系では、正面のデザインを一新し、客室の窓も大きな一枚窓になりました。更新後の2093編成を横から見ると、黄色い車体に四つのステンレス扉がよく映えます。屋根に目を移せば、シングルアームパンタグラフが三基。更新前にあった通風器は取り外されています。"
+  },
+  "history": [
+    {"year": 1977, "en": "The original 2000 entered service on the Shinjuku Line.", "ja": "初期形の2000系が新宿線で営業運転を開始。"},
+    {"year": 1988, "en": "The New 2000 entered service with a redesigned front and large, single-pane saloon windows.", "ja": "正面のデザインを一新し、客室に大きな一枚窓を備えた新2000系が登場。"},
+    {"year": 1990, "en": "Set 2065F brought the New 2000 to the Ikebukuro Line group.", "ja": "2065編成を皮切りに、新2000系を池袋線系統にも投入。"},
+    {"year": 2009, "en": "The eight-car set modelled here, 2093F, was refurbished.", "ja": "モデルのもとになった8両編成、2093編成が更新工事を受けた。"},
+    {"year": 2023, "en": "Set 2069F received a brown livery inspired by predecessor Musashino Railway’s DeHa 5560, marking Seibu’s 110th anniversary.", "ja": "西武鉄道の創立110周年を記念し、2069編成が前身の武蔵野鉄道デハ5560形をイメージした茶色の装いに。"},
+    {"year": 2025, "en": "Regular 2000-series service in the Ikebukuro Line group ended on 15 October. Extra trains were not part of the change.", "ja": "10月15日をもって、2000系の池袋線系統での定期運用が終了。臨時列車での運転は対象外。"}
+  ],
+  "service": {
+    "en": "As of 31 December 2026, the New 2000 works regular commuter services on the Shinjuku and Haijima lines and local trains on the Kokubunji and Seibuen branches. Regular 2000-series service in the Ikebukuro Line group ended on 15 October 2025, but the series has since returned on extras for baseball games.\n\nSeibu aims to have its entire fleet on VVVF inverter control by fiscal 2030. That is a fleet renewal target, not a confirmed withdrawal date for the New 2000.",
+    "ja": "2026年12月31日調べ。新2000系は新宿線・拝島線の通勤列車や、国分寺線・西武園線の各駅停車に使われています。池袋線系統の定期運用は2025年10月15日で終了しましたが、その後も野球開催時の臨時列車に入った実績があります。\n\n西武鉄道は2030年度までの全車両のVVVF化を目指しています。これは車両更新の目標で、新2000系の運転終了日は確認できていません。"
+  },
+  "specs": [
+    {"label":{"en":"Service debut","ja":"営業運転開始"},"value":{"en":"1977 (original 2000) · 1988 (New 2000)","ja":"初期形は1977年、新2000系は1988年"}},
+    {"label":{"en":"Builders","ja":"製造所"},"value":{"en":"Seibu Tokorozawa Works (both versions) and Tokyu Car Corporation (New 2000)","ja":"西武所沢車両工場（初期形・新2000系）、東急車輛製造（新2000系）"}},
+    {"label":{"en":"Cars built","ja":"製造両数"},"value":{"en":"130 original 2000 cars · 314 New 2000 cars","ja":"初期形130両、新2000系314両"}},
+    {"label":{"en":"Seibu inventory, 1 Oct 2026","ja":"西武鉄道の保有両数（2026年10月1日現在）"},"value":{"en":"160 cars, as reported by Seibu","ja":"160両（西武鉄道公表）"}},
+    {"label":{"en":"Fixed formations","ja":"固定編成"},"value":{"en":"2, 4, 6 or 8 cars across the series","ja":"系列全体で2・4・6・8両"}},
+    {"label":{"en":"Modelled formation","ja":"モデルの編成"},"value":{"en":"2093F · 2093 – 2193 – 2194 – 2293 – 2294 – 2393 – 2394 – 2094","ja":"2093編成（8両）　2093－2193－2194－2293－2294－2393－2394－2094"}},
+    {"label":{"en":"Length over couplers","ja":"連結面間距離"},"value":{"en":"20,000 mm per car","ja":"1両あたり20,000 mm"}},
+    {"label":{"en":"Body length, New 2000","ja":"車体長（新2000系）"},"value":{"en":"19,558.5 mm (cab) · 19,505 mm (intermediate)","ja":"先頭車19,558.5 mm、中間車19,505 mm"}},
+    {"label":{"en":"Width, New 2000","ja":"幅（新2000系）"},"value":{"en":"2,800 mm body · 2,870 mm across side indicators","ja":"車体幅2,800 mm、側灯部の最大幅2,870 mm"}},
+    {"label":{"en":"Height above rail, New 2000","ja":"レール面からの高さ（新2000系）"},"value":{"en":"3,664 mm at the roof · 4,065 mm over the air conditioner · 4,214 mm with the single-arm pantograph folded · 1,180 mm at the floor","ja":"屋根3,664 mm、冷房装置上面4,065 mm、シングルアームパンタグラフ折り畳み時4,214 mm、床面1,180 mm"}},
+    {"label":{"en":"Maximum operating speed","ja":"最高運転速度"},"value":{"en":"105 km/h (110 km/h design speed)","ja":"105 km/h（設計最高速度110 km/h）"}},
+    {"label":{"en":"Track gauge","ja":"軌間"},"value":{"en":"1,067 mm","ja":"1,067 mm"}},
+    {"label":{"en":"Traction","ja":"主電動機・制御方式"},"value":{"en":"130 kW per motor · field-chopper control with regenerative braking","ja":"1基あたり130 kW、回生ブレーキ付き界磁チョッパ制御"}},
+    {"label":{"en":"Passenger accommodation","ja":"客室"},"value":{"en":"Four pairs of sliding doors per side and longitudinal benches. Published New 2000 seating figures are 48 per cab car and 54 per intermediate car before refurbishment.","ja":"片側4か所の両開き扉とロングシート。新2000系の更新前の諸元では、座席定員は先頭車48人、中間車54人。"}}
+  ],
+  "liveries": [
+    {"id":"yellow","name":{"en":"Seibu yellow · New 2000","ja":"西武イエロー（新2000系）"},"glb":"2000.glb","note":{"en":"Refurbished set 2093F in standard yellow with unpainted stainless-steel passenger doors. Earlier New 2000 cars could still be identified by the small windows over the door pockets.","ja":"黄色い車体に無塗装のステンレス製客用扉を備えた、更新後の2093編成。新2000系でも、戸袋窓が残る未更新車は側面の表情が異なります。"}},
+    {"id":"original-yellow","name":{"en":"Seibu yellow · original 2000","ja":"西武イエロー（初期形）"},"glb":null,"note":{"en":"The original 2000 wore the same family of yellow, but its cab had a different outline and prominent stainless-steel trim.","ja":"同じ黄色でも、初期形は正面の形が異なり、ステンレスの飾り板が目立ちます。"}},
+    {"id":"brown-110th","name":{"en":"110th anniversary brown","ja":"創立110周年記念・茶色塗装"},"glb":null,"note":{"en":"Seibu repainted 2069F brown in 2023, taking its cue from the Musashino Railway DeHa 5560.","ja":"2023年、2069編成を武蔵野鉄道デハ5560形にちなんだ茶色に塗り替えました。"}},
+    {"id":"two-tone-2071","name":{"en":"Yellow and brown · 2071F","ja":"黄と茶のツートン（2071編成）"},"glb":null,"note":{"en":"The end cars of 2071F carried a yellow-and-brown wrap. In 2024 the same set also carried graphics for Kiyose Station’s centenary.","ja":"2071編成は両先頭車を黄と茶のツートンに装飾。2024年には、同じ編成に清瀬駅開業100周年を記念する意匠も加わりました。"}},
+    {"id":"laimo","name":{"en":"LAIMO wrap","ja":"LAIMO（ライモ）ラッピング"},"glb":null,"note":{"en":"A historical wrap on original set 2007F, part of a rail tourism collaboration with Taiwan.","ja":"台湾との鉄道観光交流に合わせ、初期形の2007編成に施されたラッピングです。"}}
+  ],
+  "model_notes": {
+    "en": "The model depicts refurbished eight-car set 2093F, with an express display for Seibu-Shinjuku and raised single-arm pantographs on cars 2, 4 and 6. Published dimensions set the main proportions; the yellow, cab contours and details are estimated from photographs. The saloon also draws on other refurbished sets. Advertisements are illustrative, and the cab fittings, skirt, bogies, roof and underfloor equipment are simplified; some parts are shared across cars.",
+    "ja": "更新後の2093編成を、急行・西武新宿行きの表示で再現しました。2・4・6号車のシングルアームパンタグラフは上昇状態です。車体の主要寸法は公表値に合わせ、黄色の色味や前頭部の丸み、細部の形は写真から推定しました。客室はほかの更新車も参考にし、広告は架空のものを入れています。運転台やスカート、台車、屋根上・床下機器は簡略化し、一部は車両間で共通の形状を使っています。"
+  },
+  "sources": [
+    {"title":"西武鉄道｜電車図鑑 2000系","url":"https://www.seiburailway.jp/railway/encyclopedia/2000/"},
+    {"title":"Wikipedia 日本語版｜西武2000系電車（主要諸元・製造内訳・運用履歴）","url":"https://ja.wikipedia.org/wiki/西武2000系電車"},
+    {"title":"グリーンマックス｜西武新2000系（後期形・更新車）","url":"https://www.greenmax.co.jp/gm-product/30955.html"},
+    {"title":"4号車の5号車寄り｜西武 新宿線系統 編成表","url":"https://4gousya.net/line/8242.php"},
+    {"title":"4号車の5号車寄り｜西武2000系 編成表・更新履歴","url":"https://4gousya.net/line/pu_e/5302.php"},
+    {"title":"2nd-train｜西武新2000系2093F 編成データ","url":"https://2nd-train.net/formations/data/id/4925/"},
+    {"title":"2nd-train｜2093Fの野球臨時列車（2026年7月）","url":"https://2nd-train.net/topics/article/74661/"},
+    {"title":"西武鉄道｜池袋線系統での2000系定期運行終了","url":"https://www.seiburailway.jp/file.jsp?id=25843"},
+    {"title":"西武鉄道｜8000系の導入・2030年度の全車両VVVF化目標","url":"https://www.seiburailway.jp/newsroom/news/20250107_sasutenatrain/"},
+    {"title":"西武鉄道｜創立110周年記念トレイン","url":"https://www.seiburailway.jp/newsroom/news/20230119_110train/"},
+    {"title":"清瀬市｜2071編成のツートンカラー","url":"https://www.city.kiyose.lg.jp/bunkasportskankou/rekishi/1012712/1013468/1013746.html"},
+    {"title":"西武鉄道｜清瀬駅開業100周年記念企画","url":"https://www.seiburailway.jp/newsroom/news/20240523_kiyose100thkinen/"},
+    {"title":"西武鉄道｜台湾との鉄道観光交流・LAIMOラッピング電車","url":"https://www.seiburailway.jp/news/news-release/2016/20170228seibu_taiwantetsuro.pdf"},
+    {"title":"Kakeyama｜新2000系2093編成の側面写真","url":"https://kakeyama.fan.coocan.jp/seibu/2093r.htm"},
+    {"title":"MaedaAkihiko｜新2000系2093編成（Wikimedia Commons）","url":"https://commons.wikimedia.org/wiki/File:Seibu-Series2000-2093F.jpg"},
+    {"title":"MaedaAkihiko｜更新車の客室（Wikimedia Commons）","url":"https://commons.wikimedia.org/wiki/File:Series-Series2000R_inside.jpg"}
+  ]
+}
