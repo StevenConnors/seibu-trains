@@ -22,18 +22,73 @@ const nextButton = document.getElementById("fleet-next");
 const indexButtons = [...document.querySelectorAll(".fleet-index-button")];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const params = new URLSearchParams(window.location.search);
-const loader = new GLTFLoader();
+const loadingManager = new THREE.LoadingManager();
+loadingManager.useImageBitmap = false;
+const loader = new GLTFLoader(loadingManager);
 loader.setMeshoptDecoder(MeshoptDecoder);
+const meshoptStats = {
+  configuredWorkers: 0,
+  workerInitError: "",
+  asyncDecodeCalls: 0,
+  completedDecodes: 0,
+  pendingDecodes: 0,
+  decodedItems: 0,
+  decodeMs: 0,
+};
 if (MeshoptDecoder.supported && typeof MeshoptDecoder.useWorkers === "function" && typeof Worker === "function") {
   try {
-    MeshoptDecoder.useWorkers(Math.min(2, Math.max(1, navigator.hardwareConcurrency || 2)));
-  } catch {}
+    meshoptStats.configuredWorkers = Math.min(2, Math.max(1, navigator.hardwareConcurrency || 2));
+    MeshoptDecoder.useWorkers(meshoptStats.configuredWorkers);
+  } catch (error) {
+    meshoptStats.workerInitError = error instanceof Error ? error.message : String(error);
+  }
+}
+const decodeMeshoptAsync = MeshoptDecoder.decodeGltfBufferAsync.bind(MeshoptDecoder);
+if (params.has("measure")) {
+  MeshoptDecoder.decodeGltfBufferAsync = (count, size, source, mode, filter) => {
+    meshoptStats.asyncDecodeCalls++;
+    meshoptStats.pendingDecodes++;
+    meshoptStats.decodedItems += count;
+    const startedAt = performance.now();
+    return decodeMeshoptAsync(count, size, source, mode, filter).then(result => {
+      meshoptStats.completedDecodes++;
+      meshoptStats.pendingDecodes--;
+      meshoptStats.decodeMs += performance.now() - startedAt;
+      return result;
+    }, error => {
+      meshoptStats.pendingDecodes--;
+      meshoptStats.decodeMs += performance.now() - startedAt;
+      throw error;
+    });
+  };
+}
+const imageBitmapStats = { available: typeof window.createImageBitmap === "function", calls: 0, completed: 0, pending: 0, errors: 0, totalMs: 0 };
+if (params.has("measure") && imageBitmapStats.available) {
+  const createImageBitmap = window.createImageBitmap.bind(window);
+  window.createImageBitmap = (...args) => {
+    imageBitmapStats.calls++;
+    imageBitmapStats.pending++;
+    const startedAt = performance.now();
+    return createImageBitmap(...args).then(result => {
+      imageBitmapStats.completed++;
+      imageBitmapStats.pending--;
+      imageBitmapStats.totalMs += performance.now() - startedAt;
+      return result;
+    }, error => {
+      imageBitmapStats.errors++;
+      imageBitmapStats.pending--;
+      imageBitmapStats.totalMs += performance.now() - startedAt;
+      throw error;
+    });
+  };
 }
 const raycaster = new THREE.Raycaster();
 const angleStep = THREE.MathUtils.degToRad(9);
 const noseRadius = 80;
 const railLength = 180;
-const groundSize = 340;
+const ballastWidth = 3.5;
+const ballastFrontExtension = 6;
+const ballastLength = railLength + ballastFrontExtension;
 const fallbackSize = { length: 41, height: 5.2, width: 2.95 };
 const paperColor = new THREE.Color(0xf4f2ea);
 const nightColor = new THREE.Color(0x101216);
@@ -55,10 +110,27 @@ const prefetched = new Set();
 const loadTimeline = [];
 const pageStart = performance.now();
 const longTasks = [];
+const renderTimings = [];
+const startupTimings = {};
+let currentLoadState;
 let longTaskObserver;
-if (typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
+let firstHeroRenderAt = 0;
+let baseCompilePromise = Promise.resolve();
+if (params.has("measure") && typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
   longTaskObserver = new PerformanceObserver(list => {
-    for (const entry of list.getEntries()) if (entry.duration > 50) longTasks.push(entry.duration);
+    for (const entry of list.getEntries()) {
+      if (entry.duration <= 50) continue;
+      longTasks.push({
+        startMs: Math.round(entry.startTime),
+        durationMs: Math.round(entry.duration),
+        attribution: [...(entry.attribution ?? [])].map(item => ({
+          name: item.name,
+          containerType: item.containerType,
+          containerName: item.containerName,
+          containerId: item.containerId,
+        })),
+      });
+    }
   });
   longTaskObserver.observe({ type: "longtask", buffered: true });
 }
@@ -157,7 +229,9 @@ function updateLighting() {
   keyLight.intensity = THREE.MathUtils.lerp(3.1, .38, nightMix);
   fillLight.intensity = THREE.MathUtils.lerp(2.1, .26, nightMix);
   rimLight.intensity = THREE.MathUtils.lerp(1.4, 1.6, nightMix);
+  renderer.setClearColor(backgroundColor, 1);
   if (haloMaterial) haloMaterial.opacity = nightMix * 1.8;
+  ballastMaterial.color.copy(paperColor).lerp(nightColor, nightMix);
   for (const records of materialRecords) for (const record of records) applyMaterialRecord(record);
 }
 
@@ -235,22 +309,36 @@ function addHeadlights(model, trainIndex) {
 }
 
 const ballastFadeCanvas = document.createElement("canvas");
-ballastFadeCanvas.width = ballastFadeCanvas.height = 256;
+ballastFadeCanvas.width = 512;
+ballastFadeCanvas.height = 128;
 const ballastFadeContext = ballastFadeCanvas.getContext("2d");
-const ballastFadeGradient = ballastFadeContext.createRadialGradient(128, 128, 0, 128, 128, 128);
-ballastFadeGradient.addColorStop(0, "#ffffffff");
-ballastFadeGradient.addColorStop(.65, "#ffffffff");
-ballastFadeGradient.addColorStop(1, "#000000ff");
-ballastFadeContext.fillStyle = ballastFadeGradient;
-ballastFadeContext.fillRect(0, 0, 256, 256);
+const ballastFadePixels = ballastFadeContext.createImageData(ballastFadeCanvas.width, ballastFadeCanvas.height);
+const noseUV = ballastFrontExtension / ballastLength;
+for (let y = 0; y < ballastFadeCanvas.height; y++) {
+  const across = Math.abs(y / (ballastFadeCanvas.height - 1) * 2 - 1);
+  for (let x = 0; x < ballastFadeCanvas.width; x++) {
+    const u = x / (ballastFadeCanvas.width - 1);
+    const along = u < noseUV ? (noseUV - u) / noseUV : (u - noseUV) / (1 - noseUV);
+    const radius = Math.hypot(along, across);
+    const falloff = THREE.MathUtils.clamp((radius - .18) / .82, 0, 1);
+    const alpha = Math.round((1 - falloff * falloff * (3 - 2 * falloff)) * 255);
+    const pixel = (y * ballastFadeCanvas.width + x) * 4;
+    ballastFadePixels.data[pixel] = alpha;
+    ballastFadePixels.data[pixel + 1] = alpha;
+    ballastFadePixels.data[pixel + 2] = alpha;
+    ballastFadePixels.data[pixel + 3] = 255;
+  }
+}
+ballastFadeContext.putImageData(ballastFadePixels, 0, 0);
 const ballastFade = new THREE.CanvasTexture(ballastFadeCanvas);
 ballastFade.minFilter = THREE.LinearFilter;
-const ballastGeometry = new THREE.PlaneGeometry(groundSize, groundSize);
-const ballastMaterial = new THREE.MeshStandardMaterial({
-  color: 0x898174,
-  roughness: 1,
+ballastFade.magFilter = THREE.LinearFilter;
+const ballastGeometry = new THREE.PlaneGeometry(ballastLength, ballastWidth);
+const ballastMaterial = new THREE.MeshBasicMaterial({
+  color: paperColor,
   alphaMap: ballastFade,
   transparent: true,
+  opacity: .28,
   depthWrite: false,
   side: THREE.DoubleSide,
 });
@@ -284,21 +372,15 @@ function makeContactShadow(length, width) {
 function buildTracks() {
   const sleeperCount = Math.ceil(railLength / trackPitch);
   const sleeperGeometry = new THREE.BoxGeometry(.225, .12, 2.07);
-  const sleeperMaterial = new THREE.MeshStandardMaterial({ color: 0x928977, roughness: .93 });
+  const sleeperMaterial = new THREE.MeshBasicMaterial({ color: 0x928977 });
   const sleepers = new THREE.InstancedMesh(sleeperGeometry, sleeperMaterial, trains.length * sleeperCount);
-  const railGeometry = new THREE.BoxGeometry(railLength + 1.2, .075, .07);
-  const railMaterial = new THREE.MeshStandardMaterial({ color: 0x999b9c, metalness: .82, roughness: .29 });
+  const railGeometry = new THREE.BoxGeometry(railLength, .075, .07);
+  const railMaterial = new THREE.MeshBasicMaterial({ color: 0x999b9c });
   const rails = new THREE.InstancedMesh(railGeometry, railMaterial, trains.length * 2);
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
   const scale = new THREE.Vector3(1, 1, 1);
-  const ballast = new THREE.Mesh(ballastGeometry, ballastMaterial);
-  ballast.rotation.x = -Math.PI / 2;
-  ballast.position.set(0, -.24, 0);
-  ballast.receiveShadow = true;
-  ballast.renderOrder = -2;
-  scene.add(ballast);
   let instance = 0;
   for (let trackIndex = 0; trackIndex < trains.length; trackIndex++) {
     const angle = trackAngle(trackIndex);
@@ -307,25 +389,32 @@ function buildTracks() {
     const acrossX = -Math.cos(angle);
     const acrossZ = Math.sin(angle);
     rotation.setFromAxisAngle(up, -Math.PI / 2 + angle);
+    const ballast = new THREE.Mesh(ballastGeometry, ballastMaterial);
+    ballast.rotation.set(-Math.PI / 2, -Math.PI / 2 + angle, 0);
+    ballast.position.copy(origin).addScaledVector(rear, (railLength - ballastFrontExtension) / 2);
+    ballast.position.y = -.24;
+    ballast.receiveShadow = false;
+    ballast.renderOrder = -2;
+    scene.add(ballast);
     for (let sleeperIndex = 0; sleeperIndex < sleeperCount; sleeperIndex++) {
-      const distance = (sleeperIndex + .5) * trackPitch - 20;
+      const distance = (sleeperIndex + .5) * trackPitch;
       position.set(origin.x + rear.x * distance, -.105, origin.z + rear.z * distance);
       sleepers.setMatrixAt(instance, matrix.compose(position, rotation, scale));
       instance++;
     }
     for (const side of [-trackRailOffset, trackRailOffset]) {
       position.set(
-        origin.x + rear.x * (railLength * .5 - 20) + acrossX * side,
+        origin.x + rear.x * railLength * .5 + acrossX * side,
         -.006,
-        origin.z + rear.z * (railLength * .5 - 20) + acrossZ * side,
+        origin.z + rear.z * railLength * .5 + acrossZ * side,
       );
       rails.setMatrixAt(trackIndex * 2 + (side > 0 ? 1 : 0), matrix.compose(position, rotation, scale));
     }
   }
   sleepers.instanceMatrix.needsUpdate = true;
   rails.instanceMatrix.needsUpdate = true;
-  sleepers.receiveShadow = true;
-  rails.receiveShadow = true;
+  sleepers.receiveShadow = false;
+  rails.receiveShadow = false;
   scene.add(sleepers, rails);
 }
 
@@ -340,8 +429,8 @@ function loadSceneAssets() {
     gravel.wrapS = gravel.wrapT = THREE.RepeatWrapping;
     gravel.colorSpace = THREE.SRGBColorSpace;
     gravel.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-    gravel.repeat.set(groundSize / 12, groundSize / 12);
-    uploadTexturesWhenIdle([hdr, gravel, ballastFade, contactShadowTexture, haloMaterial?.map], () => {
+    gravel.repeat.set(ballastLength / 12, ballastWidth / 4);
+    void uploadTexturesWhenIdle([hdr, gravel, ballastFade, contactShadowTexture, haloMaterial?.map], () => {
       ballastMaterial.map = gravel;
       ballastMaterial.needsUpdate = true;
       scene.environment = hdr;
@@ -353,18 +442,35 @@ function loadSceneAssets() {
 function uploadTexturesWhenIdle(textures, onComplete = () => {}) {
   const queue = [...new Set(textures.filter(Boolean))];
   let index = 0;
-  const uploadNext = () => {
-    if (index >= queue.length) {
+  return new Promise(resolve => {
+    const uploadNext = () => {
+      if (index >= queue.length) {
+        onComplete();
+        resolve();
+        return;
+      }
+      const limit = Math.min(queue.length, index + 4);
+      while (index < limit) {
+        try {
+          if (typeof renderer?.initTexture === "function") renderer.initTexture(queue[index]);
+        } catch (error) {
+          if (params.has("measure")) console.warn("Could not upload a fleet texture during idle.", error);
+        }
+        index++;
+      }
+      if (index >= queue.length) {
+        onComplete();
+        resolve();
+      } else {
+        scheduleIdle(uploadNext, 500);
+      }
+    };
+    if (queue.length) scheduleIdle(uploadNext, 500);
+    else {
       onComplete();
-      return;
+      resolve();
     }
-    scheduleIdle(() => {
-      if (typeof renderer?.initTexture === "function") renderer.initTexture(queue[index]);
-      index++;
-      uploadNext();
-    }, 500);
-  };
-  uploadNext();
+  });
 }
 
 function uploadModelTexturesWhenIdle(model) {
@@ -377,7 +483,7 @@ function uploadModelTexturesWhenIdle(model) {
       for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
     }
   });
-  uploadTexturesWhenIdle([...textures]);
+  return uploadTexturesWhenIdle([...textures]);
 }
 
 function recordMaterialLighting(model, index) {
@@ -385,8 +491,8 @@ function recordMaterialLighting(model, index) {
   const seen = new Set();
   model.traverse(object => {
     if (!object.isMesh) return;
-    object.castShadow = true;
-    object.receiveShadow = true;
+    object.castShadow = false;
+    object.receiveShadow = false;
     modelMeshes[index].push(object);
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     for (const material of materials) {
@@ -420,8 +526,46 @@ function setModelFocus(index, focused) {
 }
 
 function loadModel(index) {
-  if (modelLoads.has(index)) return modelLoads.get(index);
-  const promise = loader.loadAsync(trains[index].hero).then(gltf => {
+  if (modelLoads.has(index)) {
+    if (focusIndex === index && !modelMeshes[index].length) {
+      loading.textContent = `[ ${data.lang === "en" ? "LOADING" : "読込中"} ${String(index + 1).padStart(2, "0")} / ${String(trains.length).padStart(2, "0")} ]`;
+    }
+    return modelLoads.get(index);
+  }
+  const startedAt = performance.now();
+  const decodeCallsAtStart = meshoptStats.asyncDecodeCalls;
+  const completedDecodesAtStart = meshoptStats.completedDecodes;
+  const decodedItemsAtStart = meshoptStats.decodedItems;
+  const decodeMsAtStart = meshoptStats.decodeMs;
+  const imageCallsAtStart = imageBitmapStats.calls;
+  const imageCompletedAtStart = imageBitmapStats.completed;
+  const imageErrorsAtStart = imageBitmapStats.errors;
+  const imageMsAtStart = imageBitmapStats.totalMs;
+  const heroUrl = new URL(trains[index].hero, window.location.href).href;
+  currentLoadState = {
+    index,
+    status: "loading",
+    startedAt,
+    heroUrl,
+    decodeCallsAtStart,
+    completedDecodesAtStart,
+    decodedItemsAtStart,
+    decodeMsAtStart,
+    imageCallsAtStart,
+    imageCompletedAtStart,
+    imageErrorsAtStart,
+    imageMsAtStart,
+  };
+  document.documentElement.dataset.fleetCurrentLoad = JSON.stringify({
+    id: trains[index].id,
+    livery: trains[index].livery,
+    startedMs: Math.round(startedAt - pageStart),
+  });
+  const promise = loader.loadAsync(trains[index].hero).then(async gltf => {
+    const parsedAt = performance.now();
+    const resource = performance.getEntriesByName(heroUrl).filter(entry => entry.entryType === "resource").at(-1);
+    const responseEnd = resource?.responseEnd ?? parsedAt;
+    const setupStartedAt = performance.now();
     const model = gltf.scene;
     const bounds = new THREE.Box3().setFromObject(model);
     const center = bounds.getCenter(new THREE.Vector3());
@@ -430,7 +574,6 @@ function loadModel(index) {
     model.position.y -= bounds.min.y;
     model.position.z -= center.z;
     dimensions[index] = { length: size.x, height: size.y, width: size.z };
-    uploadModelTexturesWhenIdle(model);
     addHeadlights(model, index);
     recordMaterialLighting(model, index);
     const angle = trackAngle(index);
@@ -439,12 +582,32 @@ function loadModel(index) {
     groups[index].rotation.y = -Math.PI / 2 + angle;
     const shouldFade = !reducedMotion;
     groups[index].scale.setScalar(shouldFade ? .94 : 1);
-    groups[index].userData.fadeStart = performance.now();
+    groups[index].userData.fadeStart = 0;
     groups[index].userData.fading = shouldFade;
     setModelFade(index, shouldFade ? 0 : 1);
     groups[index].add(makeContactShadow(size.x, size.z));
     groups[index].add(model);
+    const setupMs = performance.now() - setupStartedAt;
+    const textureUploadStartedAt = performance.now();
+    await uploadModelTexturesWhenIdle(model);
+    const textureUploadMs = Math.round(performance.now() - textureUploadStartedAt);
+    const compileScene = new THREE.Scene();
+    compileScene.add(groups[index]);
+    const compileStartedAt = performance.now();
+    await baseCompilePromise;
+    if (typeof renderer.compileAsync === "function") {
+      try {
+        await renderer.compileAsync(compileScene, camera, scene);
+      } catch (error) {
+        if (params.has("measure")) console.warn("Could not asynchronously precompile a fleet model.", error);
+        renderer.compile(compileScene, camera, scene);
+      }
+    } else {
+      renderer.compile(compileScene, camera, scene);
+    }
+    const shaderCompileMs = Math.round(performance.now() - compileStartedAt);
     scene.add(groups[index]);
+    groups[index].userData.fadeStart = performance.now();
     if (shouldFade) setTimeout(() => {
       if (!groups[index].userData.fading) return;
       groups[index].userData.fading = false;
@@ -452,19 +615,45 @@ function loadModel(index) {
       setModelFade(index, 1);
       scheduleRender();
     }, 400);
-    loadTimeline.push({ id: trains[index].id, livery: trains[index].livery, ms: Math.round(performance.now() - pageStart) });
+    loadTimeline.push({
+      id: trains[index].id,
+      livery: trains[index].livery,
+      startedMs: Math.round(startedAt - pageStart),
+      networkMs: resource ? Math.max(0, Math.round(resource.responseEnd - resource.startTime)) : null,
+      parseDecodeMs: Math.round(parsedAt - responseEnd),
+      setupMs: Math.round(setupMs),
+      textureUploadMs,
+      shaderCompileMs,
+      ms: Math.round(performance.now() - pageStart),
+      meshoptCalls: meshoptStats.asyncDecodeCalls - decodeCallsAtStart,
+      meshoptCompletedDecodes: meshoptStats.completedDecodes - completedDecodesAtStart,
+      meshoptDecodedItems: meshoptStats.decodedItems - decodedItemsAtStart,
+      meshoptDecodeMs: Math.round(meshoptStats.decodeMs - decodeMsAtStart),
+      workersConfigured: meshoptStats.configuredWorkers,
+      imageBitmapCalls: imageBitmapStats.calls - imageCallsAtStart,
+      imageBitmapCompleted: imageBitmapStats.completed - imageCompletedAtStart,
+      imageBitmapErrors: imageBitmapStats.errors - imageErrorsAtStart,
+      imageBitmapMs: Math.round(imageBitmapStats.totalMs - imageMsAtStart),
+    });
     document.documentElement.dataset.heroLoadTimeline = JSON.stringify(loadTimeline);
-    if (!firstModelRendered) {
+    if (!firstModelRendered && index === focusIndex) {
       firstModelRendered = true;
       posterLayer.classList.add("is-loaded");
       document.documentElement.dataset.fleetLoadPhase = "first-model-ready";
     }
     if (focusIndex === index) loading.textContent = "";
-    scheduleRender();
+    if (firstModelRendered) scheduleRender();
+    if (currentLoadState?.startedAt === startedAt) currentLoadState.status = "ready";
     return model;
   }).catch(error => {
     modelLoads.delete(index);
-    loadTimeline.push({ id: trains[index].id, failed: true, ms: Math.round(performance.now() - pageStart) });
+    if (currentLoadState?.startedAt === startedAt) currentLoadState.status = "failed";
+    loadTimeline.push({
+      id: trains[index].id,
+      failed: true,
+      startedMs: Math.round(startedAt - pageStart),
+      ms: Math.round(performance.now() - pageStart),
+    });
     document.documentElement.dataset.heroLoadTimeline = JSON.stringify(loadTimeline);
     if (focusIndex === index) loading.textContent = "[ MODEL UNAVAILABLE ]";
     throw error;
@@ -474,6 +663,35 @@ function loadModel(index) {
     loading.textContent = `[ ${data.lang === "en" ? "LOADING" : "読込中"} ${String(index + 1).padStart(2, "0")} / ${String(trains.length).padStart(2, "0")} ]`;
   }
   return promise;
+}
+
+function publishCurrentLoadDiagnostics() {
+  if (!currentLoadState) return;
+  const state = currentLoadState;
+  const now = performance.now();
+  const resource = performance.getEntriesByName(state.heroUrl).filter(entry => entry.entryType === "resource").at(-1);
+  const responseEnd = resource?.responseEnd || 0;
+  document.documentElement.dataset.fleetCurrentLoad = JSON.stringify({
+    id: trains[state.index].id,
+    livery: trains[state.index].livery,
+    status: state.status,
+    startedMs: Math.round(state.startedAt - pageStart),
+    elapsedMs: Math.round(now - state.startedAt),
+    networkMs: resource ? Math.max(0, Math.round(resource.responseEnd - resource.startTime)) : null,
+    responseEndMs: responseEnd ? Math.round(responseEnd - pageStart) : null,
+    parseAfterResponseMs: responseEnd ? Math.max(0, Math.round(now - responseEnd)) : null,
+    workersConfigured: meshoptStats.configuredWorkers,
+    meshoptCalls: meshoptStats.asyncDecodeCalls - state.decodeCallsAtStart,
+    meshoptCompletedDecodes: meshoptStats.completedDecodes - state.completedDecodesAtStart,
+    meshoptPendingDecodes: meshoptStats.pendingDecodes,
+    meshoptDecodedItems: meshoptStats.decodedItems - state.decodedItemsAtStart,
+    meshoptDecodeMs: Math.round(meshoptStats.decodeMs - state.decodeMsAtStart),
+    imageBitmapCalls: imageBitmapStats.calls - state.imageCallsAtStart,
+    imageBitmapCompleted: imageBitmapStats.completed - state.imageCompletedAtStart,
+    imageBitmapPending: imageBitmapStats.pending,
+    imageBitmapErrors: imageBitmapStats.errors - state.imageErrorsAtStart,
+    imageBitmapMs: Math.round(imageBitmapStats.totalMs - state.imageMsAtStart),
+  });
 }
 
 function setOverlay(index, animate = true) {
@@ -635,7 +853,16 @@ function renderFrame(time) {
     );
   }
   updateLighting();
+  const renderStartedAt = performance.now();
   renderer.render(scene, camera);
+  if (firstModelRendered && !firstHeroRenderAt) firstHeroRenderAt = performance.now();
+  const renderDuration = performance.now() - renderStartedAt;
+  if (params.has("measure") && renderDuration > 20) {
+    renderTimings.push({
+      startMs: Math.round(renderStartedAt - pageStart),
+      durationMs: Math.round(renderDuration),
+    });
+  }
   if (moving) scheduleRender();
   else lastFrame = 0;
 }
@@ -708,38 +935,16 @@ function nextFrame() {
   });
 }
 
-function yieldToBrowser() {
-  return new Promise(resolve => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve();
-    };
-    const timer = setTimeout(finish, 300);
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(finish, { timeout: 200 });
-    } else {
-      requestAnimationFrame(finish);
-    }
-  });
-}
-
 async function loadRemainingHeroes() {
   if (modelQueueStarted || !renderer) return;
   modelQueueStarted = true;
-  document.documentElement.dataset.fleetLoadPhase = "queue-started";
-  for (let index = 0; index < trains.length; index++) {
-    const pending = modelLoads.get(index);
-    if (pending) {
-      await pending.catch(() => {});
-      continue;
-    }
-    document.documentElement.dataset.fleetLoadPhase = `loading-${trains[index].id}`;
-    await loadModel(index).catch(error => console.error(`Could not load ${trains[index].id}.`, error));
-    await yieldToBrowser();
-  }
+  document.documentElement.dataset.fleetLoadPhase = "loading-all-heroes";
+  await Promise.all(trains.map((train, index) =>
+    loadModel(index).catch(error => {
+      console.error(`Could not load ${train.id}.`, error);
+      return null;
+    }),
+  ));
   await nextFrame();
   await initialMeasurement;
   publishLoadMetrics();
@@ -762,9 +967,15 @@ async function measureInitialLoad() {
     documentBytes: navigation?.transferSize ?? 0,
     fontTransferBytes,
     opaqueFontResources,
+    startupTimings: { ...startupTimings },
+    firstHeroRenderMs: firstHeroRenderAt ? Math.round(firstHeroRenderAt - pageStart) : null,
     longTaskCount: longTasks.length,
-    longTaskTotalMs: Math.round(longTasks.reduce((total, duration) => total + duration, 0)),
-    longTaskMaxMs: Math.round(Math.max(0, ...longTasks)),
+    longTaskTotalMs: Math.round(longTasks.reduce((total, entry) => total + entry.durationMs, 0)),
+    longTaskMaxMs: Math.round(Math.max(0, ...longTasks.map(entry => entry.durationMs))),
+    longTasks: [...longTasks],
+    renderTimings: [...renderTimings],
+    meshopt: { ...meshoptStats },
+    imageBitmaps: { ...imageBitmapStats },
     modelLoadTimeline: initialTimeline,
   };
   window.__fleetInitialMetric = metric;
@@ -772,12 +983,22 @@ async function measureInitialLoad() {
 }
 
 function publishLoadMetrics() {
+  const firstHeroRenderMs = firstHeroRenderAt ? Math.round(firstHeroRenderAt - pageStart) : null;
   const metric = {
     ...(window.__fleetInitialMetric ?? {}),
-    modelLoadTimeline: [...loadTimeline],
+    startupTimings: { ...startupTimings },
+    firstHeroRenderMs,
+    modelLoadTimeline: loadTimeline.map(entry => ({
+      ...entry,
+      readyAfterFirstRenderMs: firstHeroRenderMs === null ? null : Math.max(0, entry.ms - firstHeroRenderMs),
+    })),
     allLoadLongTaskCount: longTasks.length,
-    allLoadLongTaskTotalMs: Math.round(longTasks.reduce((total, duration) => total + duration, 0)),
-    allLoadLongTaskMaxMs: Math.round(Math.max(0, ...longTasks)),
+    allLoadLongTaskTotalMs: Math.round(longTasks.reduce((total, entry) => total + entry.durationMs, 0)),
+    allLoadLongTaskMaxMs: Math.round(Math.max(0, ...longTasks.map(entry => entry.durationMs))),
+    longTasks: [...longTasks],
+    renderTimings: [...renderTimings],
+    meshopt: { ...meshoptStats },
+    imageBitmaps: { ...imageBitmapStats },
   };
   window.__fleetLoadMetrics = metric;
   document.documentElement.dataset.fleetLoadMetrics = JSON.stringify(metric);
@@ -791,17 +1012,21 @@ function setFallback() {
 }
 
 function initRenderer() {
+  const rendererStartedAt = performance.now();
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" });
   } catch {
+    if (params.has("measure")) startupTimings.rendererConstructorMs = Math.round(performance.now() - rendererStartedAt);
     setFallback();
     return;
   }
+  if (params.has("measure")) startupTimings.rendererConstructorMs = Math.round(performance.now() - rendererStartedAt);
+  const setupStartedAt = performance.now();
   posterLayer.setAttribute("aria-hidden", "true");
-  renderer.setClearColor(0x000000, 0);
+  renderer.setClearColor(backgroundColor, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = true;
   scene = new THREE.Scene();
@@ -809,7 +1034,7 @@ function initRenderer() {
   scene.fog = new THREE.Fog(paperColor, 48, 105);
   camera = new THREE.PerspectiveCamera(36, 1, .1, 180);
   keyLight = new THREE.DirectionalLight(0xfff0d9, 3.1);
-  keyLight.castShadow = true;
+  keyLight.castShadow = false;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.left = -64;
   keyLight.shadow.camera.right = 64;
@@ -827,7 +1052,8 @@ function initRenderer() {
   makeHaloMaterial();
   buildTracks();
   resizeRenderer();
-  scheduleRender();
+  if (params.has("measure")) startupTimings.rendererSetupMs = Math.round(performance.now() - setupStartedAt);
+  baseCompilePromise = Promise.resolve();
 }
 
 function resizeRenderer() {
@@ -841,7 +1067,7 @@ function resizeRenderer() {
   camera.aspect = width / height;
   camera.fov = mobile ? 42 : width < 1100 ? 26 : 22;
   camera.updateProjectionMatrix();
-  scheduleRender();
+  if (firstModelRendered) scheduleRender();
 }
 
 function initializeInteraction() {
@@ -926,6 +1152,7 @@ function initializeInteraction() {
 initRenderer();
 initializeInteraction();
 setOverlay(focusIndex, false);
+if (params.has("measure")) window.setInterval(publishCurrentLoadDiagnostics, 250);
 
 if (renderer) {
   const resizeObserver = new ResizeObserver(resizeRenderer);

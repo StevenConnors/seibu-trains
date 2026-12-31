@@ -361,7 +361,7 @@ button {
   height: clamp(520px, 70vh, 820px);
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 65%, color-mix(in srgb, var(--ink) 8%, transparent), transparent 58%),
+    radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--ink) 2%, transparent), transparent 62%),
     var(--paper);
 }
 

@@ -1,9 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NodeIO } from "@gltf-transform/core";
+import { NodeIO, PropertyType } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { meshopt, prune, simplify, weld } from "@gltf-transform/functions";
+import { dedup, flatten, join, meshopt, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptDecoder } from "../assets/vendor/three/examples/jsm/libs/meshopt_decoder.module.js";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
@@ -34,6 +34,9 @@ await document.transform(
   prune(),
   weld(),
   simplify({ simplifier: MeshoptSimplifier, ratio: 0.25, error: 0.01 }),
+  dedup({ propertyTypes: [PropertyType.MATERIAL] }),
+  flatten(),
+  join({ keepNamed: false }),
   meshopt({ encoder: MeshoptEncoder, level: "high" }),
 );
 mkdirSync(dirname(target), { recursive: true });
