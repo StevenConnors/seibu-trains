@@ -5,8 +5,8 @@
     "ja": "西武9000系"
   },
   "nickname": {
-    "en": "",
-    "ja": ""
+    "en": null,
+    "ja": null
   },
   "tagline": {
     "en": "Tokorozawa's last yellow steel commuter, reborn for the Tamako Line",
@@ -213,7 +213,7 @@
         "en": "9103F · All-over Red (former Red Lucky Train)",
         "ja": "9103編成・赤一色（元RED LUCKY TRAIN）"
       },
-      "glb": "",
+      "glb": null,
       "note": {
         "en": "Originally painted red with a white stripe in 2014 as a Keikyu collaboration, set 9103F was repainted in plain all-over red without the white band when converted for the Tamako Line.",
         "ja": "2014年に京急コラボで赤と白の「RED LUCKY TRAIN」となりましたが、多摩湖線向けのワンマン化改造時に白帯を省いた赤一色へと塗り替えられました。"
@@ -225,7 +225,7 @@
         "en": "9108F · Navy Blue (former L-train II)",
         "ja": "9108編成・レジェンドブルー単色（元2代目L-train）"
       },
-      "glb": "",
+      "glb": null,
       "note": {
         "en": "Set 9108F carried Saitama Seibu Lions 'L-train' branding from 2016 and retained its deep navy blue body colour after being shortened to four cars for the Tamako Line.",
         "ja": "2016年から埼玉西武ライオンズの2代目「L-train」として活躍し、多摩湖線への転用後も紺色（レジェンドブルー）の車体塗装を引き継いでいます。"

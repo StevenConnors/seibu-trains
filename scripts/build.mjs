@@ -6,7 +6,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const origin = "https://seibu.yujitanaka.com";
 const manifest = JSON.parse(readFileSync(join(root, "content/trains.json"), "utf8"));
-const trains = manifest.trains.map(({ id, status }) => {
+const trains = manifest.trains.map(({ id, status, trackType = "rail" }) => {
   const content = JSON.parse(readFileSync(join(root, "content", `${id}.json`), "utf8"));
   if (content.id !== id || !["ready", "in-progress"].includes(status)) {
     throw new Error(`Invalid train dossier: ${id}`);
@@ -14,7 +14,7 @@ const trains = manifest.trains.map(({ id, status }) => {
   for (const field of ["name", "nickname", "tagline", "intro", "service", "model_notes"]) {
     if (!content[field] || content[field].en === undefined || content[field].ja === undefined) throw new Error(`${id}: missing ${field} translation`);
   }
-  return { ...content, status };
+  return { ...content, status, trackType };
 });
 const homeEntries = (manifest.home ?? manifest.trains.map(({ id }) => ({ id }))).map(entry => {
   const train = trains.find(item => item.id === entry.id);
@@ -228,6 +228,7 @@ function buildHome(lang) {
     id: train.id,
     name: train.name,
     nickname: train.nickname,
+    trackType: train.trackType,
     livery: livery?.id ?? null,
     hero,
     poster: `/posters/${posterFilename(hero)}`,
@@ -261,6 +262,8 @@ function buildHome(lang) {
     FLEET_COUNT: String(homeEntries.length).padStart(2, "0"),
     FLEET_POSTERS: posterMarkup(),
     FLEET_INDEX: fleetIndex(lang),
+    FLEET_INFO_CLASS: homeEntries.length > 10 ? "fleet-info--extended" : "",
+    FLEET_INDEX_CLASS: homeEntries.length > 10 ? "fleet-index--compact" : "",
     INDEX_KICKER: text.indexKicker,
     INDEX_TITLE: text.indexTitle,
     INDEX_HINT: text.indexHint,
@@ -363,7 +366,7 @@ function buildTrain(train, lang) {
     ID: escapeHTML(train.id),
     ROUTE_LABEL: escapeHTML(text.routeLabel),
     NAME: escapeHTML(localizedName(train, lang)),
-    NICKNAME: escapeHTML(train.nickname[lang]),
+    NICKNAME: escapeHTML(train.nickname[lang] || ""),
     TAGLINE: escapeHTML(train.tagline[lang]),
     SCROLL_HINT: text.scrollHint,
     SCROLL_LABEL: text.scrollLabel,
@@ -393,7 +396,7 @@ function buildTrain(train, lang) {
     TRAIN_DATA: safeJSON({
       ...train,
       lang,
-      liveries: train.liveries.map(livery => ({ ...livery, glb: modelPath(livery.glb) })),
+      liveries: train.liveries.map(livery => ({ ...livery, glb: livery.glb ? modelPath(livery.glb) : null })),
     }),
     TRAIN_SCRIPT: train.status === "ready" ? `<script type="module" src="/assets/js/train.js"></script>` : "",
   });

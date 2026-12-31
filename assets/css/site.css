@@ -1619,6 +1619,35 @@ html[data-theme="night"] .fleet-posters:not(.is-loaded) .fleet-poster {
   font-size: 8px;
 }
 
+.fleet-info--extended {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fleet-info--extended .fleet-controls {
+  grid-column: 1;
+  width: max-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+.fleet-index--compact {
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+
+.fleet-info--extended .fleet-index-button {
+  min-width: 20px;
+  min-height: 28px;
+  padding: 0 1px;
+  font-size: 7px;
+}
+
+.fleet-info--extended .fleet-arrow {
+  min-width: 27px;
+  min-height: 28px;
+}
+
 .fleet-index-button.is-current,
 .fleet-arrow:not(:disabled):hover,
 .fleet-index-button:hover {
@@ -1759,6 +1788,12 @@ html[data-theme="night"] .fleet-posters:not(.is-loaded) .fleet-poster {
     grid-column: 2;
     width: auto;
     justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .fleet-info--extended .fleet-controls {
+    grid-column: 2;
+    width: auto;
     gap: 4px;
   }
 

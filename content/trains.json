@@ -2,16 +2,34 @@
   "trains": [
     { "id": "001", "status": "ready" },
     { "id": "10000", "status": "ready" },
-    { "id": "6000", "status": "ready" },
+    { "id": "101", "status": "ready" },
+    { "id": "2000", "status": "ready" },
     { "id": "4000", "status": "ready" },
-    { "id": "101", "status": "ready" }
+    { "id": "6000", "status": "ready" },
+    { "id": "7000", "status": "ready" },
+    { "id": "8000", "status": "ready" },
+    { "id": "9000", "status": "ready" },
+    { "id": "20000", "status": "ready" },
+    { "id": "30000", "status": "ready" },
+    { "id": "40000", "status": "ready" },
+    { "id": "8500", "status": "ready", "trackType": "guideway" },
+    { "id": "L00", "status": "ready", "trackType": "guideway" }
   ],
   "home": [
     { "id": "001", "livery": "laview", "hero": "001-hero.glb" },
     { "id": "10000", "livery": "standard", "hero": "10000-hero.glb" },
-    { "id": "6000", "livery": "6116f", "hero": "6000-hero.glb" },
+    { "id": "101", "livery": "two-tone", "hero": "101-hero.glb" },
+    { "id": "2000", "livery": "yellow", "hero": "2000-hero.glb" },
     { "id": "4000", "livery": "4000", "hero": "4000-hero.glb" },
     { "id": "4000", "livery": "4000-52seki", "hero": "4000-52seki-hero.glb" },
-    { "id": "101", "livery": "two-tone", "hero": "101-hero.glb" }
+    { "id": "6000", "livery": "6116f", "hero": "6000-hero.glb" },
+    { "id": "7000", "livery": "7102f", "hero": "7000-hero.glb" },
+    { "id": "8000", "livery": "8000", "hero": "8000-hero.glb" },
+    { "id": "9000", "livery": "9102f-yellow", "hero": "9000-hero.glb" },
+    { "id": "20000", "livery": "20101f", "hero": "20000-hero.glb" },
+    { "id": "30000", "livery": "standard", "hero": "30000-hero.glb" },
+    { "id": "40000", "livery": "40101f", "hero": "40000-hero.glb" },
+    { "id": "8500", "livery": "lions", "hero": "8500-hero.glb" },
+    { "id": "L00", "livery": "lions", "hero": "L00-hero.glb" }
   ]
 }

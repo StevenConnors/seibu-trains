@@ -109,7 +109,9 @@ const groups = trains.map((_, index) => {
   group.userData.entryIndex = index;
   return group;
 });
+const trackGroups = trains.map(() => null);
 const dimensions = trains.map(() => ({ ...fallbackSize }));
+const projectedPoint = new THREE.Vector3();
 const materialRecords = trains.map(() => []);
 const modelMeshes = trains.map(() => []);
 const headlampPoolMaterials = trains.map(() => null);
@@ -163,10 +165,13 @@ let frameId = 0;
 let lastFrame = 0;
 let visible = true;
 let deferredStarted = false;
-let modelQueueStarted = false;
+let modelQueueRunning = false;
+let queueStartupReady = false;
+let allModelsAllowed = false;
 let firstModelRendered = false;
 let initialMeasurement = Promise.resolve();
 let initialPromise;
+const failedModelLoads = new Set();
 
 const requestedFocus = Number(params.get("focus"));
 if (Number.isInteger(requestedFocus) && requestedFocus >= 1 && requestedFocus <= trains.length) {
@@ -420,54 +425,57 @@ function buildTracks() {
   const sleeperCount = Math.ceil(railLength / trackPitch);
   const sleeperGeometry = new THREE.BoxGeometry(.225, .12, 2.07);
   sleeperMaterial = new THREE.MeshBasicMaterial({ color: sleeperDayColor });
-  const sleepers = new THREE.InstancedMesh(sleeperGeometry, sleeperMaterial, trains.length * sleeperCount);
   const railGeometry = new THREE.BoxGeometry(railLength, .06, .045);
   railMaterial = new THREE.MeshStandardMaterial({
     color: railDayColor,
     metalness: .72,
     roughness: .3,
   });
-  const rails = new THREE.InstancedMesh(railGeometry, railMaterial, trains.length * 2);
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
   const scale = new THREE.Vector3(1, 1, 1);
-  let instance = 0;
   ballastFade.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
   for (let trackIndex = 0; trackIndex < trains.length; trackIndex++) {
+    if (trains[trackIndex].trackType === "guideway") continue;
     const angle = trackAngle(trackIndex);
     const origin = trackOrigin(trackIndex, new THREE.Vector3());
     const rear = rearFor(angle, new THREE.Vector3());
     const acrossX = Math.cos(angle);
     const acrossZ = Math.sin(angle);
     rotation.setFromAxisAngle(up, Math.PI / 2 - angle);
+    const trackGroup = new THREE.Group();
+    trackGroup.visible = Math.abs(trackIndex - focusIndex) <= 2.5;
     const ballast = new THREE.Mesh(ballastGeometry, ballastMaterial);
     ballast.rotation.set(-Math.PI / 2, Math.PI / 2 - angle, 0);
     ballast.position.copy(origin).addScaledVector(rear, (railLength - ballastFrontExtension) / 2);
     ballast.position.y = -.24;
     ballast.receiveShadow = false;
     ballast.renderOrder = -2;
-    scene.add(ballast);
+    trackGroup.add(ballast);
+    const sleepers = new THREE.InstancedMesh(sleeperGeometry, sleeperMaterial, sleeperCount);
+    const rails = new THREE.InstancedMesh(railGeometry, railMaterial, 2);
     for (let sleeperIndex = 0; sleeperIndex < sleeperCount; sleeperIndex++) {
       const distance = (sleeperIndex + .5) * trackPitch;
       position.set(origin.x + rear.x * distance, -.105, origin.z + rear.z * distance);
-      sleepers.setMatrixAt(instance, matrix.compose(position, rotation, scale));
-      instance++;
+      sleepers.setMatrixAt(sleeperIndex, matrix.compose(position, rotation, scale));
     }
-    for (const side of [-trackRailOffset, trackRailOffset]) {
+    for (const [sideIndex, side] of [-trackRailOffset, trackRailOffset].entries()) {
       position.set(
         origin.x + rear.x * railLength * .5 + acrossX * side,
         -.006,
         origin.z + rear.z * railLength * .5 + acrossZ * side,
       );
-      rails.setMatrixAt(trackIndex * 2 + (side > 0 ? 1 : 0), matrix.compose(position, rotation, scale));
+      rails.setMatrixAt(sideIndex, matrix.compose(position, rotation, scale));
     }
+    sleepers.instanceMatrix.needsUpdate = true;
+    rails.instanceMatrix.needsUpdate = true;
+    sleepers.receiveShadow = false;
+    rails.receiveShadow = false;
+    trackGroup.add(sleepers, rails);
+    scene.add(trackGroup);
+    trackGroups[trackIndex] = trackGroup;
   }
-  sleepers.instanceMatrix.needsUpdate = true;
-  rails.instanceMatrix.needsUpdate = true;
-  sleepers.receiveShadow = false;
-  rails.receiveShadow = false;
-  scene.add(sleepers, rails);
 }
 
 function loadSceneAssets() {
@@ -619,7 +627,17 @@ function loadModel(index) {
     const responseEnd = resource?.responseEnd ?? parsedAt;
     const setupStartedAt = performance.now();
     const model = gltf.scene;
-    const bounds = new THREE.Box3().setFromObject(model);
+    let bounds = new THREE.Box3().setFromObject(model);
+    const firstCar = model.getObjectByName("Car1");
+    if (firstCar) {
+      const trainCenter = bounds.getCenter(new THREE.Vector3());
+      const firstCarPosition = firstCar.getWorldPosition(new THREE.Vector3());
+      if (firstCarPosition.x > trainCenter.x) {
+        model.rotateY(Math.PI);
+        model.updateMatrixWorld(true);
+        bounds = new THREE.Box3().setFromObject(model);
+      }
+    }
     const center = bounds.getCenter(new THREE.Vector3());
     const size = bounds.getSize(new THREE.Vector3());
     model.position.x -= bounds.min.x;
@@ -973,6 +991,40 @@ function renderFrame(time) {
       noseZ - Math.cos(angle) * (Math.abs(cameraIndex - index) * setbackPerSlot - roll),
     );
   }
+  camera.updateMatrixWorld();
+  for (let index = 0; index < trackGroups.length; index++) {
+    const trackGroup = trackGroups[index];
+    const group = groups[index];
+    if (!trackGroup) continue;
+    if (!group.parent || Math.abs(cameraIndex - index) > 2.5) {
+      trackGroup.visible = false;
+      continue;
+    }
+    group.updateWorldMatrix(true, false);
+    const { length, height, width } = dimensions[index];
+    let left = Infinity;
+    let right = -Infinity;
+    let bottom = Infinity;
+    let top = -Infinity;
+    let near = Infinity;
+    let far = -Infinity;
+    for (let corner = 0; corner < 8; corner++) {
+      projectedPoint.set(
+        corner & 1 ? length : 0,
+        corner & 2 ? height : 0,
+        corner & 4 ? width * .5 : width * -.5,
+      ).applyMatrix4(group.matrixWorld).project(camera);
+      left = Math.min(left, projectedPoint.x);
+      right = Math.max(right, projectedPoint.x);
+      bottom = Math.min(bottom, projectedPoint.y);
+      top = Math.max(top, projectedPoint.y);
+      near = Math.min(near, projectedPoint.z);
+      far = Math.max(far, projectedPoint.z);
+    }
+    const visibleWidth = Math.max(0, Math.min(right, 1) - Math.max(left, -1)) * visual.clientWidth * .5;
+    const visibleHeight = Math.max(0, Math.min(top, 1) - Math.max(bottom, -1)) * visual.clientHeight * .5;
+    trackGroup.visible = far >= -1 && near <= 1 && visibleWidth >= 18 && visibleHeight >= 12;
+  }
   updateLighting();
   const renderStartedAt = performance.now();
   renderer.render(scene, camera);
@@ -1012,6 +1064,7 @@ function selectFocus(index, preserveTarget = false) {
   if (renderer) {
     loadModel(focusIndex).catch(error => console.error("Could not load the focused train.", error));
   }
+  startModelQueue(true);
   scheduleRender();
 }
 
@@ -1058,19 +1111,49 @@ function nextFrame() {
 }
 
 async function loadRemainingHeroes() {
-  if (modelQueueStarted || !renderer) return;
-  modelQueueStarted = true;
-  document.documentElement.dataset.fleetLoadPhase = "loading-all-heroes";
-  await Promise.all(trains.map((train, index) =>
-    loadModel(index).catch(error => {
-      console.error(`Could not load ${train.id}.`, error);
-      return null;
-    }),
-  ));
-  await nextFrame();
+  queueStartupReady = true;
+  startModelQueue();
+}
+
+function modelLoadOrder(center) {
+  const order = [center];
+  for (let distance = 1; distance < trains.length; distance++) {
+    const left = center - distance;
+    const right = center + distance;
+    if (left >= 0) order.push(left);
+    if (right < trains.length) order.push(right);
+  }
+  return order;
+}
+
+function startModelQueue(expand = false) {
+  if (expand) allModelsAllowed = true;
+  if (!renderer || !queueStartupReady || modelQueueRunning) return;
+  modelQueueRunning = true;
+  document.documentElement.dataset.fleetLoadPhase = allModelsAllowed ? "loading-all-heroes" : "loading-priority-heroes";
+  void drainModelQueue();
+}
+
+async function drainModelQueue() {
+  while (true) {
+    const nextIndex = modelLoadOrder(focusIndex).find(index => {
+      const withinPriorityRange = Math.abs(index - focusIndex) <= 3;
+      return (allModelsAllowed || withinPriorityRange)
+        && !modelLoads.has(index)
+        && !modelMeshes[index].length
+        && !failedModelLoads.has(index);
+    });
+    if (nextIndex === undefined) break;
+    await loadModel(nextIndex).catch(error => {
+      failedModelLoads.add(nextIndex);
+      console.error(`Could not load ${trains[nextIndex].id}.`, error);
+    });
+    await nextFrame();
+  }
   await initialMeasurement;
   publishLoadMetrics();
-  document.documentElement.dataset.fleetLoadPhase = "complete";
+  document.documentElement.dataset.fleetLoadPhase = allModelsAllowed ? "complete" : "priority-loaded";
+  modelQueueRunning = false;
 }
 
 async function measureInitialLoad() {
@@ -1261,6 +1344,7 @@ function initializeInteraction() {
       setModelFocus(focusIndex, true);
       setOverlay(focusIndex);
       loadModel(focusIndex).catch(error => console.error("Could not load the focused train.", error));
+      startModelQueue(true);
     }
     scheduleRender();
   }, { passive: false });

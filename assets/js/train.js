@@ -335,6 +335,16 @@ async function loadTrain(url, firstLoad = false) {
   releaseModel();
   train = model.scene;
   let bounds = new THREE.Box3().setFromObject(train);
+  const firstCar = train.getObjectByName("Car1");
+  if (firstCar) {
+    const trainCenter = bounds.getCenter(new THREE.Vector3());
+    const firstCarPosition = firstCar.getWorldPosition(new THREE.Vector3());
+    if (firstCarPosition.x > trainCenter.x) {
+      train.rotateY(Math.PI);
+      train.updateMatrixWorld(true);
+      bounds = new THREE.Box3().setFromObject(train);
+    }
+  }
   const originalLength = bounds.max.x - bounds.min.x;
   train.position.x -= bounds.min.x;
   train.updateMatrixWorld(true);
@@ -342,7 +352,6 @@ async function loadTrain(url, firstLoad = false) {
   const size = bounds.getSize(new THREE.Vector3());
   trainLength = Math.max(size.x, originalLength);
   trainHeight = size.y;
-  const firstCar = train.getObjectByName("Car1");
   const leadOrigin = new THREE.Vector3();
   if (firstCar) firstCar.getWorldPosition(leadOrigin);
   trainStart = firstCar ? leadOrigin.x : bounds.min.x;
@@ -362,7 +371,7 @@ async function loadTrain(url, firstLoad = false) {
     }
   });
   scene.add(train);
-  if (firstLoad && gravel) {
+  if (firstLoad && gravel && data.trackType !== "guideway" && !train.getObjectByName("Guideway")) {
     track = trackBed(trainLength, gravel);
     scene.add(track);
   }

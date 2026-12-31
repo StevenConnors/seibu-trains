@@ -41,7 +41,7 @@
             <p class="fleet-dek">%%INTRO%%</p>
           </header>
           <p class="fleet-loading mono" id="fleet-loading" aria-live="polite">[ %%LOADING_LABEL%% 01 / %%FLEET_COUNT%% ]</p>
-          <div class="fleet-info">
+          <div class="fleet-info %%FLEET_INFO_CLASS%%">
             <div class="fleet-copy" aria-live="polite">
               <p class="fleet-count mono" id="fleet-count">[ 01 / %%FLEET_COUNT%% ]</p>
               <p class="fleet-series mono" id="fleet-series"></p>
@@ -51,7 +51,7 @@
             </div>
             <div class="fleet-controls">
               <button class="fleet-arrow mono" id="fleet-prev" type="button" aria-label="%%PREVIOUS%%">←</button>
-              <nav class="fleet-index mono" id="fleet-index" aria-label="%%ARC_ACCESSIBLE%%">%%FLEET_INDEX%%</nav>
+              <nav class="fleet-index mono %%FLEET_INDEX_CLASS%%" id="fleet-index" aria-label="%%ARC_ACCESSIBLE%%">%%FLEET_INDEX%%</nav>
               <button class="fleet-arrow mono" id="fleet-next" type="button" aria-label="%%NEXT%%">→</button>
             </div>
             <p class="fleet-hint mono">%%ARC_HINT%%</p>
