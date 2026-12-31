@@ -1,0 +1,49 @@
+{
+  "id": "L00",
+  "name": {"en": "L00 series", "ja": "L00系"},
+  "nickname": {"en": "Reo-kei (Leo Liner)", "ja": "れおけい（レオライナー）"},
+  "tagline": {"en": "Forty years after the 8500, a new rubber-tyred fleet for the Yamaguchi Line.", "ja": "8500系から40年、山口線にやってきた新しいレオライナー。"},
+  "intro": {
+    "en": "The Yamaguchi Line is unlike any other route on the Seibu network. Opened as a rubber-tyred automated guideway transit (AGT) line in 1985, it climbs 50‰ grades on concrete guideways between Tamako and Seibukyujo-mae. For forty years, three four-car 8500 series sets handled every run. The L00 series—pronounced 'Reo-kei'—is its first-ever rolling stock replacement.\n\nIts designation combines the initial 'L' shared by the line's three stations—Lake (Tamako), Leisure (Seibuen-yuenchi), and Lions (Seibukyujo-mae)—with '00' representing the infinity symbol (∞) for the line's future. Built by Mitsubishi Heavy Industries in Mihara, Hiroshima and styled by GK Design Soken Hiroshima, the 8.5-metre aluminium double-skin cars switch from the 8500's cross seats to longitudinal benches, lifting peak train capacity by roughly 10 percent for Belluna Dome baseball and concert crowds.\n\nEach of the three planned sets carries its own wrap. Set 1 (L11–L21–L31–L41), which entered revenue service on 27 March 2026, celebrates the Saitama Seibu Lions with a bold navy Leo silhouette and script across brushed aluminium sides, while inside, intermediate cars house illuminated Lions memorabilia showcases and lead cars keep a forward-facing parent-and-child 'kids SEAT' behind the glass-cockpit cab.",
+    "ja": "西武鉄道の路線の中で、山口線（レオライナー）は唯一の新交通システムです。1985年の開業以来、多摩湖〜西武球場前間の急勾配をゴムタイヤで走り続けてきた8500系にとって、40年ぶりとなる初めての車両更新として登場したのがL00系（読み方：れおけい）です。\n\n形式名の「L」は沿線3駅を象徴するLake（多摩湖）・Leisure（西武園ゆうえんち）・Lions（西武球場前）の頭文字、「00」は沿線の可能性が無限大（∞）であることを表します。製造は三菱重工業三原製作所、デザインはGKデザイン総研広島が担当。全長8.5 mのアルミ合金製ダブルスキン構体に幅1,400 mmの外吊り両開き扉を備え、座席を従来のクロスシートからロングシートへ改めることで、ベルーナドームの試合やイベント後の混雑時に対応し、最大乗車人員を約10％増やしました。\n\n全3編成にはそれぞれ異なるラッピングが施されます。2026年3月27日に営業運転を始めた第1編成（L11–L21–L31–L41）は埼玉西武ライオンズをテーマに、アルミ地肌に紺色のレオのシルエットとLionsロゴを配した装い。車内では中間車にライオンズの記念品を飾るショーケースを設け、先頭車には前面展望を親子で楽しめる「kids SEAT」を備えています。"
+  },
+  "history": [
+    {"year": 2025, "en": "On 22 January, Seibu Railway announced plans to replace all three 8500 series sets with new four-car AGT trains between fiscal 2025 and fiscal 2027.", "ja": "1月22日、8500系全3編成を置き換える山口線向け新型車両の導入を発表。2025〜2027年度にかけて各年度1編成ずつ投入する計画とした。"},
+    {"year": 2025, "en": "On 18 November, the L00 series ('Reo-kei') designation and Set 1's Saitama Seibu Lions design were unveiled at Mitsubishi Heavy Industries' Mihara Works; Set 1 arrived at Yamaguchi Depot on 21 November.", "ja": "11月18日、形式名「L00系（れおけい）」と第1編成のデザインを三菱重工業三原製作所で公開。同月21日未明に山口車両基地へ搬入された。"},
+    {"year": 2026, "en": "On 5 March, Seibu announced the 27 March debut date and revealed Set 2's navy-blue Seibuen-yuenchi fireworks and illumination wrap. Press preview held at Yamaguchi Depot on 10 March.", "ja": "3月5日、営業運転開始日と第2編成（西武園ゆうえんちの夜空・花火・イルミネーション柄）のデザインを発表。3月10日に山口車両基地で報道公開を実施。"},
+    {"year": 2026, "en": "On 27 March, Set 1 (L11–L41) entered revenue service on the Yamaguchi Line, beginning the phased retirement of the 1985-built 8500 series.", "ja": "3月27日、第1編成（L11〜L41）が山口線で営業運転を開始。1985年登場の8500系の順次置き換えが始まった。"}
+  ],
+  "service": {
+    "en": "As of January 2027, Set 1 (L11–L41) operates on the 2.8 km Yamaguchi Line (Leo Liner) between Tamako and Seibukyujo-mae, stopping at Seibuen-yuenchi. Under Seibu's fiscal 2025–2027 renewal plan, three four-car L00 sets (12 cars total) are being introduced at a pace of one set per fiscal year to replace the entire three-set 8500 series fleet. Set 2 (Seibuen-yuenchi livery) is scheduled for fiscal 2026 and Set 3 (livery unannounced) for fiscal 2027.",
+    "ja": "2027年1月現在、第1編成（L11〜L41）が山口線（レオライナー）の多摩湖〜西武園ゆうえんち〜西武球場前間（2.8 km）で運用されています。2025〜2027年度にかけて毎年度1編成ずつ計3編成12両を導入し、8500系全3編成を置き換える計画です。2026年度に西武園ゆうえんちをイメージした第2編成、2027年度に第3編成（デザイン未定）の投入が予定されています。"
+  },
+  "specs": [
+    {"label":{"en":"Service debut","ja":"営業運転開始"},"value":{"en":"27 March 2026","ja":"2026年3月27日"}},
+    {"label":{"en":"Builder & design","ja":"製造所・デザイン"},"value":{"en":"Mitsubishi Heavy Industries (Mihara Works) · GK Design Soken Hiroshima","ja":"三菱重工業（三原製作所）・GKデザイン総研広島"}},
+    {"label":{"en":"Fleet plan","ja":"製造数・導入計画"},"value":{"en":"3 four-car sets (12 cars) planned FY2025–FY2027; 1 set (4 cars) in service at debut","ja":"3編成12両予定（2025〜2027年度）、営業開始時点で1編成4両"}},
+    {"label":{"en":"Modelled formation","ja":"モデルの編成"},"value":{"en":"Set 1 · L11 (Tc1) – L21 (M1) – L31 (M2) – L41 (Tc2)","ja":"第1編成　L11（Tc1）－L21（M1）－L31（M2）－L41（Tc2）"}},
+    {"label":{"en":"Train & car length","ja":"編成長・車両全長"},"value":{"en":"34,000 mm (4 cars) · 8,500 mm per car over couplers (8,100 mm body)","ja":"編成長34,000 mm・1両あたり全長8,500 mm（車体長8,100 mm）"}},
+    {"label":{"en":"Width","ja":"全幅"},"value":{"en":"2,420 mm body · 2,900 mm across guide wheels","ja":"車体幅2,420 mm・案内輪部2,900 mm"}},
+    {"label":{"en":"Height & floor","ja":"全高・床面高さ"},"value":{"en":"3,340 mm roof height · 1,100 mm floor height","ja":"全高3,340 mm・床面高さ1,100 mm"}},
+    {"label":{"en":"Running gear & guideway","ja":"走行方式・軌間"},"value":{"en":"Rubber-tyred AGT · 945 mm tyres · 1,700 mm running-wheel gauge · 5,000 mm bogie centres · 750 V DC side third rail","ja":"ゴムタイヤ式AGT・タイヤ径945 mm・走行輪中心間1,700 mm・台車中心間距離5,000 mm・直流750 V剛体複線式"}},
+    {"label":{"en":"Maximum speed","ja":"設計最高速度"},"value":{"en":"60 km/h (design) · 50 km/h (line operating limit)","ja":"設計最高速度60 km/h（営業運転は50 km/h）"}},
+    {"label":{"en":"Traction & control","ja":"主電動機・制御方式"},"value":{"en":"110 kW three-phase induction motors (4 per set, on M1/M2) · Toyo Denki 2-level VVVF inverter (RG6060-A-M, 1C2M)","ja":"110 kWかご形三相誘導電動機（中間車に集約）・東洋電機製造製2レベルVVVFインバータ制御（RG6060-A-M、1C2M）"}},
+    {"label":{"en":"Passenger accommodation","ja":"客室・定員"},"value":{"en":"1 wide external-hung double sliding door (1,400 × 1,850 mm) per side · longitudinal seats, kids SEAT, wheelchair spaces, door-header LCDs, memorabilia showcases · 144 nominal capacity (56 seated)","ja":"片側1か所の外吊り両開き扉（幅1,400 × 高さ1,850 mm）・ロングシート、kids SEAT、車いすスペース、扉上LCD、ショーケース・編成定員144人（座席56人）"}}
+  ],
+  "liveries": [
+    {"id":"lions","name":{"en":"Set 1 — Saitama Seibu Lions","ja":"第1編成（埼玉西武ライオンズ）"},"glb":"L00.glb","note":{"en":"Brushed aluminium body with navy cantrail band, four pinstripes, Leo silhouette and Lions script on lead cars. Modelled as L11–L41.","ja":"アルミ地肌に紺色の幕板帯と4本細線、先頭車側面にレオのシルエットとLionsロゴを配した第1編成（L11〜L41）を再現しました。"}},
+    {"id":"seibuen","name":{"en":"Set 2 — Seibuen-yuenchi","ja":"第2編成（西武園ゆうえんち）"},"glb":null,"note":{"en":"Navy-blue wrap inspired by the amusement park's night sky, fireworks, and illuminations, announced in March 2026 for fiscal 2026 delivery.","ja":"西武園ゆうえんちの夜空や花火、イルミネーションをイメージしたネイビーブルー基調のラッピング。2026年度導入予定。"}}
+  ],
+  "model_notes": {
+    "en": "Built from published L00 series dimensions (8,500 mm car length, 2,420 mm width, 3,340 mm height, 945 mm tyres, 1,700 mm running gauge, 2,900 mm guide-wheel span) and reference photographs of Set 1 (L11–L41). Because the Yamaguchi Line is a rubber-tyred AGT, the GLB includes a concrete guideway trough with side guide walls, guide rails, and 750 V DC power bars instead of 1,067 mm ballast track. The Leo silhouette artwork, underfloor HVAC/inverter cabinets, coupler, and cab console details are simplified procedural approximations.",
+    "ja": "公表されているL00系の主要諸元（全長8,500 mm、全幅2,420 mm、全高3,340 mm、タイヤ径945 mm、走行輪中心間1,700 mm、案内輪幅2,900 mm）および第1編成（L11〜L41）の写真をもとに制作しています。山口線がゴムタイヤ式AGTであるため、1,067 mm軌間のバラスト軌道ではなくコンクリート走行路・案内壁・案内軌条・電車線をモデルに含めています。レオのシルエット図柄や床下機器、連結器、運転台機器は簡略化した表現です。"
+  },
+  "sources": [
+    {"title":"Seibu Railway Official Encyclopedia — L00 series (れおけい)","url":"https://www.seiburailway.jp/railway/encyclopedia/L00/"},
+    {"title":"Wikipedia (JA) — 西武L00系電車","url":"https://ja.wikipedia.org/wiki/%E8%A5%BF%E6%AD%A6L00%E7%B3%BB%E9%9B%BB%E8%BB%8A"},
+    {"title":"Wikipedia (EN) — Seibu L00 series","url":"https://en.wikipedia.org/wiki/Seibu_L00_series"},
+    {"title":"Railvolution — Seibu introduces Class L00 people mover","url":"https://www.railvolution.net/news/seibu-introduces-class-l00-people-mover"},
+    {"title":"RailLab News — ロングシートで輸送力増！西武の新型レオライナー「L00系」公開","url":"https://raillab.jp/news/article/34466"},
+    {"title":"Wikimedia Commons — Category:Seibu L00 series","url":"https://commons.wikimedia.org/wiki/Category:Seibu_L00_series"}
+  ]
+}
