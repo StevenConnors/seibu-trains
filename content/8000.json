@@ -1,0 +1,179 @@
+{
+  "id": "8000",
+  "name": {
+    "en": "Seibu 8000 series",
+    "ja": "西武8000系"
+  },
+  "nickname": {
+    "en": "Sustena",
+    "ja": "サステナ車両"
+  },
+  "tagline": {
+    "en": "A familiar face in new colours",
+    "ja": "色を変え、走り継ぐ"
+  },
+  "intro": {
+    "en": "Look beneath the driver's windows. A field of small squares runs from blue to green and back to blue, then thins into ivory. Between the doors, the pattern starts again. A Seibu employee in their third year of inspecting and maintaining trains proposed this take on ichimatsu, the traditional Japanese checkerboard. The 8000 series received a Good Design Award in 2025.\n\nThe face above the pattern is older than the paint. Set 8103F was built in 1985 as Odakyu set 8261F. Forty years later it began carrying passengers for another railway, with the central gangway door and the narrow windows beside the sliding doors still in place. At Musashigaoka Inspection Depot, Odakyu Engineering adapted the six cars for Seibu, including updating their safety equipment.\n\nSeibu calls this first arrival a Sustena train. The name applies to trains acquired from other operators with variable-voltage, variable-frequency (VVVF) traction control already fitted. Keeping that equipment in use helps Seibu replace older trains as it works toward a fully VVVF-controlled fleet by fiscal 2030.",
+    "ja": "前面窓の下に、小さな四角が並びます。青から緑へ、緑からまた青へと移ろい、下へ行くほどアイボリーの地に溶け込んでいきます。側面では、扉と扉の間に同じ柄が繰り返されます。市松模様を取り入れたこの案を出したのは、車両の点検や整備を担当する入社3年目の西武鉄道の社員です。8000系は2025年度のグッドデザイン賞を受賞しました。\n\n塗装は新しくなっても、顔つきには小田急時代の面影が残ります。8103編成は1985年に造られた小田急8000形の8261編成。中央の貫通扉も、乗降扉の脇の細い戸袋窓もそのままに、40年後、別の鉄道で乗客を迎えるようになりました。西武線を走るための保安装置の更新などは、武蔵丘車両検修場で小田急エンジニアリングが手がけました。\n\n8000系は、西武鉄道の「サステナ車両」の第一弾です。他社から譲り受けたVVVFインバータ制御の車両を、機器も生かしながら使い続ける取り組みです。西武はこうして旧型車の置き換えを進め、2030年度までにVVVF化率100％を目指しています。"
+  },
+  "history": [
+    {
+      "year": "1985",
+      "en": "Tokyu Car Corporation built the six-car Odakyu set 8261F, later Seibu 8103F.",
+      "ja": "東急車輛製造で小田急8000形の8261編成（6両）が落成。のちの西武8103編成です。"
+    },
+    {
+      "year": "2023",
+      "en": "Seibu announced that it would acquire Odakyu 8000 series trains for its Sustena programme.",
+      "ja": "西武鉄道が、小田急8000形を「サステナ車両」として譲り受けると発表。"
+    },
+    {
+      "year": "2024",
+      "en": "The first set transferred in May. In September, Seibu announced the checkerboard design and the 8000 series designation.",
+      "ja": "5月に第1編成を譲り受け、9月に市松模様のデザインと「8000系」の形式名を発表しました。"
+    },
+    {
+      "year": "2025",
+      "en": "The set left Musashigaoka Inspection Depot in January after its main conversion works. It entered revenue service on the Kokubunji Line on 31 May and received a Good Design Award that autumn.",
+      "ja": "1月、主な改造を終えて武蔵丘車両検修場を出場。5月31日に国分寺線で営業運転を始め、秋にはグッドデザイン賞を受賞しました。"
+    }
+  ],
+  "service": {
+    "en": "As of 1 January 2027, set 8103F is based at Tamagawa-Josui depot and works primarily on the Kokubunji Line, whose local trains link Kokubunji and Higashi-Murayama. It was also documented on the Haijima Line local shuttle between Kodaira and Tamagawa-Josui in June 2025; that sighting does not establish a standing assignment.\n\nThe published plan calls for seven six-car sets (42 cars) by fiscal 2029 to replace the 2000 series on the Kokubunji Line. This is a fleet plan, not a delivery count or a confirmed withdrawal date for the last 2000 series set on the line.",
+    "ja": "2027年1月1日現在。8103編成は玉川上水車両基地に所属し、主に国分寺線の国分寺〜東村山間を各駅停車で走ります。2025年6月には拝島線の小平〜玉川上水間を折り返す各駅停車にも入りましたが、この記録だけでは継続的に運用されているかは分かりません。\n\n公表された計画では、2029年度までに6両編成7本、計42両を導入し、国分寺線の2000系を置き換える予定です。これは導入計画で、同線での2000系の運用終了日が決まったわけではありません。"
+  },
+  "specs": [
+    {
+      "label": { "en": "Formation", "ja": "編成" },
+      "value": { "en": "Fixed six-car set (3M3T): Tc1 8103 – M1 8203 (pantograph) – T 8303 – M3 8803 (pantograph) – M4 8903 – Tc2 8003", "ja": "6両固定編成（3M3T）：Tc1 8103－M1 8203（パンタグラフ）－T 8303－M3 8803（パンタグラフ）－M4 8903－Tc2 8003" }
+    },
+    {
+      "label": { "en": "Car length", "ja": "車両長" },
+      "value": { "en": "20,000 mm", "ja": "20,000 mm" }
+    },
+    {
+      "label": { "en": "Width", "ja": "幅" },
+      "value": { "en": "2,890 mm body; 2,967 mm maximum", "ja": "車体幅2,890 mm、最大幅2,967 mm" }
+    },
+    {
+      "label": { "en": "Height", "ja": "高さ" },
+      "value": { "en": "4,040 mm to the top of the air-conditioning unit; 4,166 mm with pantograph folded", "ja": "空調装置上面まで4,040 mm、パンタグラフ折りたたみ時4,166 mm" }
+    },
+    {
+      "label": { "en": "Gauge", "ja": "軌間" },
+      "value": { "en": "1,067 mm", "ja": "1,067 mm" }
+    },
+    {
+      "label": { "en": "Power supply", "ja": "電気方式" },
+      "value": { "en": "1,500 V DC overhead", "ja": "直流1,500 V（架空電車線方式）" }
+    },
+    {
+      "label": { "en": "Maximum design speed", "ja": "設計最高速度" },
+      "value": { "en": "110 km/h", "ja": "110 km/h" }
+    },
+    {
+      "label": { "en": "Traction", "ja": "主電動機・制御方式" },
+      "value": { "en": "Four 190 kW Mitsubishi Electric MB-5102-A motors per powered car; Mitsubishi Electric IGBT VVVF control", "ja": "電動車1両あたり三菱電機MB-5102-A（190 kW）×4基。三菱電機製IGBT素子VVVFインバータ制御" }
+    },
+    {
+      "label": { "en": "Doors and seating", "ja": "扉・座席" },
+      "value": { "en": "Four sliding-door pairs per side per car; longitudinal benches", "ja": "各車両片側4か所に両開き扉。ロングシート" }
+    },
+    {
+      "label": { "en": "Capacity", "ja": "編成定員" },
+      "value": { "en": "922 passengers, 306 seated", "ja": "922人（うち座席306人）" }
+    },
+    {
+      "label": { "en": "Original builders", "ja": "製造所" },
+      "value": { "en": "8103F: Tokyu Car Corporation, 1985. The wider Odakyu 8000 series was built by Tokyu Car, Kawasaki Heavy Industries and Nippon Sharyo.", "ja": "8103編成は1985年に東急車輛製造で落成。小田急8000形全体では、東急車輛製造・川崎重工業・日本車輌製造の3社が製造を担当。" }
+    },
+    {
+      "label": { "en": "Conversion", "ja": "改造施工" },
+      "value": { "en": "Odakyu Engineering at Musashigaoka Inspection Depot", "ja": "小田急エンジニアリング（武蔵丘車両検修場）" }
+    },
+    {
+      "label": { "en": "Seibu debut", "ja": "西武での営業運転開始" },
+      "value": { "en": "31 May 2025", "ja": "2025年5月31日" }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "8000",
+      "name": {
+        "en": "8103F · Seibu checkerboard",
+        "ja": "8103編成・西武の市松模様"
+      },
+      "glb": "/models/8000.glb",
+      "note": {
+        "en": "Ivory White (Munsell 10Y9/1) with a blue-to-green-to-blue gradient in Seibu's colours. The checkerboard is made of 50 mm squares with rounded corners; the band along the shoulders carries the same colours without the checks.",
+        "ja": "アイボリーホワイト（マンセル値10Y9/1）の車体に、西武の青と緑を配しました。市松模様は角を丸めた一辺50 mmの四角で、青から緑を経て再び青へと変わります。屋根肩には、同じ色のグラデーションが帯になって続きます。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The six-car model shows 8103F in Seibu colours as a local for Higashi-Murayama, with single-arm pantographs on cars 2 and 4. The principal dimensions follow published figures. The cab curves, placement of the doors and windows, and the colours and fade of the checkerboard are estimated from photographs. The seating, bogies and roof and underfloor equipment are simplified.",
+    "ja": "西武色の8103編成6両を各停東村山行きとして再現し、2・4号車にシングルアームパンタグラフを載せました。主要寸法は公表値に合わせ、前面の曲面や扉・窓の位置、市松模様の色やぼかし方は写真から推定しました。座席や台車、屋根上・床下の機器は簡略化しています。"
+  },
+  "sources": [
+    {
+      "title": "西武鉄道｜電車図鑑 8000系",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/8000/"
+    },
+    {
+      "title": "西武鉄道｜東急・小田急からのサステナ車両導入計画",
+      "url": "https://www.seiburailway.jp/newsroom/news/20230926_sasutenatrain/"
+    },
+    {
+      "title": "西武鉄道｜譲受車両のデザイン・車両形式",
+      "url": "https://www.seiburailway.jp/newsroom/news/20240926_sasutenatrain/"
+    },
+    {
+      "title": "西武鉄道｜武蔵丘車両検修場での改造と出場",
+      "url": "https://www.seiburailway.jp/newsroom/news/20250107_sasutenatrain/"
+    },
+    {
+      "title": "西武鉄道｜2025年5月31日 営業運転開始",
+      "url": "https://www.seiburailway.jp/newsroom/news/20250509_sasutenatrain/"
+    },
+    {
+      "title": "GOOD DESIGN AWARD｜サステナ車両 8000系",
+      "url": "https://www.g-mark.org/gallery/winners/29455"
+    },
+    {
+      "title": "鉄道プレスネット｜8103編成の車歴・改造内容とVVVF化の目標",
+      "url": "https://news.railway-pressnet.com/archives/75142"
+    },
+    {
+      "title": "鉄道プレスネット｜2029年度までの導入計画",
+      "url": "https://news.railway-pressnet.com/archives/64174"
+    },
+    {
+      "title": "西武8000系電車｜主要諸元・車体色・編成と導入数",
+      "url": "https://ja.wikipedia.org/wiki/西武8000系電車"
+    },
+    {
+      "title": "小田急8000形電車｜製造所と諸元",
+      "url": "https://ja.wikipedia.org/wiki/小田急8000形電車"
+    },
+    {
+      "title": "西武国分寺線｜使用車両と2000系の置き換え",
+      "url": "https://ja.wikipedia.org/wiki/西武国分寺線"
+    },
+    {
+      "title": "レイルラボ｜8103F編成・玉川上水車両基地",
+      "url": "https://raillab.jp/carset/20626"
+    },
+    {
+      "title": "2nd-train｜8103Fの拝島線・小平〜玉川上水間の運用",
+      "url": "https://2nd-train.net/topics/article/65674/"
+    },
+    {
+      "title": "湘南色の部屋｜西武鉄道公式動画に見る市松模様の寸法",
+      "url": "https://shonan-color-train.blog.jp/Seibu8000-8103F"
+    },
+    {
+      "title": "Wikimedia Commons｜8103F exterior photographs",
+      "url": "https://commons.wikimedia.org/wiki/Category:Seibu_8000_series"
+    }
+  ]
+}
