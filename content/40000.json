@@ -1,0 +1,251 @@
+{
+  "id": "40000",
+  "name": {
+    "en": "Seibu 40000 series",
+    "ja": "西武40000系"
+  },
+  "nickname": {
+    "en": "",
+    "ja": ""
+  },
+  "tagline": {
+    "en": "The commuter train that turns its seats",
+    "ja": "座席の向きが変わる通勤電車"
+  },
+  "intro": {
+    "en": "Look for the blue LONG/CROSS plate beside the destination display. On the original 40000 series, the paired seats between the doors face the aisle on ordinary trains. For a reserved-seat S-TRAIN or Haijima Liner, they turn to face along the train, two on either side of the aisle. The fixed benches at the car ends stay where they are. Car 4 has a wheelchair-accessible toilet. Just behind the cab of car 10, the Partner Zone leaves space beside a large window for wheelchairs and strollers.\n\nThe later 50 subseries carries an orange LONG plate instead. Its blue seats are fixed benches along the walls. These sets come in 10- and 8-car formations, omit the toilet and keep the Partner Zone behind the end cab.\n\nBoth versions carry the same idea outside: blue runs into green and back to blue below the windscreen, then repeats on each pair of sliding doors. Between the doors, the aluminium is left bare.",
+    "ja": "行先表示器の脇にある、青い「LONG/CROSS」の表示が目印です。0番台では、扉と扉の間に並ぶ2人掛けの座席が、一般列車では通路を向き、座席指定列車のS-TRAINや拝島ライナーでは進行方向を向きます。クロスシートに切り替えると通路を挟んで左右に2席ずつ並びますが、車端部はロングシートのままです。4号車には車いす対応トイレがあり、10号車の運転室のすぐ後ろには、大きな窓のそばに車いすやベビーカーで過ごせるパートナーゾーンがあります。\n\n後から登場した50番台の表示は、オレンジ色の「LONG」。青い座席は窓を背にした固定ロングシートで、10両編成と8両編成があります。トイレはありませんが、最後尾側の先頭車にはパートナーゾーンが設けられています。\n\nどちらも前面窓の下では、青から緑へ、そしてまた青へと色が移ります。側面では同じグラデーションが扉一組ごとに繰り返され、その間にはアルミ地がのぞきます。"
+  },
+  "history": [
+    {
+      "year": "2016",
+      "en": "Kawasaki Heavy Industries built the first set, 40101F, at its Hyōgo Works in Kobe.",
+      "ja": "川崎重工業の兵庫工場（神戸市）で、第1編成の40101編成が落成。"
+    },
+    {
+      "year": "2017",
+      "en": "The series entered service on 25 March with the launch of S-TRAIN.",
+      "ja": "3月25日、S-TRAINの運行開始に合わせて営業運転を開始。"
+    },
+    {
+      "year": "2018",
+      "en": "Haijima Liner began running between Seibu-Shinjuku and Haijima on 10 March.",
+      "ja": "3月10日、西武新宿〜拝島間で拝島ライナーの運行を開始。"
+    },
+    {
+      "year": "2019",
+      "en": "The first 50-subseries trains, with fixed longitudinal seating, entered service in December.",
+      "ja": "12月、全席を固定ロングシートとした50番台が登場。"
+    },
+    {
+      "year": "2025",
+      "en": "Set 48151F, the first 8-car 50-subseries train, entered service on 13 January.",
+      "ja": "1月13日、50番台初の8両編成となる48151編成が営業運転を開始。"
+    },
+    {
+      "year": "2026",
+      "en": "Seibu announced in August that Tokiiro Liner would take over from Haijima Liner in spring 2028.",
+      "ja": "8月、西武鉄道は2028年春から拝島ライナーに代わってトキイロライナーを運行すると発表。"
+    }
+  ],
+  "service": {
+    "en": "As of 31 December 2026, the convertible-seat 0 subseries works ordinary trains on the Ikebukuro and Shinjuku networks as well as reserved-seat services. Weekday S-TRAIN runs from Tokorozawa to Toyosu and from Toyosu to Kotesashi, using the Seibu Ikebukuro and Yūrakuchō lines and Tokyo Metro’s Yūrakuchō Line. On weekends and holidays it links Seibu-Chichibu and Motomachi-Chūkagai, running via Tokyo Metro’s Fukutoshin Line, the Tokyu Tōyoko Line and the Minatomirai Line.\n\nHaijima Liner runs via the Shinjuku and Haijima lines: both directions on weekdays, and toward Haijima only on weekends and holidays. The 50 subseries works commuter services. Its 10-car sets can run through to the subway; the 8-car sets lack subway equipment and stay on Seibu lines.\n\nTokiiro Liner is scheduled to replace Haijima Liner in spring 2028. That is a change of service, not a withdrawal announcement for the 40000 series. The sources reviewed give no plans to retire the series.",
+    "ja": "2026年12月31日現在、座席の向きを変えられる0番台は、座席指定列車のほか、池袋線系統・新宿線系統の一般列車にも使われています。平日のS-TRAINは所沢発豊洲行きと豊洲発小手指行きで、西武池袋線・西武有楽町線から東京メトロ有楽町線に直通します。土休日は西武秩父と元町・中華街を結び、東京メトロ副都心線・東急東横線・みなとみらい線を経由します。\n\n拝島ライナーは新宿線・拝島線を経由し、平日は西武新宿〜拝島間の両方向、土休日は拝島行きのみ運転されます。50番台は一般列車に使われ、10両編成は地下鉄に直通できます。8両編成は地下鉄直通用の機器を備えず、西武線内で運用されています。\n\n2028年春には、拝島ライナーに代わってトキイロライナーが運行を始める予定です。これは列車サービスの変更で、40000系の引退を発表したものではありません。確認した資料に、40000系の引退計画は記載されていません。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Debut",
+        "ja": "営業運転開始"
+      },
+      "value": {
+        "en": "25 March 2017",
+        "ja": "2017年3月25日"
+      }
+    },
+    {
+      "label": {
+        "en": "Fleet",
+        "ja": "在籍数"
+      },
+      "value": {
+        "en": "26 sets · 248 cars (1 October 2026): six 10-car 0-subseries sets, fourteen 10-car and six 8-car 50-subseries sets",
+        "ja": "26編成248両（2026年10月1日現在）。0番台は10両編成6本、50番台は10両編成14本と8両編成6本"
+      }
+    },
+    {
+      "label": {
+        "en": "Formation",
+        "ja": "編成"
+      },
+      "value": {
+        "en": "0 subseries: 10 cars (5 motored, 5 trailers) · 50 subseries: 10 or 8 cars",
+        "ja": "0番台は10両固定（電動車5両・付随車5両）、50番台は10両または8両"
+      }
+    },
+    {
+      "label": {
+        "en": "Builder",
+        "ja": "製造会社"
+      },
+      "value": {
+        "en": "Kawasaki Heavy Industries, Hyōgo Works (later Kawasaki Railcar Manufacturing)",
+        "ja": "川崎重工業 兵庫工場（のちに川崎車両）"
+      }
+    },
+    {
+      "label": {
+        "en": "Length over couplers",
+        "ja": "連結面間距離"
+      },
+      "value": {
+        "en": "20,270 mm end cars · 20,000 mm intermediate cars",
+        "ja": "先頭車20,270 mm・中間車20,000 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Body length",
+        "ja": "車体長"
+      },
+      "value": {
+        "en": "19,935 mm end cars · 19,500 mm intermediate cars",
+        "ja": "先頭車19,935 mm・中間車19,500 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Width",
+        "ja": "幅"
+      },
+      "value": {
+        "en": "2,800 mm body · 2,848 mm across side indicators",
+        "ja": "車体幅2,800 mm・車側灯間2,848 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Height above rail",
+        "ja": "レール面からの高さ"
+      },
+      "value": {
+        "en": "3,610 mm roof · 4,050 mm over air conditioner · 4,115 mm with pantograph folded",
+        "ja": "屋根3,610 mm・冷房装置上面4,050 mm・パンタグラフ折り畳み時4,115 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Gauge",
+        "ja": "軌間"
+      },
+      "value": {
+        "en": "1,067 mm",
+        "ja": "1,067 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Speed",
+        "ja": "速度"
+      },
+      "value": {
+        "en": "120 km/h design speed · 105 km/h maximum in Seibu service",
+        "ja": "設計最高速度120 km/h・西武線内の営業最高速度105 km/h"
+      }
+    },
+    {
+      "label": {
+        "en": "Body and doors",
+        "ja": "車体・扉"
+      },
+      "value": {
+        "en": "Double-skin aluminium alloy · four pairs of sliding doors per side",
+        "ja": "アルミ合金ダブルスキン構体・片側4か所に両開き扉"
+      }
+    },
+    {
+      "label": {
+        "en": "Traction",
+        "ja": "主回路"
+      },
+      "value": {
+        "en": "1,500 V DC overhead · 190 kW permanent-magnet synchronous motors · IGBT VVVF",
+        "ja": "架線集電・直流1,500 V、190 kW永久磁石同期電動機、IGBT-VVVFインバータ制御"
+      }
+    },
+    {
+      "label": {
+        "en": "Seating",
+        "ja": "座席"
+      },
+      "value": {
+        "en": "0 subseries: convertible longitudinal/2+2 cross seats and fixed end benches (440 seats in cross mode) · 50 subseries: fixed longitudinal seats (484 in 10 cars; 382 in 8 cars)",
+        "ja": "0番台はロング・クロス転換座席と車端部の固定ロングシート（クロス時440席）。50番台は固定ロングシート（10両編成484席、8両編成382席）"
+      }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "40101f",
+      "name": {
+        "en": "40101F · Standard livery",
+        "ja": "40101編成・標準色"
+      },
+      "glb": "40000.glb",
+      "note": {
+        "en": "The original 10-car set in S-TRAIN service, with a black cab mask, blue-to-green gradients on the nose and door pairs, and orange surrounds at the Partner Zone windows.",
+        "ja": "S-TRAINとして走る最初の10両編成。黒い前面窓まわりと、前面下部や扉の青と緑のグラデーションが特徴です。パートナーゾーンの大窓はオレンジ色で縁取られています。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The model depicts the 10-car set 40101F in its early S-TRAIN guise, with the seats in cross mode, single-arm pantographs on cars 2, 5 and 8, the blanked toilet bay on car 4 and the Partner Zone on car 10. The main dimensions follow published figures. The wraparound cab mask, lamp shapes, satin aluminium finish and blue–green gradients are photo-based estimates, not factory dimensions or paint codes. The two-tone upholstery, glass partitions and luggage racks are simplified, as are the cab, displays, roof fittings and underfloor equipment. There is no separate 50-subseries model.",
+    "ja": "登場当初のS-TRAINをイメージし、40101編成10両をクロスシートの状態で再現しました。2・5・8号車のシングルアーム式パンタグラフ、4号車のトイレ部分の窓のない側面、10号車のパートナーゾーンも作り分けています。主要寸法は公表値に合わせ、屋根に回り込む黒い前面、灯具の形、アルミの光沢や青と緑のグラデーションは写真をもとに調整しました。図面や指定色に基づくものではありません。座席の二色の生地、ガラスの仕切りや荷棚のほか、運転台、表示類、屋根上・床下の機器は簡略化しています。50番台のモデルはありません。"
+  },
+  "sources": [
+    {
+      "title": "Seibu Railway · 40000 series encyclopedia and fleet inventory",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/40000/"
+    },
+    {
+      "title": "Seibu Railway · 40000 series design announcement",
+      "url": "https://www.seiburailway.jp/news/news-release/2015/20150824_40000kei.pdf"
+    },
+    {
+      "title": "Kawasaki Heavy Industries · Design and construction of the 40000 series",
+      "url": "https://global.kawasaki.com/en/corp/rd/magazine/177/pdf/n177en07.pdf"
+    },
+    {
+      "title": "RailFile.jp · 40101F formation and exterior",
+      "url": "https://railfile.jp/seibu/formation/2023/09/40101f.html"
+    },
+    {
+      "title": "Travel Watch · Inside Seibu’s new S-TRAIN",
+      "url": "https://travel.watch.impress.co.jp/docs/news/1044194.html"
+    },
+    {
+      "title": "Mynavi · S-TRAIN launch day",
+      "url": "https://news.mynavi.jp/article/20170325-a063/"
+    },
+    {
+      "title": "KATO · 40000 series 50 subseries",
+      "url": "https://www.katomodels.com/product/n/seibu40000_50series"
+    },
+    {
+      "title": "Tetsudo.com · First 8-car set enters service",
+      "url": "https://www.tetsudo.com/topics/14273/"
+    },
+    {
+      "title": "Seibu Railway · Reserved-seat train timetables",
+      "url": "https://www.seiburailway.jp/railway/reservedtrain/timetable/"
+    },
+    {
+      "title": "Seibu Railway · Tokiiro service plans",
+      "url": "https://www.seiburailway.jp/newsroom/news/file/20260805_TOKIIROexpress_2.pdf"
+    },
+    {
+      "title": "Japanese Wikipedia · Technical dimensions and fleet roster",
+      "url": "https://ja.wikipedia.org/wiki/西武40000系電車"
+    }
+  ]
+}
