@@ -85,7 +85,7 @@ if (params.has("measure") && imageBitmapStats.available) {
 const raycaster = new THREE.Raycaster();
 const angleStep = THREE.MathUtils.degToRad(8);
 const noseRadius = 80;
-const setbackPerSlot = 20;
+const setbackPerSlot = 8;
 const railLength = 180;
 const ballastWidth = 3.5;
 const ballastFrontExtension = 6;
@@ -795,7 +795,7 @@ function fitSettings(indexValue) {
   const viewportWidth = visual.clientWidth || window.innerWidth;
   const aspect = camera.aspect;
   const mobile = viewportWidth < 640;
-  const sideAngle = THREE.MathUtils.degToRad(mobile ? 18 : 0);
+  const sideAngle = THREE.MathUtils.degToRad(mobile ? 18 : 20);
   const elevation = mobile ? .045 : .06;
   const horizontalFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
   const projectedWidth = length * Math.sin(sideAngle) + width * Math.cos(sideAngle);
