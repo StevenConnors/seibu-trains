@@ -802,7 +802,7 @@ function fitSettings(indexValue) {
   const horizontalDistance = projectedWidth / ((mobile ? 2 : 1.56) * Math.tan(horizontalFov / 2));
   const verticalDistance = projectedHeight / (1.62 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const noseDistance = mobile ? 0 : (length * .53 + 10) / Math.cos(sideAngle);
-  const distance = Math.max(horizontalDistance, verticalDistance, noseDistance);
+  const distance = Math.max(horizontalDistance, verticalDistance, noseDistance) * (mobile ? 1 : 1.12);
   cameraSettings.length = length;
   cameraSettings.height = height;
   cameraSettings.width = width;
@@ -1143,7 +1143,7 @@ function initializeInteraction() {
   stage.addEventListener("keydown", event => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    selectFocus(focusIndex + (event.key === "ArrowRight" ? 1 : -1));
+    selectFocus(focusIndex + (event.key === "ArrowLeft" ? 1 : -1));
   });
   previousButton.addEventListener("click", () => selectFocus(focusIndex - 1));
   nextButton.addEventListener("click", () => selectFocus(focusIndex + 1));
@@ -1193,7 +1193,7 @@ function initializeInteraction() {
     event.preventDefault();
     gesture.moved = true;
     targetIndex = THREE.MathUtils.clamp(
-      gesture.start - deltaX / Math.max(visual.clientWidth, 1) * (trains.length - 1),
+      gesture.start + deltaX / Math.max(visual.clientWidth, 1) * (trains.length - 1),
       0,
       trains.length - 1,
     );
