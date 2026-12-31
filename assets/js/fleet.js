@@ -83,7 +83,7 @@ if (params.has("measure") && imageBitmapStats.available) {
   };
 }
 const raycaster = new THREE.Raycaster();
-const angleStep = THREE.MathUtils.degToRad(9);
+const angleStep = THREE.MathUtils.degToRad(8);
 const noseRadius = 80;
 const railLength = 180;
 const ballastWidth = 3.5;
@@ -92,6 +92,11 @@ const ballastLength = railLength + ballastFrontExtension;
 const fallbackSize = { length: 41, height: 5.2, width: 2.95 };
 const paperColor = new THREE.Color(0xf4f2ea);
 const nightColor = new THREE.Color(0x101216);
+const ballastNightColor = new THREE.Color(0x1b1e23);
+const sleeperDayColor = new THREE.Color(0x81796d);
+const sleeperNightColor = new THREE.Color(0x16191e);
+const railDayColor = new THREE.Color(0x858b8d);
+const railNightColor = new THREE.Color(0x252a2e);
 const backgroundColor = paperColor.clone();
 const cameraTarget = new THREE.Vector3();
 const cameraDirection = new THREE.Vector3();
@@ -106,6 +111,8 @@ const groups = trains.map((_, index) => {
 const dimensions = trains.map(() => ({ ...fallbackSize }));
 const materialRecords = trains.map(() => []);
 const modelMeshes = trains.map(() => []);
+const headlampPoolMaterials = trains.map(() => null);
+const windowSpillMaterials = trains.map(() => []);
 const prefetched = new Set();
 const loadTimeline = [];
 const pageStart = performance.now();
@@ -142,6 +149,8 @@ let keyLight;
 let fillLight;
 let rimLight;
 let haloMaterial;
+let sleeperMaterial;
+let railMaterial;
 let focusIndex = 0;
 let targetIndex = 0;
 let cameraIndex = 0;
@@ -166,7 +175,7 @@ if (Number.isInteger(requestedFocus) && requestedFocus >= 1 && requestedFocus <=
 }
 
 function trackAngle(index) {
-  return (index - (trains.length - 1) / 2) * angleStep;
+  return ((trains.length - 1) / 2 - index) * angleStep;
 }
 
 function trackOrigin(index, target = cameraTarget) {
@@ -176,11 +185,11 @@ function trackOrigin(index, target = cameraTarget) {
 }
 
 function forwardFor(angle, target = cameraDirection) {
-  return target.set(-Math.sin(angle), 0, -Math.cos(angle));
+  return target.set(-Math.sin(angle), 0, Math.cos(angle));
 }
 
 function rearFor(angle, target = cameraDirection) {
-  return target.set(Math.sin(angle), 0, Math.cos(angle));
+  return target.set(Math.sin(angle), 0, -Math.cos(angle));
 }
 
 function applyMaterialRecord(record) {
@@ -228,10 +237,16 @@ function updateLighting() {
   scene.fog.color.copy(backgroundColor);
   keyLight.intensity = THREE.MathUtils.lerp(3.1, .38, nightMix);
   fillLight.intensity = THREE.MathUtils.lerp(2.1, .26, nightMix);
-  rimLight.intensity = THREE.MathUtils.lerp(1.4, 1.6, nightMix);
+  rimLight.intensity = THREE.MathUtils.lerp(1.4, .42, nightMix);
   renderer.setClearColor(backgroundColor, 1);
   if (haloMaterial) haloMaterial.opacity = nightMix * 1.8;
-  ballastMaterial.color.copy(paperColor).lerp(nightColor, nightMix);
+  ballastMaterial.color.copy(paperColor).lerp(ballastNightColor, nightMix);
+  if (sleeperMaterial) sleeperMaterial.color.copy(sleeperDayColor).lerp(sleeperNightColor, nightMix);
+  if (railMaterial) railMaterial.color.copy(railDayColor).lerp(railNightColor, nightMix);
+  for (let index = 0; index < trains.length; index++) {
+    if (headlampPoolMaterials[index]) headlampPoolMaterials[index].opacity = index === focusIndex ? nightMix * .2 : 0;
+    for (const material of windowSpillMaterials[index]) material.opacity = nightMix * .045;
+  }
   for (const records of materialRecords) for (const record of records) applyMaterialRecord(record);
 }
 
@@ -309,8 +324,8 @@ function addHeadlights(model, trainIndex) {
 }
 
 const ballastFadeCanvas = document.createElement("canvas");
-ballastFadeCanvas.width = 512;
-ballastFadeCanvas.height = 128;
+ballastFadeCanvas.width = 1024;
+ballastFadeCanvas.height = 256;
 const ballastFadeContext = ballastFadeCanvas.getContext("2d");
 const ballastFadePixels = ballastFadeContext.createImageData(ballastFadeCanvas.width, ballastFadeCanvas.height);
 const noseUV = ballastFrontExtension / ballastLength;
@@ -331,8 +346,9 @@ for (let y = 0; y < ballastFadeCanvas.height; y++) {
 }
 ballastFadeContext.putImageData(ballastFadePixels, 0, 0);
 const ballastFade = new THREE.CanvasTexture(ballastFadeCanvas);
-ballastFade.minFilter = THREE.LinearFilter;
+ballastFade.minFilter = THREE.LinearMipmapLinearFilter;
 ballastFade.magFilter = THREE.LinearFilter;
+ballastFade.generateMipmaps = true;
 const ballastGeometry = new THREE.PlaneGeometry(ballastLength, ballastWidth);
 const ballastMaterial = new THREE.MeshBasicMaterial({
   color: paperColor,
@@ -359,6 +375,36 @@ const contactShadowMaterial = new THREE.MeshBasicMaterial({
   toneMapped: false,
 });
 const contactShadowGeometry = new THREE.PlaneGeometry(1, 1);
+const groundGlowCanvas = document.createElement("canvas");
+groundGlowCanvas.width = groundGlowCanvas.height = 128;
+const groundGlowContext = groundGlowCanvas.getContext("2d");
+const groundGlowGradient = groundGlowContext.createRadialGradient(64, 64, 3, 64, 64, 64);
+groundGlowGradient.addColorStop(0, "rgba(255,255,255,.72)");
+groundGlowGradient.addColorStop(.42, "rgba(255,255,255,.32)");
+groundGlowGradient.addColorStop(1, "rgba(255,255,255,0)");
+groundGlowContext.fillStyle = groundGlowGradient;
+groundGlowContext.fillRect(0, 0, 128, 128);
+const groundGlowTexture = new THREE.CanvasTexture(groundGlowCanvas);
+groundGlowTexture.minFilter = THREE.LinearMipmapLinearFilter;
+groundGlowTexture.magFilter = THREE.LinearFilter;
+groundGlowTexture.generateMipmaps = true;
+const groundGlowGeometry = new THREE.PlaneGeometry(1, 1);
+
+function makeGroundGlow(color) {
+  const material = new THREE.MeshBasicMaterial({
+    map: groundGlowTexture,
+    color,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const glow = new THREE.Mesh(groundGlowGeometry, material);
+  glow.rotation.x = -Math.PI / 2;
+  glow.renderOrder = -.5;
+  return glow;
+}
 
 function makeContactShadow(length, width) {
   const shadow = new THREE.Mesh(contactShadowGeometry, contactShadowMaterial);
@@ -372,25 +418,30 @@ function makeContactShadow(length, width) {
 function buildTracks() {
   const sleeperCount = Math.ceil(railLength / trackPitch);
   const sleeperGeometry = new THREE.BoxGeometry(.225, .12, 2.07);
-  const sleeperMaterial = new THREE.MeshBasicMaterial({ color: 0x928977 });
+  sleeperMaterial = new THREE.MeshBasicMaterial({ color: sleeperDayColor });
   const sleepers = new THREE.InstancedMesh(sleeperGeometry, sleeperMaterial, trains.length * sleeperCount);
-  const railGeometry = new THREE.BoxGeometry(railLength, .075, .07);
-  const railMaterial = new THREE.MeshBasicMaterial({ color: 0x999b9c });
+  const railGeometry = new THREE.BoxGeometry(railLength, .06, .045);
+  railMaterial = new THREE.MeshStandardMaterial({
+    color: railDayColor,
+    metalness: .72,
+    roughness: .3,
+  });
   const rails = new THREE.InstancedMesh(railGeometry, railMaterial, trains.length * 2);
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
   const scale = new THREE.Vector3(1, 1, 1);
   let instance = 0;
+  ballastFade.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
   for (let trackIndex = 0; trackIndex < trains.length; trackIndex++) {
     const angle = trackAngle(trackIndex);
     const origin = trackOrigin(trackIndex, new THREE.Vector3());
     const rear = rearFor(angle, new THREE.Vector3());
-    const acrossX = -Math.cos(angle);
+    const acrossX = Math.cos(angle);
     const acrossZ = Math.sin(angle);
-    rotation.setFromAxisAngle(up, -Math.PI / 2 + angle);
+    rotation.setFromAxisAngle(up, Math.PI / 2 - angle);
     const ballast = new THREE.Mesh(ballastGeometry, ballastMaterial);
-    ballast.rotation.set(-Math.PI / 2, -Math.PI / 2 + angle, 0);
+    ballast.rotation.set(-Math.PI / 2, Math.PI / 2 - angle, 0);
     ballast.position.copy(origin).addScaledVector(rear, (railLength - ballastFrontExtension) / 2);
     ballast.position.y = -.24;
     ballast.receiveShadow = false;
@@ -430,7 +481,7 @@ function loadSceneAssets() {
     gravel.colorSpace = THREE.SRGBColorSpace;
     gravel.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
     gravel.repeat.set(ballastLength / 12, ballastWidth / 4);
-    void uploadTexturesWhenIdle([hdr, gravel, ballastFade, contactShadowTexture, haloMaterial?.map], () => {
+    void uploadTexturesWhenIdle([hdr, gravel, ballastFade, contactShadowTexture, groundGlowTexture, haloMaterial?.map], () => {
       ballastMaterial.map = gravel;
       ballastMaterial.needsUpdate = true;
       scene.environment = hdr;
@@ -579,13 +630,26 @@ function loadModel(index) {
     const angle = trackAngle(index);
     const origin = trackOrigin(index, new THREE.Vector3());
     groups[index].position.copy(origin);
-    groups[index].rotation.y = -Math.PI / 2 + angle;
+    groups[index].rotation.y = Math.PI / 2 - angle;
     const shouldFade = !reducedMotion;
     groups[index].scale.setScalar(shouldFade ? .94 : 1);
     groups[index].userData.fadeStart = 0;
     groups[index].userData.fading = shouldFade;
     setModelFade(index, shouldFade ? 0 : 1);
     groups[index].add(makeContactShadow(size.x, size.z));
+    const headlampPool = makeGroundGlow(0xa8ddff);
+    headlampPool.position.set(-5, -.018, 0);
+    headlampPool.scale.set(14, 5.5, 1);
+    headlampPoolMaterials[index] = headlampPool.material;
+    groups[index].add(headlampPool);
+    windowSpillMaterials[index] = [];
+    for (const side of [-1, 1]) {
+      const windowSpill = makeGroundGlow(0xffc77b);
+      windowSpill.position.set(size.x * .52, -.02, side * size.z * .58);
+      windowSpill.scale.set(size.x * .9, 3.4, 1);
+      windowSpillMaterials[index].push(windowSpill.material);
+      groups[index].add(windowSpill);
+    }
     groups[index].add(model);
     const setupMs = performance.now() - setupStartedAt;
     const textureUploadStartedAt = performance.now();
@@ -755,21 +819,22 @@ function cameraForIndex(indexValue) {
   const noseX = noseRadius * Math.sin(angle);
   const noseZ = -noseRadius * Math.cos(angle);
   const rearX = Math.sin(angle);
-  const rearZ = Math.cos(angle);
+  const rearZ = -Math.cos(angle);
   const frontX = -rearX;
   const frontZ = -rearZ;
   const weight = Math.max(0, 1 - Math.abs(indexValue - Math.round(indexValue)));
-  const roll = weight * 2;
+  const roll = weight * 4;
   const targetAlongTrack = settings.mobile ? settings.length * .3 : -settings.length * .12;
   const centerX = noseX + rearX * targetAlongTrack + frontX * roll;
   const centerZ = noseZ + rearZ * targetAlongTrack + frontZ * roll;
   const centerY = settings.height * .5;
-  const sideX = -Math.cos(angle);
+  const sideX = Math.cos(angle);
   const sideZ = Math.sin(angle);
   const viewX = frontX * Math.cos(settings.sideAngle) + sideX * Math.sin(settings.sideAngle);
   const viewZ = frontZ * Math.cos(settings.sideAngle) + sideZ * Math.sin(settings.sideAngle);
+  const desktopOffset = settings.mobile ? 0 : 2;
   const elevation = settings.distance * settings.elevation;
-  cameraTarget.set(centerX, centerY, centerZ);
+  cameraTarget.set(centerX - viewZ * desktopOffset, centerY, centerZ + viewX * desktopOffset);
   camera.position.set(
     centerX + viewX * settings.distance,
     centerY + elevation,
@@ -845,11 +910,11 @@ function renderFrame(time) {
     const angle = trackAngle(index);
     const noseX = noseRadius * Math.sin(angle);
     const noseZ = -noseRadius * Math.cos(angle);
-    const roll = Math.max(0, 1 - Math.abs(cameraIndex - index)) * 2;
+    const roll = Math.max(0, 1 - Math.abs(cameraIndex - index)) * 4;
     groups[index].position.set(
       noseX - Math.sin(angle) * roll,
       0,
-      noseZ - Math.cos(angle) * roll,
+      noseZ + Math.cos(angle) * roll,
     );
   }
   updateLighting();
@@ -1014,7 +1079,7 @@ function setFallback() {
 function initRenderer() {
   const rendererStartedAt = performance.now();
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
   } catch {
     if (params.has("measure")) startupTimings.rendererConstructorMs = Math.round(performance.now() - rendererStartedAt);
     setFallback();
@@ -1062,7 +1127,11 @@ function resizeRenderer() {
   const height = visual.clientHeight;
   if (!width || !height) return;
   const mobile = width < 640;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75));
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  const pixelRatio = mobile
+    ? Math.min(devicePixelRatio, 1.5)
+    : Math.min(Math.max(devicePixelRatio, 1.5), 1.75);
+  renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
   camera.fov = mobile ? 42 : width < 1100 ? 26 : 22;
