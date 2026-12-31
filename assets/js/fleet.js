@@ -85,6 +85,7 @@ if (params.has("measure") && imageBitmapStats.available) {
 const raycaster = new THREE.Raycaster();
 const angleStep = THREE.MathUtils.degToRad(8);
 const noseRadius = 80;
+const setbackPerSlot = 20;
 const railLength = 180;
 const ballastWidth = 3.5;
 const ballastFrontExtension = 6;
@@ -794,7 +795,7 @@ function fitSettings(indexValue) {
   const viewportWidth = visual.clientWidth || window.innerWidth;
   const aspect = camera.aspect;
   const mobile = viewportWidth < 640;
-  const sideAngle = THREE.MathUtils.degToRad(mobile ? 18 : 20);
+  const sideAngle = THREE.MathUtils.degToRad(mobile ? 18 : 0);
   const elevation = mobile ? .045 : .06;
   const horizontalFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
   const projectedWidth = length * Math.sin(sideAngle) + width * Math.cos(sideAngle);
@@ -855,6 +856,53 @@ function cameraForIndex(indexValue) {
     centerZ + viewZ * 22 - 10,
   );
   keyLight.target.position.copy(cameraTarget);
+}
+
+function publishScreenHeights() {
+  if (!params.has("measure")) return;
+  camera.updateMatrixWorld();
+  const screenWidth = visual.clientWidth;
+  const screenHeight = visual.clientHeight;
+  const point = new THREE.Vector3();
+  const heights = [];
+  for (let index = 0; index < groups.length; index++) {
+    const group = groups[index];
+    if (!group.parent) continue;
+    group.updateWorldMatrix(true, false);
+    const { length, height, width } = dimensions[index];
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const x of [0, length]) {
+      for (const y of [0, height]) {
+        for (const z of [-width * .5, width * .5]) {
+          point.set(x, y, z).applyMatrix4(group.matrixWorld).project(camera);
+          const screenX = (point.x + 1) * screenWidth * .5;
+          const screenY = (1 - point.y) * screenHeight * .5;
+          left = Math.min(left, screenX);
+          right = Math.max(right, screenX);
+          top = Math.min(top, screenY);
+          bottom = Math.max(bottom, screenY);
+        }
+      }
+    }
+    const visibleWidth = Math.max(0,
+      THREE.MathUtils.clamp(right, 0, screenWidth) - THREE.MathUtils.clamp(left, 0, screenWidth),
+    );
+    const visibleTop = THREE.MathUtils.clamp(top, 0, screenHeight);
+    const visibleBottom = THREE.MathUtils.clamp(bottom, 0, screenHeight);
+    heights.push({
+      id: trains[index].id,
+      index: index + 1,
+      widthPx: Math.round(visibleWidth),
+      heightPx: Math.round(visibleWidth ? Math.max(0, visibleBottom - visibleTop) : 0),
+    });
+  }
+  document.documentElement.dataset.fleetScreenHeights = JSON.stringify({
+    focus: focusIndex + 1,
+    heights,
+  });
 }
 
 function scheduleRender() {
@@ -920,9 +968,9 @@ function renderFrame(time) {
     const noseZ = -noseRadius * Math.cos(angle);
     const roll = Math.max(0, 1 - Math.abs(cameraIndex - index)) * 4;
     groups[index].position.set(
-      noseX - Math.sin(angle) * roll,
+      noseX + Math.sin(angle) * (Math.abs(cameraIndex - index) * setbackPerSlot - roll),
       0,
-      noseZ + Math.cos(angle) * roll,
+      noseZ - Math.cos(angle) * (Math.abs(cameraIndex - index) * setbackPerSlot - roll),
     );
   }
   updateLighting();
@@ -930,6 +978,7 @@ function renderFrame(time) {
   renderer.render(scene, camera);
   if (firstModelRendered && !firstHeroRenderAt) firstHeroRenderAt = performance.now();
   const renderDuration = performance.now() - renderStartedAt;
+  publishScreenHeights();
   if (params.has("measure") && renderDuration > 20) {
     renderTimings.push({
       startMs: Math.round(renderStartedAt - pageStart),
