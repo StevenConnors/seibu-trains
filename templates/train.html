@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="%%LANG%%" data-theme="morning">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2ea">
+  <title>%%TITLE%%</title>
+  <meta name="description" content="%%DESCRIPTION%%">
+  <link rel="canonical" href="%%CANONICAL%%">
+  %%ALTERNATES%%
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Seibu trains">
+  <meta property="og:title" content="%%TITLE%%">
+  <meta property="og:description" content="%%DESCRIPTION%%">
+  <meta property="og:url" content="%%CANONICAL%%">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="importmap">{"imports":{"three":"/assets/vendor/three/build/three.module.min.js","three/addons/":"/assets/vendor/three/examples/jsm/"}}</script>
+</head>
+<body class="train-page">
+  <div id="stage" aria-hidden="true">%%STAGE_FALLBACK%%</div>
+  %%LOADER%%
+  <div class="progress mono" aria-hidden="true">%%PROGRESS%%</div>
+  <header class="site-nav">
+    <a class="brand" href="%%HOME_URL%%">Seibu <i>trains</i></a>
+    <nav class="nav-actions mono" aria-label="Site controls">
+      <a class="language-switch" href="%%ALT_LANG_URL%%" lang="%%ALT_LANG%%">%%ALT_LANG_LABEL%%</a>
+      <button class="theme-button" type="button" aria-label="Toggle Morning / Night theme" data-morning="%%MORNING%%" data-night="%%NIGHT%%">[ %%MORNING%% ]</button>
+    </nav>
+  </header>
+  <main class="train-main">
+    <section class="train-section train-hero" data-shot="0">
+      <div class="hero-meta mono">
+        <span>[ No. %%ID%% — Seibu Railway ]</span>
+        <span>%%ROUTE_LABEL%%</span>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow mono">%%NAME%%</p>
+        <h1><em>%%NICKNAME%%</em></h1>
+        <p class="hero-dek">%%TAGLINE%%</p>
+        <p class="hero-instructions mono">%%SCROLL_HINT%%</p>
+      </div>
+      <a class="scroll-link mono" href="#chapter-1">↓ %%SCROLL_LABEL%%</a>
+    </section>
+    %%CHAPTERS%%
+    <section class="train-section service-section" data-shot="%%SERVICE_SHOT%%">
+      <div class="chapter-card service-card">
+        <p class="eyebrow mono">[ %%SERVICE_LABEL%% ]</p>
+        <h2>%%SERVICE_TITLE%%</h2>
+        <p class="body-copy">%%SERVICE%%</p>
+      </div>
+    </section>
+    <section class="train-section model-section" data-shot="%%MODEL_SHOT%%">
+      <div class="chapter-card model-card">
+        <p class="eyebrow mono">[ %%MODEL_LABEL%% ]</p>
+        <h2>%%MODEL_TITLE%%</h2>
+        <p class="body-copy">%%MODEL_NOTES%%</p>
+        <p class="model-stat mono" id="stat">[ %%MODEL_LABEL%% ]</p>
+        %%LIVERY_CONTROLS%%
+      </div>
+    </section>
+    <section class="train-section detail-section" data-shot="%%DETAIL_SHOT%%">
+      <div class="details-layout">
+        <div class="detail-block">
+          <p class="eyebrow mono">[ %%HISTORY_LABEL%% ]</p>
+          <h2>%%HISTORY_TITLE%%</h2>
+          <div class="timeline">%%HISTORY%%</div>
+        </div>
+        <div class="detail-block">
+          <p class="eyebrow mono">[ %%SPECS_LABEL%% ]</p>
+          <h2>%%SPECS_TITLE%%</h2>
+          %%SPECS%%
+        </div>
+      </div>
+    </section>
+    <section class="colophon">
+      <p class="eyebrow mono">[ %%COLOPHON_LABEL%% ]</p>
+      <h2>%%COLOPHON_TITLE%%</h2>
+      <div class="colophon-grid">
+        <div>
+          <h3 class="mono">[ %%MODEL_NOTE_LABEL%% ]</h3>
+          <p>%%MODEL_NOTES%%</p>
+        </div>
+        <div>
+          <h3 class="mono">[ %%SOURCES_LABEL%% ]</h3>
+          <ul class="source-list">%%SOURCES%%</ul>
+        </div>
+      </div>
+      <div class="colophon-bottom mono">
+        <a href="%%HOME_URL%%">← %%BACK_TO_INDEX%%</a>
+        <span>SEIBU TRAINS · %%ID%%</span>
+      </div>
+    </section>
+  </main>
+  <script id="train-data" type="application/json">%%TRAIN_DATA%%</script>
+  <script type="module" src="/assets/js/site.js"></script>
+  %%TRAIN_SCRIPT%%
+</body>
+</html>

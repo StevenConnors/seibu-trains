@@ -1,0 +1,291 @@
+{
+  "id": "10000",
+  "name": {
+    "en": "Seibu 10000 series",
+    "ja": "西武10000系"
+  },
+  "nickname": {
+    "en": "New Red Arrow",
+    "ja": "ニューレッドアロー"
+  },
+  "tagline": {
+    "en": "Two rows of seats to a window, all the way to Kawagoe.",
+    "ja": "大きな窓に座席が2列。特急「小江戸」で川越へ。"
+  },
+  "intro": {
+    "en": "Follow the thin red line under the windows of a New Red Arrow and you can read the seating plan from the platform. Each broad pane spans two rows of reclining seats. The five middle cars have eight windows apiece on each side. The end cars have fewer, with space set aside for the cabs and facilities including toilets.\n\nSeibu introduced the 10000 series in 1993 for the new Koedo limited express between Seibu-Shinjuku and Hon-Kawagoe. It also took over from the original 5000 series Red Arrow on the Ikebukuro Line. The family resemblance is easiest to spot on set 10108, which gained its predecessor’s ivory and red colours in October 2026.",
+    "ja": "ニューレッドアローの窓の下を走る、赤い帯。ホームからその帯に沿って窓を数えると、車内の座席の並びが分かります。大きな窓一つに、リクライニングシートが2列。中間車は片側に窓が八つ並び、運転室やトイレを備えた両先頭車は、その分だけ窓が少なくなっています。\n\n10000系がデビューしたのは1993年。西武新宿と本川越を結ぶ特急「小江戸」の新設に合わせて登場し、池袋線でも初代レッドアローの5000系からバトンを受け取りました。2026年10月には、10108編成が初代ゆずりのアイボリーと赤の装いに変わりました。"
+  },
+  "history": [
+    {
+      "year": 1993,
+      "en": "The first Koedo ran on the Shinjuku Line on December 6, marking the debut of the New Red Arrow.",
+      "ja": "12月6日、新宿線の特急「小江戸」で営業運転を開始。"
+    },
+    {
+      "year": 1994,
+      "en": "The series joined the Chichibu and Musashi services on October 14.",
+      "ja": "10月14日、池袋線系統の特急「ちちぶ」「むさし」でも運転を開始。"
+    },
+    {
+      "year": 2003,
+      "en": "Hitachi built the twelfth and final set for additional Ikebukuro Line services.",
+      "ja": "池袋線の特急増発に向け、最後の1本となる10112編成が落成。"
+    },
+    {
+      "year": 2011,
+      "en": "Set 10105 became the first Red Arrow Classic. It carried the heritage colours until 2021.",
+      "ja": "10105編成が「レッドアロークラシック」として登場。2021年までこの塗装で運転。"
+    },
+    {
+      "year": 2020,
+      "en": "March 13 was the last day of regular 10000 series service on the Ikebukuro and Seibu Chichibu lines.",
+      "ja": "3月13日をもって池袋線・西武秩父線での定期運行を終了。"
+    },
+    {
+      "year": 2026,
+      "en": "The Red Arrow Classic returned on October 4, this time on set 10108.",
+      "ja": "10月4日、10108編成で「レッドアロークラシック」が復活。"
+    }
+  ],
+  "service": {
+    "en": "As of January 1, 2027, the Koedo limited express runs on the Shinjuku Line from Seibu-Shinjuku to Hon-Kawagoe via Takadanobaba, Higashi-Murayama, Tokorozawa and Sayamashi. Seibu plans to end regular 10000 series service in spring 2027 when the Tokiiro Express takes over. One set is to be rebuilt for a sightseeing limited express on the same route in fiscal 2028.",
+    "ja": "2027年1月1日現在、新宿線の特急「小江戸」として西武新宿〜本川越間を運転。途中、高田馬場・東村山・所沢・狭山市に停車します。2027年春の「トキイロエクスプレス」運行開始に合わせて、10000系の定期運行は終了する予定です。その後、1編成を改造し、2028年度から同区間で観光特急として運行する計画です。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Debut",
+        "ja": "営業運転開始"
+      },
+      "value": {
+        "en": "December 6, 1993",
+        "ja": "1993年12月6日"
+      }
+    },
+    {
+      "label": {
+        "en": "Builder",
+        "ja": "製造所"
+      },
+      "value": {
+        "en": "Hitachi, Kasado Works",
+        "ja": "日立製作所 笠戸事業所"
+      }
+    },
+    {
+      "label": {
+        "en": "Production",
+        "ja": "製造数"
+      },
+      "value": {
+        "en": "84 cars in 12 sets, 1993–2003",
+        "ja": "12編成84両（1993〜2003年）"
+      }
+    },
+    {
+      "label": {
+        "en": "Seibu fleet on October 1, 2026",
+        "ja": "西武鉄道の保有車両数（2026年10月1日現在）"
+      },
+      "value": {
+        "en": "35 cars",
+        "ja": "35両"
+      }
+    },
+    {
+      "label": {
+        "en": "Formation",
+        "ja": "編成"
+      },
+      "value": {
+        "en": "7 cars, 4 powered and 3 trailers",
+        "ja": "7両編成（4M3T）"
+      }
+    },
+    {
+      "label": {
+        "en": "Capacity",
+        "ja": "編成定員"
+      },
+      "value": {
+        "en": "406 passengers",
+        "ja": "406人"
+      }
+    },
+    {
+      "label": {
+        "en": "Seating",
+        "ja": "座席"
+      },
+      "value": {
+        "en": "2+2 reclining seats, 1,070 mm pitch",
+        "ja": "2人掛けリクライニングシートを通路の両側に配置、シートピッチ1,070 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Accessible space",
+        "ja": "車いす対応設備"
+      },
+      "value": {
+        "en": "Seats and accessible toilet in car 1",
+        "ja": "1号車に車いす対応席と車いす対応トイレ"
+      }
+    },
+    {
+      "label": {
+        "en": "Car length",
+        "ja": "車両全長"
+      },
+      "value": {
+        "en": "20,000 mm",
+        "ja": "20,000 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Body length",
+        "ja": "車体長"
+      },
+      "value": {
+        "en": "19,600 mm end cars, 19,500 mm intermediate cars",
+        "ja": "先頭車19,600 mm、中間車19,500 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Body width",
+        "ja": "車体幅"
+      },
+      "value": {
+        "en": "2,900 mm",
+        "ja": "2,900 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Passenger doors per side",
+        "ja": "乗降扉（片側）"
+      },
+      "value": {
+        "en": "Two on car 1, one on each of cars 2–7",
+        "ja": "1号車は2か所、2〜7号車は各1か所"
+      }
+    },
+    {
+      "label": {
+        "en": "Body height",
+        "ja": "車体高"
+      },
+      "value": {
+        "en": "3,625 mm, or 3,605 mm for set 10112",
+        "ja": "3,625 mm（10112編成は3,605 mm）"
+      }
+    },
+    {
+      "label": {
+        "en": "Height over air conditioner",
+        "ja": "空調装置上面までの高さ"
+      },
+      "value": {
+        "en": "4,055 mm, or 4,035 mm for set 10112",
+        "ja": "4,055 mm（10112編成は4,035 mm）"
+      }
+    },
+    {
+      "label": {
+        "en": "Maximum operating speed",
+        "ja": "最高運転速度"
+      },
+      "value": {
+        "en": "105 km/h",
+        "ja": "105 km/h"
+      }
+    },
+    {
+      "label": {
+        "en": "Track gauge",
+        "ja": "軌間"
+      },
+      "value": {
+        "en": "1,067 mm",
+        "ja": "1,067 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Power supply",
+        "ja": "電気方式"
+      },
+      "value": {
+        "en": "1,500 V DC overhead",
+        "ja": "直流1,500 V（架空電車線方式）"
+      }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "standard",
+      "name": {
+        "en": "New Red Arrow",
+        "ja": "標準色"
+      },
+      "glb": "10000.glb",
+      "note": {
+        "en": "Three shades of grey, a narrow red stripe below the windows and the striped NRA monogram on each end car.",
+        "ja": "濃淡の異なる3色のグレーに、窓下の赤いライン。両先頭車の側面に「NRA」のロゴが入ります。"
+      }
+    },
+    {
+      "id": "classic",
+      "name": {
+        "en": "Red Arrow Classic",
+        "ja": "レッドアロークラシック"
+      },
+      "glb": "10000-classic.glb",
+      "note": {
+        "en": "Set 10108 wears the ivory and red of the 5000 series, with silver stripes beneath the windscreen. The revival is scheduled to run until spring 2027.",
+        "ja": "初代5000系のアイボリーホワイトと赤い帯をまとい、正面窓の下には銀色の飾り帯を配した10108編成。2027年春までの運行を予定しています。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "Both versions depict set 10108 before and after its 2026 repaint. The cab curves, colours and lettering are estimates from photographs. The running gear, roof equipment, cab and saloon fittings are simplified. The model omits the toilet interiors and vending machines.",
+    "ja": "2026年の塗装変更前後の10108編成を同じ車体形状で再現しました。前頭部の曲面や塗色、ロゴの形は写真から推定しています。台車・床下機器・屋根上機器・運転台・客室の細部は簡略化し、トイレの内部と自動販売機は省略しました。"
+  },
+  "sources": [
+    {
+      "title": "西武鉄道｜10000系（ニューレッドアロー）",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/10000/"
+    },
+    {
+      "title": "西武鉄道｜新宿線 特急レッドアロー号",
+      "url": "https://www.seiburailway.jp/railway/reservedtrain/redarrow/"
+    },
+    {
+      "title": "西武鉄道｜特急レッドアロー号の車内設備",
+      "url": "https://www.seiburailway.jp/railway/reservedtrain/redarrow/equipment/"
+    },
+    {
+      "title": "西武鉄道｜期間限定で復活！「レッドアロークラシック」運行開始",
+      "url": "https://www.seiburailway.jp/newsroom/news/file/20260925_RedArrowClassic.pdf"
+    },
+    {
+      "title": "西武鉄道｜2027年春「トキイロエクスプレス」運行開始",
+      "url": "https://www.seiburailway.jp/newsroom/news/20260805_TOKIIROexpress/"
+    },
+    {
+      "title": "西武鉄道｜10000系「ニューレッドアロー」が新宿線の新たな「観光特急」へ生まれ変わります",
+      "url": "https://www.seiburailway.jp/newsroom/news/20260421_10000renewal/"
+    },
+    {
+      "title": "RailFile.jp｜西武10000系「ニューレッドアロー」",
+      "url": "https://railfile.jp/seibu/series/10000/"
+    },
+    {
+      "title": "Wikipedia contributors｜西武10000系電車（主要諸元・編成表・運用）",
+      "url": "https://ja.wikipedia.org/wiki/西武10000系電車"
+    }
+  ]
+}

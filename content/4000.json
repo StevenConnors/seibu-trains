@@ -1,0 +1,261 @@
+{
+  "id": "4000",
+  "name": {
+    "en": "Seibu 4000 series",
+    "ja": "西武4000系"
+  },
+  "nickname": {
+    "en": "52 Seats of Happiness",
+    "ja": "52席の至福"
+  },
+  "tagline": {
+    "en": "Two destinations at Yokoze, four seasons on the Arakawa.",
+    "ja": "横瀬で分かれる列車と、荒川の四季をまとう列車。"
+  },
+  "intro": {
+    "en": "At Yokoze, an eight-car train can become two. One half heads for Mitsumineguchi, the other for Nagatoro. Seibu built the 4000 series in four-car sets for this journey onto the Chichibu Railway. Each set can play its own announcements so passengers know which way their half is going.\n\nInside, groups of four face each other across the window. Short benches run along the walls beside the doors. Seibu chose this mix for weekday commuters and visitors to the mountains. On the descent, electric braking helps the driver hold a steady speed.\n\nIn 2016, set 4009 became a travelling restaurant. Architect Kengo Kuma designed its exterior and interior. The Arakawa runs the length of the train in gold lines, past spring blossoms, green mountains, autumn foliage and the icicles of Ashigakubo. In the two dining cars, look up to see the difference between persimmon-tannin paper and local Nishikawa timber.",
+    "ja": "横瀬駅で8両の電車が二つに分かれ、秩父鉄道の三峰口と長瀞へ向かう。この直通運転に合わせて、西武鉄道が4両一組で造ったのが4000系です。連結して走る間も、行き先ごとに異なる案内放送を流せます。\n\n車内は、窓を囲んで4人が向かい合うボックス席と、ドア脇の短いロングシートを組み合わせた造り。通勤にも行楽にも使えるように工夫しました。山を下るときは、モーターを発電機として使う抑速ブレーキが、速度を一定に保つのに役立ちます。\n\n2016年、4009編成は西武 旅するレストラン「52席の至福」に生まれ変わりました。内外装を手がけたのは建築家の隈研吾さん。春の桜、夏の山の緑、秋の紅葉、冬のあしがくぼの氷柱を、荒川の流れを描いた金色の線がつなぎます。食事を楽しむ客車では、2号車は柿渋和紙、4号車は西川材と、見上げた天井の表情も変わります。"
+  },
+  "history": [
+    {
+      "year": "1988",
+      "en": "The first 4000 series entered passenger service in December.",
+      "ja": "12月、4000系が営業運転を開始。"
+    },
+    {
+      "year": "1989",
+      "en": "Through trains began running onto the Chichibu Railway on April 1.",
+      "ja": "4月1日、秩父鉄道への直通運転が始まりました。"
+    },
+    {
+      "year": "1992",
+      "en": "Tokyu Car completed the twelfth four-car set, bringing production to 48 cars.",
+      "ja": "東急車輛製造での増備が終わり、4両編成12本、計48両がそろいました。"
+    },
+    {
+      "year": "2016",
+      "en": "Seibu launched its Type 52 restaurant train on April 17 after converting set 4009.",
+      "ja": "4009編成を改造した52型「52席の至福」が4月17日に運行を開始。"
+    },
+    {
+      "year": "2020",
+      "en": "The March timetable change moved the Seibu terminus of regular Chichibu Railway through trains from Ikebukuro to Hannō.",
+      "ja": "3月のダイヤ改正で、池袋発着だった秩父鉄道直通の定期列車が飯能発着になりました。"
+    },
+    {
+      "year": "2026",
+      "en": "On September 12, the 7000 series joined the 4000 series on the Hannō–Seibu-Chichibu route.",
+      "ja": "9月12日、4000系が走る飯能〜西武秩父間で7000系も営業運転を開始しました。"
+    }
+  ],
+  "service": {
+    "en": "Checked January 1, 2027. The 4000 series works local trains from Hannō to Agano on the Ikebukuro Line and onward to Seibu-Chichibu on the Seibu Chichibu Line. Weekend and holiday through trains split and join at Yokoze for Mitsumineguchi and Nagatoro on the Chichibu Railway. The restaurant runs on selected dates, including trips between Seibu-Chichibu and either Ikebukuro or Seibu-Shinjuku.\n\nSeibu listed 36 cars on October 1, 2026. In November, 2nd-train reported that set 4011 had moved to Yokoze, apparently for withdrawal. The current total and a final retirement date for the series remain unconfirmed.",
+    "ja": "2027年1月1日調べ。池袋線の飯能〜吾野間と西武秩父線の吾野〜西武秩父間を通して走る各駅停車が中心です。土休日には、横瀬で分割・併合する秩父鉄道の三峰口・長瀞発着の直通列車にも使われます。「52席の至福」は運転日を限り、池袋・西武新宿と西武秩父を結ぶコースなどで運行しています。\n\n西武鉄道が公表した2026年10月1日時点の保有両数は36両です。11月には、4011編成が廃車のためとみられる回送で横瀬へ移ったと「2nd-train」が報じました。調査時点の保有両数と全編成の引退時期は未確認です。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Debut",
+        "ja": "営業運転開始"
+      },
+      "value": {
+        "en": "1988",
+        "ja": "1988年"
+      }
+    },
+    {
+      "label": {
+        "en": "Builder",
+        "ja": "製造"
+      },
+      "value": {
+        "en": "Tokyu Car Corporation",
+        "ja": "東急車輛製造"
+      }
+    },
+    {
+      "label": {
+        "en": "Total built",
+        "ja": "製造両数"
+      },
+      "value": {
+        "en": "12 sets, 48 cars (1988–1992)",
+        "ja": "4両編成12本、計48両（1988〜1992年）"
+      }
+    },
+    {
+      "label": {
+        "en": "Formation",
+        "ja": "編成"
+      },
+      "value": {
+        "en": "4 cars, two motor cars between driving trailers",
+        "ja": "4両編成（制御車＋電動車＋電動車＋制御車）"
+      }
+    },
+    {
+      "label": {
+        "en": "Car length",
+        "ja": "全長"
+      },
+      "value": {
+        "en": "20,000 mm",
+        "ja": "20,000 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Body width",
+        "ja": "車体幅"
+      },
+      "value": {
+        "en": "2,804.6 mm",
+        "ja": "2,804.6 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Height above rail",
+        "ja": "レール面からの高さ"
+      },
+      "value": {
+        "en": "3,662.3 mm to roof, 4,065 mm to air conditioner",
+        "ja": "屋根上面まで3,662.3 mm、冷房装置上面まで4,065 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Gauge",
+        "ja": "軌間"
+      },
+      "value": {
+        "en": "1,067 mm",
+        "ja": "1,067 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Power supply",
+        "ja": "電気方式"
+      },
+      "value": {
+        "en": "1,500 V DC",
+        "ja": "直流1,500 V"
+      }
+    },
+    {
+      "label": {
+        "en": "Maximum service speed",
+        "ja": "最高運転速度"
+      },
+      "value": {
+        "en": "105 km/h",
+        "ja": "105 km/h"
+      }
+    },
+    {
+      "label": {
+        "en": "Traction",
+        "ja": "主電動機・制御方式"
+      },
+      "value": {
+        "en": "150 kW per motor, resistance control",
+        "ja": "主電動機1基あたり150 kW、抵抗制御"
+      }
+    },
+    {
+      "label": {
+        "en": "Passenger doors",
+        "ja": "客用扉"
+      },
+      "value": {
+        "en": "Two per side per car, 1,300 mm wide",
+        "ja": "1両片側2か所、幅1,300 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Standard seating",
+        "ja": "一般車の座席"
+      },
+      "value": {
+        "en": "Facing bays and longitudinal seats, 252 seats per set after conversion for driver-only operation",
+        "ja": "セミクロスシート、ワンマン化後は1編成252席"
+      }
+    },
+    {
+      "label": {
+        "en": "Restaurant seating",
+        "ja": "レストランの客席"
+      },
+      "value": {
+        "en": "52 seats, 26 each in cars 2 and 4",
+        "ja": "2号車と4号車に各26席、計52席"
+      }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "4000",
+      "name": {
+        "en": "Lions colours",
+        "ja": "ライオンズカラー"
+      },
+      "glb": "4000.glb",
+      "note": {
+        "en": "Set 4007 in white with blue, red and green stripes. Only red and green cross the front gangway door.",
+        "ja": "白地に青・赤・緑の帯を巻いた4007編成。正面の貫通扉を横切るのは赤と緑の2本です。"
+      }
+    },
+    {
+      "id": "4000-52seki",
+      "name": {
+        "en": "52 Seats of Happiness",
+        "ja": "52席の至福"
+      },
+      "glb": "4000-52seki.glb",
+      "note": {
+        "en": "Set 4009 in its four-season wrap. Car 1 is a multipurpose space, cars 2 and 4 are dining rooms, and car 3 houses the open kitchen.",
+        "ja": "秩父の四季を描いた4009編成。1号車は多目的スペース、2・4号車はダイニング、3号車にはオープンキッチンがあります。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The models combine published dimensions with estimates from photographs of sets 4007 and 4009. The restaurant depicts the early wrap. Its motifs, headboard, lettering and colours are hand-drawn approximations. Both sides share much of the artwork. Cab curves, door positions, furniture, kitchen fittings, bogies and roof equipment are simplified. The models reuse running gear from the Laview project. Lighting and reflections depend on the viewer.",
+    "ja": "公表寸法をもとに、4007編成と4009編成の写真から各部の形状や配置を推定しました。「52席の至福」は運行開始当初の装いを参考に、絵柄やヘッドマーク、文字を描き起こし、色は写真に合わせています。左右で共通の絵柄を多く使い、前面の曲線、扉の位置、家具、厨房機器、台車、屋根上機器などは簡略化しました。走行装置の一部はLaviewのモデルを流用しています。照明や映り込みは表示環境によって変わります。"
+  },
+  "sources": [
+    {
+      "title": "西武鉄道｜電車図鑑 4000系",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/4000/"
+    },
+    {
+      "title": "西武鉄道｜「52席の至福」概要・デザイン・車両編成",
+      "url": "https://www.seiburailway.jp/railways/seibu52-shifuku/overview/"
+    },
+    {
+      "title": "西武鉄道｜西武鉄道かわら版 2019年10月号 西武秩父線50年の歩み",
+      "url": "https://www.seiburailway.jp/file/kawaraban_201910.pdf"
+    },
+    {
+      "title": "RailFile.jp｜西武4000系 クハ4007・編成図",
+      "url": "https://railfile.jp/seibu/car/1988/11/4007.html"
+    },
+    {
+      "title": "西武4000系電車｜諸元・車歴・運用・参考文献（日本語版Wikipedia）",
+      "url": "https://ja.wikipedia.org/wiki/西武4000系電車"
+    },
+    {
+      "title": "西武鉄道｜7000系の運転区間拡大（2026年9月）",
+      "url": "https://www.seiburailway.jp/file.jsp?id=28441"
+    },
+    {
+      "title": "2nd-train｜4000系4011Fが横瀬車両基地へ廃車回送（2026年11月）",
+      "url": "https://2nd-train.net/topics/article/79739/"
+    },
+    {
+      "title": "Wikimedia Commons｜4009F, SEMISAYAMASHI",
+      "url": "https://commons.wikimedia.org/wiki/File:Seibu_4000_series_4009F_Fifty-two_Seats_of_Happiness_20221203-_MG_0047.jpg"
+    }
+  ]
+}

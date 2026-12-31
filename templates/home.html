@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="%%LANG%%" data-theme="morning">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2ea">
+  <title>%%TITLE%%</title>
+  <meta name="description" content="%%DESCRIPTION%%">
+  <link rel="canonical" href="%%CANONICAL%%">
+  %%ALTERNATES%%
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Seibu trains">
+  <meta property="og:title" content="%%TITLE%%">
+  <meta property="og:description" content="%%DESCRIPTION%%">
+  <meta property="og:url" content="%%CANONICAL%%">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="importmap">{"imports":{"three":"/assets/vendor/three/build/three.module.min.js","three/addons/":"/assets/vendor/three/examples/jsm/"}}</script>
+</head>
+<body class="home-page">
+  <header class="site-nav">
+    <a class="brand" href="%%HOME_URL%%" aria-label="Seibu trains home">Seibu <i>trains</i></a>
+    <nav class="nav-actions mono" aria-label="Site controls">
+      <a class="language-switch" href="%%ALT_LANG_URL%%" lang="%%ALT_LANG%%">%%ALT_LANG_LABEL%%</a>
+      <button class="theme-button" type="button" aria-label="Toggle Morning / Night theme" data-morning="%%MORNING%%" data-night="%%NIGHT%%">[ %%MORNING%% ]</button>
+    </nav>
+  </header>
+  <main>
+    <section class="home-hero">
+      <div class="home-intro">
+        <p class="eyebrow mono">%%KICKER%%</p>
+        <h1>%%HEADLINE%%</h1>
+        <p class="home-dek">%%INTRO%%</p>
+      </div>
+      <div class="arc-heading">
+        <span class="mono">%%ARC_LABEL%%</span>
+        <span class="arc-hint mono">%%ARC_HINT%%</span>
+      </div>
+      <div class="arc-viewport" id="arc-viewport" tabindex="0" aria-label="%%ARC_ACCESSIBLE%%">
+        <div class="arc-track" id="arc-track">
+          %%CARDS%%
+        </div>
+      </div>
+      <div class="arc-caption mono">
+        <span>%%ARC_CAPTION%%</span>
+        <span class="arc-count">01 — 05</span>
+      </div>
+    </section>
+    <section class="home-index" id="index">
+      <div class="index-heading">
+        <div>
+          <p class="eyebrow mono">%%INDEX_KICKER%%</p>
+          <h2>%%INDEX_TITLE%%</h2>
+        </div>
+        <p class="index-hint mono">%%INDEX_HINT%%</p>
+      </div>
+      <div class="index-list">
+        %%INDEX%%
+      </div>
+    </section>
+  </main>
+  <footer class="home-footer mono">
+    <a class="brand" href="%%HOME_URL%%">Seibu <i>trains</i></a>
+    <span>%%FOOTER%%</span>
+    <a href="#index">↑ %%BACK_TO_INDEX%%</a>
+  </footer>
+  <script id="home-data" type="application/json">%%HOME_DATA%%</script>
+  <script type="module" src="/assets/js/site.js"></script>
+  <script type="module" src="/assets/js/home.js"></script>
+</body>
+</html>

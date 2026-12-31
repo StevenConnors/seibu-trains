@@ -1,0 +1,93 @@
+{
+  "id": "001",
+  "name": {
+    "en": "Seibu 001 Series",
+    "ja": "西武001系"
+  },
+  "nickname": {
+    "en": "Laview",
+    "ja": "ラビュー"
+  },
+  "tagline": {
+    "en": "A silver express, softly set into the landscape.",
+    "ja": "風景にやわらかく溶け込む、銀色の特急。"
+  },
+  "intro": {
+    "en": "Seibu Railway's 001 series debuted as the limited-express Laview on 16 March 2019. Architect Kazuyo Sejima supervised its development. The series name looks toward the next hundred years, while the double zeroes also carry the idea of infinite possibility.\n\nIts rounded lead car uses a three-dimensional curved windscreen with a 1,500 mm radius. Large cabin windows, 1,350 mm high by 1,580 mm wide, frame the route as a wide panorama; warm yellow seats give the bright interior a living-room character.",
+    "ja": "西武鉄道の001系は、特急「Laview（ラビュー）」として2019年3月16日にデビューしました。車両開発は建築家・妹島和世氏の監修のもとで行われています。形式名には、次の100年に向けた出発点という思いと、二つの「0」に重ねた無限の可能性が込められています。\n\n丸みを帯びた先頭部には、曲線半径1,500 mmの三次元曲面ガラスを採用。縦1,350 mm・横1,580 mmの大きな客室窓が沿線の景色を広く切り取り、あたたかな黄色を基調とした座席が明るい客室をつくります。"
+  },
+  "history": [
+    {
+      "year": "2019",
+      "en": "Laview entered service on 16 March.",
+      "ja": "3月16日、特急ラビューの運行を開始。"
+    }
+  ],
+  "service": {
+    "en": "Laview limited-express services run on the Ikebukuro Line and the Seibu Chichibu Line.",
+    "ja": "池袋線・西武秩父線で特急ラビューとして運行しています。"
+  },
+  "specs": [
+    {
+      "label": { "en": "Series", "ja": "形式" },
+      "value": { "en": "Seibu 001 series", "ja": "西武001系" }
+    },
+    {
+      "label": { "en": "Formation", "ja": "編成" },
+      "value": { "en": "8 cars", "ja": "8両編成" }
+    },
+    {
+      "label": { "en": "Service debut", "ja": "運行開始" },
+      "value": { "en": "16 March 2019", "ja": "2019年3月16日" }
+    },
+    {
+      "label": { "en": "Design supervision", "ja": "車両開発監修" },
+      "value": { "en": "Kazuyo Sejima", "ja": "妹島和世" }
+    },
+    {
+      "label": { "en": "Windscreen radius", "ja": "前面ガラスの曲線半径" },
+      "value": { "en": "1,500 mm", "ja": "1,500 mm" }
+    },
+    {
+      "label": { "en": "Cabin windows (H × W)", "ja": "客室窓（縦×横）" },
+      "value": { "en": "1,350 × 1,580 mm", "ja": "1,350 × 1,580 mm" }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "laview",
+      "name": { "en": "Laview", "ja": "ラビュー" },
+      "glb": "/models/001.glb",
+      "note": {
+        "en": "Silver-painted aluminium, with the original warm-yellow cabin.",
+        "ja": "銀色に塗装されたアルミ車体と、あたたかな黄色を基調とした客室。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "This interactive reconstruction follows the published silhouette and visible design cues; it is an illustrative model, not an engineering drawing.",
+    "ja": "公開されている外観資料とデザイン上の特徴をもとにしたインタラクティブな再現モデルです。設計図や実車の寸法を保証するものではありません。"
+  },
+  "sources": [
+    {
+      "title": "001系（ラビュー） — Seibu Railway",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/001/"
+    },
+    {
+      "title": "特急ラビュー — Seibu Railway design and equipment",
+      "url": "https://www.seiburailway.jp/railway/reservedtrain/laview/"
+    },
+    {
+      "title": "Laview service-start press release — Seibu Railway",
+      "url": "https://www.seiburailway.jp/news/news-release/2018/20190129Laview_debut.pdf"
+    },
+    {
+      "title": "Seibu 001 series — Wikipedia (English)",
+      "url": "https://en.wikipedia.org/wiki/Seibu_001_series"
+    },
+    {
+      "title": "西武001系電車 — Wikipedia (日本語)",
+      "url": "https://ja.wikipedia.org/wiki/西武001系電車"
+    }
+  ]
+}

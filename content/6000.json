@@ -1,0 +1,276 @@
+{
+  "id": "6000",
+  "name": {
+    "en": "Seibu 6000 series",
+    "ja": "西武6000系"
+  },
+  "nickname": {
+    "en": "",
+    "ja": ""
+  },
+  "tagline": {
+    "en": "A blue stripe from Hannō to Yokohama",
+    "ja": "飯能と横浜を結ぶ青い帯"
+  },
+  "intro": {
+    "en": "Look beside each pair of sliding doors on car 6116. A narrow window lets light in through the pocket where the door slides away. On some of its younger siblings that little window is a dark panel. On the very last cars, the metal skin runs straight across.\n\nThose details trace six years of change. Seibu introduced the 6000 series in 1992 for through trains on what is now Tokyo Metro’s Yūrakuchō Line. Its first all-stainless-steel trains carried a blue band along the sides. Hitachi built the last eight sets in aluminium. Seibu dispensed with the pocket windows on the final three.\n\nAt the front, the emergency exit sits to one side of a broad windscreen. The white surround dates from the conversion for the Fukutoshin Line. The first two sets, 6101 and 6102, still have silver faces.",
+    "ja": "6116号車の扉の脇には、縦長の細い窓があります。扉が開くと、ガラス越しに扉が戸袋へ滑り込む様子が見えます。同じ6000系でも、窓が黒くふさがれた車両もあれば、初めからここに窓のない車両もあります。\n\n6000系が登場したのは1992年。現在の東京メトロ有楽町線との相互直通運転に備え、西武で初めてオールステンレスの車体を採用し、側面に青い帯を通しました。後に加わった8編成は日立製作所が手がけたアルミ車です。最後の3編成では、軽量化の一環として戸袋窓を省きました。\n\n正面には、片側に寄せた非常扉と大きな前面窓。窓を縁取る白い顔は、副都心線への直通に向けた改造で生まれました。最初の2編成、6101編成と6102編成には、今も登場時の銀色の顔が残ります。"
+  },
+  "history": [
+    {
+      "year": "1992",
+      "en": "On 1 June the first sets entered service from Ikebukuro, running semi-express trains to Kotesashi and express trains to Hannō.",
+      "ja": "6月1日、池袋〜小手指間の準急と池袋〜飯能間の急行で営業運転を開始。"
+    },
+    {
+      "year": "1994",
+      "en": "Shinjuku and Haijima line services began in August. Through running on the Yūrakuchō Line followed in December.",
+      "ja": "8月に新宿線・拝島線で運転を開始。12月には営団地下鉄有楽町線との相互直通運転が始まりました。"
+    },
+    {
+      "year": "1995",
+      "en": "Tokyu Car completed set 6116 on 28 November.",
+      "ja": "11月28日、東急車輛製造で6116編成が落成。"
+    },
+    {
+      "year": "1996",
+      "en": "The first aluminium cars joined the fleet in December, numbered in the 6050 subseries.",
+      "ja": "12月の増備分からアルミ車体の50番台が登場。"
+    },
+    {
+      "year": "1998",
+      "en": "February brought lighter cars with monolink bogies and no door-pocket windows. Through service reached Hannō in March.",
+      "ja": "2月、モノリンク式台車の採用や戸袋窓の廃止でさらに軽量化。3月には有楽町線との直通区間が飯能まで延びました。"
+    },
+    {
+      "year": "2008",
+      "en": "Through trains began running on the Fukutoshin Line on 14 June. Set 6116 had completed its conversion in November 2007.",
+      "ja": "前年11月に6116編成が副都心線対応改造を終え、6月14日に同線との相互直通運転が始まりました。"
+    },
+    {
+      "year": "2013",
+      "en": "From 16 March trains continued beyond Shibuya on the Tōyoko and Minatomirai lines to Motomachi-Chūkagai.",
+      "ja": "3月16日、渋谷から東急東横線・みなとみらい線を経て元町・中華街まで直通運転を開始。"
+    },
+    {
+      "year": "2023",
+      "en": "A fleetwide programme to fit white LED headlights began with set 6151 in March.",
+      "ja": "3月、6151編成を皮切りに前照灯を順次白色LEDに交換。"
+    },
+    {
+      "year": "2024",
+      "en": "Subway assignments narrowed to nine stainless-steel sets, 6109 through 6117. The aluminium sets switched to Seibu-only services.",
+      "ja": "地下鉄直通に対応するのはステンレス車の6109〜6117編成の9本に。アルミ車は全編成が西武線内専用となりました。"
+    }
+  ],
+  "service": {
+    "en": "As of 1 January 2027, the 6000 series runs on the Ikebukuro, Sayama, Shinjuku and Haijima lines. Its duties include semi-express and express trains. The nine subway-equipped sets also use the Seibu Yūrakuchō Line to reach Tokyo Metro’s Yūrakuchō and Fukutoshin lines. Fukutoshin trains can continue on the Tokyu Tōyoko and Minatomirai lines to Motomachi-Chūkagai.\n\nSeibu listed all 250 cars on 1 October 2026. An October 2026 account of an interview with a Seibu executive mentions shorter formations and withdrawals as options beyond 2030. The sources reviewed give no firm retirement date.",
+    "ja": "2027年1月1日現在、池袋線・狭山線と新宿線・拝島線で、準急や急行をはじめとする通勤列車に使われています。地下鉄対応の9編成は西武有楽町線経由で東京メトロ有楽町線・副都心線にも乗り入れます。副都心線からは東急東横線・みなとみらい線を通り、元町・中華街まで足を延ばします。\n\n西武鉄道の2026年10月1日現在の在籍数は250両です。同年10月に紹介された同社役員へのインタビューでは、2030年以降を見据え、編成の短縮や廃車が検討課題に挙がっています。今回確認した資料には、具体的な引退時期の記載はありません。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Debut",
+        "ja": "営業運転開始"
+      },
+      "value": {
+        "en": "1 June 1992",
+        "ja": "1992年6月1日"
+      }
+    },
+    {
+      "label": {
+        "en": "Built",
+        "ja": "製造数"
+      },
+      "value": {
+        "en": "25 sets · 250 cars (1992–1998)",
+        "ja": "25編成250両（1992〜1998年）"
+      }
+    },
+    {
+      "label": {
+        "en": "Formation",
+        "ja": "編成"
+      },
+      "value": {
+        "en": "10 cars · 6 motored, 4 trailers",
+        "ja": "10両固定（電動車6両・付随車4両）"
+      }
+    },
+    {
+      "label": {
+        "en": "Builders",
+        "ja": "製造会社"
+      },
+      "value": {
+        "en": "Tokyu Car Corporation (17 stainless-steel sets), Hitachi (8 aluminium sets)",
+        "ja": "東急車輛製造（ステンレス車17編成）、日立製作所（アルミ車8編成）"
+      }
+    },
+    {
+      "label": {
+        "en": "Length over couplers",
+        "ja": "連結面間距離"
+      },
+      "value": {
+        "en": "20,000 mm",
+        "ja": "20,000 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Body length",
+        "ja": "車体長"
+      },
+      "value": {
+        "en": "19,540 mm end cars · 19,500 mm intermediate cars",
+        "ja": "先頭車19,540 mm・中間車19,500 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Width",
+        "ja": "幅"
+      },
+      "value": {
+        "en": "2,800 mm body · 2,871 mm across side lights",
+        "ja": "車体幅2,800 mm・車側灯間2,871 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Height above rail",
+        "ja": "レール面からの高さ"
+      },
+      "value": {
+        "en": "3,660 mm roof · 4,060 mm over air conditioner · 4,117 mm with PT44 folded",
+        "ja": "屋根3,660 mm・冷房装置上面4,060 mm・PT44折りたたみ時4,117 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Floor height",
+        "ja": "床面高さ"
+      },
+      "value": {
+        "en": "1,180 mm",
+        "ja": "1,180 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Maximum operating speed",
+        "ja": "最高運転速度"
+      },
+      "value": {
+        "en": "105 km/h on Seibu · 80 km/h on the subway · 110 km/h on Tokyu",
+        "ja": "西武線内105 km/h・地下鉄線内80 km/h・東急線内110 km/h"
+      }
+    },
+    {
+      "label": {
+        "en": "Gauge",
+        "ja": "軌間"
+      },
+      "value": {
+        "en": "1,067 mm",
+        "ja": "1,067 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Power supply",
+        "ja": "電気方式"
+      },
+      "value": {
+        "en": "1,500 V DC overhead",
+        "ja": "直流1,500 V・架空電車線方式"
+      }
+    },
+    {
+      "label": {
+        "en": "Passenger doors",
+        "ja": "客用扉"
+      },
+      "value": {
+        "en": "Four double doors per side",
+        "ja": "片側4か所・両開き"
+      }
+    },
+    {
+      "label": {
+        "en": "Seating",
+        "ja": "座席"
+      },
+      "value": {
+        "en": "Longitudinal benches · 48 seats in each cab car, 51 or 54 per intermediate car (nominal)",
+        "ja": "ロングシート・先頭車48席、中間車51席または54席（公称）"
+      }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "6116f",
+      "name": {
+        "en": "6116F · Stainless steel, white cab",
+        "ja": "6116編成・ステンレス車の白い前面"
+      },
+      "glb": "6000.glb",
+      "note": {
+        "en": "Set 6116 represents the largest group, the 15 stainless-steel sets with white cabs. The aluminium sets have smoother sides. Sets 6151–6155 retain covered pocket windows, while 6156–6158 were built without them. A yellow strip across the top of the emergency-door window identifies white-fronted sets restricted to Seibu lines.",
+        "ja": "白い前面のステンレス車は全25編成のうち15編成。ここではその中から6116編成を選びました。側面が滑らかなアルミ車のうち、6151〜6155編成は戸袋窓をふさいだ姿で、6156〜6158編成は新製時から戸袋窓がありません。 白い顔のうち、西武線内専用の編成は非常扉の窓の上端に貼られた黄色いテープが目印です。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The model depicts car 6116 with white LED headlights leading an express to Hannō, with diamond pantographs on cars 2, 5 and 8. Body dimensions follow published figures. The cab curves, lamp clusters, window spacing and blue tones are estimates from photographs. The interior graphics, seating fabric, roof fittings and underfloor equipment are simplified. Several cars share equipment geometry.",
+    "ja": "白色LED前照灯を備えた6116号車を先頭に、急行飯能行きを再現しました。2・5・8号車に菱形パンタグラフを載せました。車体の主要寸法は公表値に合わせ、前面の曲面や灯具、窓の間隔、帯の青は写真から推定しました。車内の掲示物、座席の生地、屋根上・床下の機器は簡略化し、一部の機器は複数の車両で共通の形状を使っています。"
+  },
+  "sources": [
+    {
+      "title": "西武鉄道｜6000系",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/6000/"
+    },
+    {
+      "title": "4号車の5号車寄り｜西武6000系 編成表・履歴",
+      "url": "https://4gousya.net/pu_e/5306.php"
+    },
+    {
+      "title": "RailFile｜西武6000系 6111編成",
+      "url": "https://railfile.jp/seibu/formation/2023/07/6011f.html"
+    },
+    {
+      "title": "RailFile｜西武クハ6117の両側面",
+      "url": "https://railfile.jp/seibu/car/2017/10/6117.html"
+    },
+    {
+      "title": "Rail Log｜6000系の仕様の違い",
+      "url": "https://rail-log.net/archives/18339"
+    },
+    {
+      "title": "2nd-train｜西武6116F・前面写真",
+      "url": "https://2nd-train.net/topics/article/61685/"
+    },
+    {
+      "title": "2nd-train｜6116F ATO試運転",
+      "url": "https://2nd-train.net/topics/article/70634/"
+    },
+    {
+      "title": "鉄道コム｜アルミ車の直通運用の変化",
+      "url": "https://www.tetsudo.com/column/838/"
+    },
+    {
+      "title": "Kumoyuni45｜『鉄道ピクトリアル』2026年10月臨時増刊号のインタビュー紹介",
+      "url": "https://kumoyuni45.net/archives/15229"
+    },
+    {
+      "title": "西武6000系電車｜主要諸元・改造・運用の変遷",
+      "url": "https://ja.wikipedia.org/wiki/西武6000系電車"
+    },
+    {
+      "title": "Seibu 6000 series · formation and service",
+      "url": "https://en.wikipedia.org/wiki/Seibu_6000_series"
+    }
+  ]
+}

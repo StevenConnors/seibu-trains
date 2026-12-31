@@ -1,0 +1,65 @@
+{
+  "id": "101",
+  "name": {"en": "101 series", "ja": "101系"},
+  "nickname": {"en": "New 101 series", "ja": "新101系"},
+  "tagline": {"en": "Built for the grades of Chichibu, now at home along the Tama.", "ja": "秩父の急勾配を走った電車が、今は多摩川線を行く。"},
+  "intro": {
+    "en": "In 1969, Seibu needed a commuter train that could also climb into the mountains. The 101 carried rush-hour crowds through three pairs of doors on each side. Out on the new Seibu Chichibu Line, its 150 kW motors took it uphill and helped hold its speed on the way down.\n\nThe high-cab version arrived in 1979. Look above the round headlights and you can see how the designers made the shorter windscreens look taller. They set the panels around the glass 45 mm back, painted them a contrasting colour and left a narrow yellow rib down the middle.\n\nOn board car 1249, a small plate records two dates. Tokyu Car built it in 1980. Seibu’s Musashigaoka works refurbished it in 2010, the year the New 101 took over the Tamagawa Line.",
+    "ja": "都心の通勤ラッシュにも、山あいの急勾配にも応えたい。1969年、西武秩父線の開業に合わせて登場したのが、片側3扉の101系です。150kWの主電動機で坂を上り、下りではモーターを発電機として使う抑速ブレーキで速度を抑えます。\n\n1979年には、運転台を高くした新101系が登場しました。丸い前照灯の上を見ると、左右の窓の間に黄色い柱が一本。運転台を上げた分だけ天地が狭くなった窓を大きく見せようと、中央の柱を残して窓まわりを45mmくぼませ、色を塗り分けています。\n\nクハ1249の車内には、二つの年が並ぶ小さな銘板があります。東急車輛で生まれた1980年と、武蔵丘車両検修場で更新工事を受けた2010年。多摩川線の全列車が新101系に置き換わったのも、この2010年です。"
+  },
+  "history": [
+    {"year": 1969, "en": "The first 101 entered service on 5 March, ahead of the opening of the Seibu Chichibu Line.", "ja": "3月5日、西武秩父線の開業に先立って101系が営業運転を開始。"},
+    {"year": 1979, "en": "The New 101 introduced a higher cab and a divided windscreen. Two-car sets arrived in July and four-car sets followed in December.", "ja": "運転台を高くし、前面窓を左右に分けた新101系。7月に2両編成、12月に4両編成が登場した。"},
+    {"year": 2010, "en": "Refurbished sets arrived on the Tamagawa Line in March. By November they had replaced the last low-cab 101s there.", "ja": "3月から多摩川線に更新車を投入。11月には低運転台の旧101系が同線での運転を終えた。"},
+    {"year": 2018, "en": "Set 1249F returned to the original yellow and beige in March and ran in those colours on the Tamagawa Line from April.", "ja": "3月、1249編成が登場時のイエローとベージュのツートンカラーに。4月から多摩川線でも復刻塗装で走り始めた。"},
+    {"year": 2021, "en": "Regular service ended on the Tamako and Seibuen lines. The 101 returned to local duties on the Sayama Line.", "ja": "多摩湖線と西武園線での定期運用を終え、狭山線の折り返し運用に復帰。"},
+    {"year": 2026, "en": "On 26 June, the last scheduled 101 ran on the Sayama Line. The 7000 took over the local shuttle the next day.", "ja": "6月26日をもって狭山線の定期運用を終了。翌日から同線の折り返し列車を7000系が受け持つようになった。"}
+  ],
+  "service": {
+    "en": "As of 1 January 2027, the only scheduled passenger runs are four-car local trains between Musashi-Sakai and Koremasa on the Tamagawa Line. Because the line is isolated, sets rotate via JR tracks. In December 2026, 1241F went in and 1245F came out. Set 263F also serves as a hauling unit on Seibu tracks.\n\nSeibu aims to equip the entire fleet with inverter control by fiscal 2030. In October 2026 it told Traffic News that it had dropped plans to use the 7000 series on the Tamagawa Line. The replacement type and the 101’s last day there remain unconfirmed.",
+    "ja": "2027年1月1日現在、定期列車で乗れるのは多摩川線の武蔵境〜是政間のみ。4両編成で各駅に停まります。他の西武線と線路がつながっていないため、車両の入れ替えはJR線を経由する甲種輸送で行います。2026年12月には1241編成が多摩川線に入り、1245編成が本線側に戻りました。西武線内での車両の牽引には263編成も使われます。\n\n西武鉄道は2030年度までの全車両のVVVF化を目指しています。2026年10月には「乗りものニュース」の取材に対し、7000系の導入予定路線から多摩川線を外したと回答。後継車種や101系の運転終了日は、現時点で確認できていません。"
+  },
+  "specs": [
+    {"label":{"en":"Service debut","ja":"営業運転開始"},"value":{"en":"1969 (101) · 1979 (New 101)","ja":"101系は1969年、新101系は1979年"}},
+    {"label":{"en":"Builders, New 101","ja":"製造所（新101系）"},"value":{"en":"Seibu Tokorozawa Works and Tokyu Car Corporation","ja":"西武所沢車両工場・東急車輛製造"}},
+    {"label":{"en":"Cars built","ja":"製造両数"},"value":{"en":"278 original 101s and 100 New 101s (14 pairs and 18 four-car sets). The related 301 accounts for another 56 cars.","ja":"旧101系278両、新101系100両（2両編成14本、4両編成18本）。別に301系56両。"}},
+    {"label":{"en":"Seibu inventory, 1 Oct 2026","ja":"西武鉄道の保有両数（2026年10月1日現在）"},"value":{"en":"28 cars in fixed four-car sets. In December, both cab cars of 1253F left Yokoze for scrapping.","ja":"4両固定編成、計28両。12月には1253編成の先頭車2両が廃車のため横瀬から搬出された。"}},
+    {"label":{"en":"Modelled formation","ja":"モデルの編成"},"value":{"en":"1249F · KuHa 1249 – MoHa 249 – MoHa 250 – KuHa 1250","ja":"1249編成　クハ1249－モハ249－モハ250－クハ1250"}},
+    {"label":{"en":"Length over couplers","ja":"連結面間距離"},"value":{"en":"20,000 mm per car","ja":"1両あたり20,000 mm"}},
+    {"label":{"en":"Body length","ja":"車体長"},"value":{"en":"19,558.3 mm (cab) · 19,504.6 mm (intermediate)","ja":"先頭車19,558.3 mm、中間車19,504.6 mm"}},
+    {"label":{"en":"Width","ja":"幅"},"value":{"en":"2,804.6 mm body · 2,881 mm across side lamps","ja":"車体幅2,804.6 mm、側灯部の最大幅2,881 mm"}},
+    {"label":{"en":"Height above rail","ja":"レール面からの高さ"},"value":{"en":"3,663 mm roof · 4,065 mm over air conditioner · 4,246 mm with pantograph folded","ja":"屋根高さ3,663 mm、冷房装置上面4,065 mm、パンタグラフ折り畳み時4,246 mm"}},
+    {"label":{"en":"Gauge and power","ja":"軌間・電気方式"},"value":{"en":"1,067 mm · 1,500 V DC overhead","ja":"1,067 mm・直流1,500 V（架空電車線方式）"}},
+    {"label":{"en":"Maximum operating speed","ja":"最高運転速度"},"value":{"en":"105 km/h (series rating)","ja":"105 km/h（形式上の最高運転速度）"}},
+    {"label":{"en":"Traction","ja":"主電動機・制御方式"},"value":{"en":"150 kW per motor · resistance control","ja":"1基あたり150 kW・抵抗制御"}},
+    {"label":{"en":"Passenger accommodation","ja":"客室"},"value":{"en":"Three double doors per side, longitudinal benches, priority seats and wheelchair spaces. Refurbished four-car capacity 580, including standing passengers.","ja":"片側3か所の両開き扉、ロングシート、優先席、車いすスペース。更新車の4両編成定員は立席を含め580人。"}}
+  ],
+  "liveries": [
+    {"id":"two-tone","name":{"en":"Yellow and beige","ja":"ツートンカラー"},"glb":"101.glb","note":{"en":"The original colour scheme, restored on 1249F and 1245F. The model shows 1249F on a Musashi-Sakai run during its Tamagawa service.","ja":"登場時のイエローとベージュを1249編成、1245編成で復刻。モデルでは多摩川線で武蔵境行きとして走る頃の1249編成を再現しました。"}},
+    {"id":"akaden","name":{"en":"Akaden","ja":"赤電"},"glb":null,"note":{"en":"Red and beige on 1247F recall Seibu’s 701 series.","ja":"1247編成は、701系の登場時を思わせるレッドとベージュの塗り分けです。"}},
+    {"id":"izuhakone","name":{"en":"Izuhakone Railway","ja":"伊豆箱根鉄道色"},"glb":null,"note":{"en":"1241F wears the blue and white of the Sunzu Line’s 1300 series.","ja":"1241編成は、伊豆箱根鉄道駿豆線の1300系と同じ青と白の装いです。"}},
+    {"id":"ohmi","name":{"en":"Ohmi Railway Umikaze","ja":"近江鉄道「湖風号」色"},"glb":null,"note":{"en":"1251F carries the blue livery of Ohmi Railway’s 100 series Umikaze.","ja":"1251編成は近江鉄道100形「湖風号」（うみかぜごう）の青い車体を再現しています。"}},
+    {"id":"yellow","name":{"en":"Seibu yellow","ja":"イエロー一色"},"glb":null,"note":{"en":"The all-motor hauling set 263F has yellow sides and a dark front mask.","ja":"牽引車を兼ねる全電動車の263編成は、側面が黄色一色で、前面の窓まわりは黒です。"}}
+  ],
+  "model_notes": {
+    "en":"This reconstruction uses published New 101 dimensions and photographs of 1249F. The brow, rake, skirt, running gear and colours are estimated from photos. The saloon draws on other refurbished sets. Advertisements are illustrative, and roof equipment, cab controls and underfloor machinery are simplified.",
+    "ja":"新101系の諸元と1249編成の写真をもとに制作しました。前面の傾きや屋根の丸み、スカート、足回り、塗色は写真から推定しています。室内は他の更新車も参考にし、中づり広告は架空のものを入れました。屋根上と床下の機器、運転台は一部を簡略化しています。"
+  },
+  "sources": [
+    {"title":"西武鉄道｜電車図鑑 101系（2026年10月1日現在）","url":"https://www.seiburailway.jp/railway/encyclopedia/101/"},
+    {"title":"西武鉄道｜多摩湖線・多摩川線になつかしの「101系」塗色復活！","url":"https://www.seiburailway.jp/file.jsp?id=3118"},
+    {"title":"西武鉄道｜近江鉄道100形塗色の101系登場","url":"https://www.seiburailway.jp/file.jsp?id=3347"},
+    {"title":"西武鉄道キッズ｜デザイン電車","url":"https://www.seiburailway.jp/railways/kids/museum/zukan/design/"},
+    {"title":"西武鉄道｜電車図鑑 7000系・2030年度の目標","url":"https://www.seiburailway.jp/railway/encyclopedia/7000/"},
+    {"title":"4号車の5号車寄り｜西武101系 編成表","url":"https://4gousya.net/line/pu_e/5301.php"},
+    {"title":"4号車の5号車寄り｜101系1241F・1245Fが車両交換（2026年12月）","url":"https://4gousya.net/blog/archives/140583"},
+    {"title":"2nd-train｜新101系1253Fの先頭車2両を搬出（2026年12月）","url":"https://2nd-train.net/topics/article/80517/"},
+    {"title":"2nd-train｜狭山線で101系の定期運転が終了（2026年6月26日）","url":"https://2nd-train.net/topics/article/74093/"},
+    {"title":"乗りものニュース｜西武7000系の導入計画が変更に（2026年10月28日）","url":"https://trafficnews.jp/post/722761"},
+    {"title":"KATO｜西武鉄道 新101系 新塗色","url":"https://www.katomodels.com/product/n/seibu_101kei_newcolor"},
+    {"title":"Wikipedia 日本語版｜西武101系電車（主要諸元・製造内訳・運用履歴）","url":"https://ja.wikipedia.org/wiki/西武101系電車"},
+    {"title":"SEMISAYAMASHI｜クハ1249 車内銘板（Wikimedia Commons）","url":"https://commons.wikimedia.org/wiki/File:Seibu_101_series_nameplate_inside_a_train_Tc1249_No1_DSC_0021.jpg"},
+    {"title":"多摩川是政｜Series Seibu New 101-1249（Wikimedia Commons）","url":"https://commons.wikimedia.org/wiki/File:Series_Seibu_New_101-1249.jpg"},
+    {"title":"2nd-train｜101系4色並びの夜間撮影会","url":"https://2nd-train.net/topics/article/68546/"}
+  ]
+}

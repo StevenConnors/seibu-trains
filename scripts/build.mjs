@@ -1,0 +1,395 @@
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
+const origin = "https://seibu.yujitanaka.com";
+const manifest = JSON.parse(readFileSync(join(root, "content/trains.json"), "utf8"));
+const trains = manifest.trains.map(({ id, status }) => {
+  const content = JSON.parse(readFileSync(join(root, "content", `${id}.json`), "utf8"));
+  if (content.id !== id || !["ready", "in-progress"].includes(status)) {
+    throw new Error(`Invalid train dossier: ${id}`);
+  }
+  for (const field of ["name", "nickname", "tagline", "intro", "service", "model_notes"]) {
+    if (!content[field] || content[field].en === undefined || content[field].ja === undefined) throw new Error(`${id}: missing ${field} translation`);
+  }
+  return { ...content, status };
+});
+const homeEntries = (manifest.home ?? manifest.trains.map(({ id }) => ({ id }))).map(entry => {
+  const train = trains.find(item => item.id === entry.id);
+  if (!train) throw new Error(`Home entry references unknown train: ${entry.id}`);
+  const livery = entry.livery ? train.liveries.find(item => item.id === entry.livery) : null;
+  if (entry.livery && !livery) throw new Error(`Home entry references unknown livery: ${entry.id}/${entry.livery}`);
+  return {
+    train,
+    livery,
+    hero: entry.hero ? modelPath(entry.hero) : "",
+  };
+});
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(dist, { recursive: true });
+
+function copyTree(source, destination) {
+  mkdirSync(destination, { recursive: true });
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const sourcePath = join(source, entry.name);
+    const destinationPath = join(destination, entry.name);
+    if (entry.isDirectory()) copyTree(sourcePath, destinationPath);
+    else cpSync(sourcePath, destinationPath);
+  }
+}
+
+copyTree(join(root, "assets"), join(dist, "assets"));
+copyTree(join(root, "public"), dist);
+
+const templates = {
+  home: readFileSync(join(root, "templates/home.html"), "utf8"),
+  train: readFileSync(join(root, "templates/train.html"), "utf8"),
+};
+
+const copy = {
+  en: {
+    alt: "JA",
+    morning: "Morning",
+    night: "Night",
+    homeTitle: "Seibu trains — A visual railway encyclopedia",
+    homeDescription: "A bilingual visual encyclopedia of Seibu Railway trains, with interactive 3D studies and documented histories.",
+    kicker: "A VISUAL RAILWAY ENCYCLOPEDIA",
+    headline: "A railway, in motion.",
+    intro: "Train stories, told through form, service and the landscape they cross.",
+    arcLabel: "THE FLEET, IN PROFILE",
+    arcHint: "SCROLL OR DRAG TO EXPLORE ↔",
+    arcAccessible: "Scrollable lineup of Seibu trains",
+    arcCaption: "A LINEUP OF STORIES, FROM EXPRESS TO COMMUTER",
+    indexKicker: "FIELD GUIDE / 01",
+    indexTitle: "Train index",
+    indexHint: "SELECT A SERIES TO OPEN ITS DOSSIER",
+    inProgress: "MODEL IN PROGRESS",
+    ready: "INTERACTIVE MODEL",
+    footer: "A growing record of Seibu Railway rolling stock.",
+    backToIndex: "INDEX",
+    routeLabel: "SEIBU RAILWAY · JAPAN",
+    chapters: ["The series", "A closer look"],
+    serviceLabel: "SERVICE TODAY",
+    serviceTitle: "On the line",
+    modelLabel: "MODEL",
+    modelTitle: "A study in form",
+    historyLabel: "HISTORY",
+    historyTitle: "On the timeline",
+    specsLabel: "SPECIFICATIONS",
+    specsTitle: "At a glance",
+    colophonLabel: "COLOPHON",
+    colophonTitle: "Sources & model notes",
+    modelNoteLabel: "MODEL NOTE",
+    sourcesLabel: "SOURCES",
+    scrollHint: "SCROLL TO MOVE THROUGH THE STORY · DRAG TO LOOK AROUND",
+    scrollLabel: "Continue",
+    historyEmpty: "Verified history notes will be added in a future update.",
+    specsEmpty: "Verified specifications will be added in a future update.",
+    liveryLabel: "LIVERY",
+    liveryEmpty: "Model in progress",
+    sourceLink: "Open source",
+  },
+  ja: {
+    alt: "EN",
+    morning: "朝",
+    night: "夜",
+    homeTitle: "西武鉄道図鑑 — Seibu trains",
+    homeDescription: "西武鉄道の車両を、3Dモデルと出典付きの記録で紹介する日英対応のビジュアル図鑑。",
+    kicker: "西武鉄道・ビジュアル図鑑",
+    headline: "電車の記憶を、走らせる。",
+    intro: "かたち、運行、そして沿線の風景から、車両の物語をたどります。",
+    arcLabel: "車両のラインアップ",
+    arcHint: "スクロール・ドラッグで移動 ↔",
+    arcAccessible: "西武鉄道の車両ラインアップ（横スクロール）",
+    arcCaption: "特急から通勤車両まで、車両の記録",
+    indexKicker: "車両図鑑 / 01",
+    indexTitle: "車両一覧",
+    indexHint: "車両を選んで記録を見る",
+    inProgress: "モデルを準備中",
+    ready: "インタラクティブモデル",
+    footer: "西武鉄道の車両記録を少しずつ追加しています。",
+    backToIndex: "一覧",
+    routeLabel: "西武鉄道 · 日本",
+    chapters: ["車両について", "デザインを見る"],
+    serviceLabel: "現在の運行",
+    serviceTitle: "路線を走る",
+    modelLabel: "モデル",
+    modelTitle: "かたちの記録",
+    historyLabel: "歴史",
+    historyTitle: "車両の歩み",
+    specsLabel: "主要諸元",
+    specsTitle: "車両データ",
+    colophonLabel: "出典・制作",
+    colophonTitle: "出典とモデルについて",
+    modelNoteLabel: "モデルについて",
+    sourcesLabel: "出典",
+    scrollHint: "スクロールで物語をたどる · ドラッグで視点を変更",
+    scrollLabel: "続きを見る",
+    historyEmpty: "確認できた歴史情報を今後追加します。",
+    specsEmpty: "確認できた車両データを今後追加します。",
+    liveryLabel: "塗装",
+    liveryEmpty: "モデルを準備中",
+    sourceLink: "出典を開く",
+  },
+};
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]);
+}
+
+function safeJSON(value) {
+  return JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}
+
+function fill(template, values) {
+  return template.replace(/%%([A-Z0-9_]+)%%/g, (token, key) => {
+    if (!(key in values)) throw new Error(`Template value not provided: ${key}`);
+    return String(values[key]);
+  });
+}
+
+function alternates(enPath, jaPath) {
+  return [
+    `<link rel="alternate" hreflang="en" href="${origin}${enPath}">`,
+    `<link rel="alternate" hreflang="ja" href="${origin}${jaPath}">`,
+    `<link rel="alternate" hreflang="x-default" href="${origin}${enPath}">`,
+  ].join("\n  ");
+}
+
+function homePath(lang) {
+  return lang === "ja" ? "/ja/" : "/";
+}
+
+function trainPath(lang, id) {
+  return `${lang === "ja" ? "/ja" : ""}/trains/${id}/`;
+}
+
+function modelPath(file) {
+  if (!file) return "";
+  return file.startsWith("/") ? file : `/models/${file}`;
+}
+
+function silhouette() {
+  return `<svg class="train-silhouette" viewBox="0 0 360 132" role="img" aria-label="">
+    <path d="M28 92V51c0-18 14-31 33-31h215c24 0 42 13 53 32l15 24v16H28Z" />
+    <path d="M47 51c0-13 10-21 22-21h48v39H47V51Zm83-21h47v39h-47V30Zm82 0h47v39h-47V30Zm67 2c15 4 26 14 35 29l5 8h-40V32Z" />
+    <path d="M24 93h322M55 95a13 13 0 1 0 26 0m210 0a13 13 0 1 0 26 0" />
+  </svg>`;
+}
+
+function arcCards(lang, text) {
+  const middle = (homeEntries.length - 1) / 2;
+  return homeEntries.map(({ train, livery, hero }, index) => {
+    const name = escapeHTML(train.name[lang]);
+    const nickname = escapeHTML(livery?.name[lang] ?? train.nickname[lang]);
+    const href = `${trainPath(lang, train.id)}${livery ? `?livery=${encodeURIComponent(livery.id)}` : ""}`;
+    const status = train.status === "ready" ? text.ready : text.inProgress;
+    const rise = Math.round(((index - middle) / Math.max(1, middle)) ** 2 * 22);
+    const visual = hero
+      ? `<div class="model-window" data-home-model="${escapeHTML(hero)}" data-train-id="${escapeHTML(train.id)}" data-clip="${train.id === "001" ? "half-second" : ""}"><canvas class="home-canvas" hidden aria-label="${escapeHTML(`${nickname} — ${name}`)}"></canvas>${silhouette()}<span class="model-window-label mono">${escapeHTML(`${train.id} / ${nickname}`)}</span></div>`
+      : `<div class="model-window placeholder-window">${silhouette()}<span class="silhouette-tag mono">[ ${text.inProgress} ]</span></div>`;
+    return `<a class="arc-card ${train.status === "ready" ? "is-ready" : "is-in-progress"}" href="${href}" data-card="${escapeHTML(`${train.id}-${livery?.id ?? "default"}`)}" style="--arc-rise:${rise}px" aria-label="${nickname} — ${name}">
+      <div class="arc-card-meta mono"><span>0${index + 1} / ${escapeHTML(train.id)}</span><span>${status}</span></div>
+      ${visual}
+      <div class="arc-card-title"><span class="arc-series">${name}</span><span class="arc-name">${nickname}</span></div>
+    </a>`;
+  }).join("");
+}
+
+function indexRows(lang, text) {
+  return trains.map((train, index) => {
+    const status = train.status === "ready" ? text.ready : text.inProgress;
+    return `<a class="index-row" href="${trainPath(lang, train.id)}">
+      <span class="index-number mono">${String(index + 1).padStart(2, "0")}</span>
+      <span class="index-title"><span class="index-series">${escapeHTML(train.name[lang])}</span><span class="index-nickname">${escapeHTML(train.nickname[lang])}</span></span>
+      <span class="index-status mono">${status}</span>
+      <span class="index-arrow" aria-hidden="true">↗</span>
+    </a>`;
+  }).join("");
+}
+
+function buildHome(lang) {
+  const text = copy[lang];
+  const enPath = homePath("en");
+  const jaPath = homePath("ja");
+  const canonical = `${origin}${homePath(lang)}`;
+  const payload = homeEntries.map(({ train, livery, hero }) => ({
+    id: train.id,
+    status: train.status,
+    name: train.name,
+    nickname: livery?.name ?? train.nickname,
+    livery: livery?.id ?? null,
+    hero,
+    href: `${trainPath(lang, train.id)}${livery ? `?livery=${encodeURIComponent(livery.id)}` : ""}`,
+  }));
+  const html = fill(templates.home, {
+    LANG: lang,
+    TITLE: escapeHTML(text.homeTitle),
+    DESCRIPTION: escapeHTML(text.homeDescription),
+    CANONICAL: canonical,
+    ALTERNATES: alternates(enPath, jaPath),
+    HOME_URL: homePath(lang),
+    ALT_LANG_URL: lang === "en" ? jaPath : enPath,
+    ALT_LANG: lang === "en" ? "ja" : "en",
+    ALT_LANG_LABEL: text.alt,
+    MORNING: text.morning,
+    NIGHT: text.night,
+    KICKER: text.kicker,
+    HEADLINE: text.headline,
+    INTRO: text.intro,
+    ARC_LABEL: text.arcLabel,
+    ARC_HINT: text.arcHint,
+    ARC_ACCESSIBLE: text.arcAccessible,
+    ARC_CAPTION: text.arcCaption,
+    INDEX_KICKER: text.indexKicker,
+    INDEX_TITLE: text.indexTitle,
+    INDEX_HINT: text.indexHint,
+    CARDS: arcCards(lang, text),
+    INDEX: indexRows(lang, text),
+    FOOTER: text.footer,
+    BACK_TO_INDEX: text.backToIndex,
+    HOME_DATA: safeJSON({ lang, trains: payload }),
+  });
+  const path = lang === "ja" ? join(dist, "ja/index.html") : join(dist, "index.html");
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, html);
+}
+
+function paragraphs(value) {
+  return value.split(/\n{2,}/).map(part => part.trim()).filter(Boolean);
+}
+
+function makeChapters(train, lang, text) {
+  return paragraphs(train.intro[lang]).map((paragraph, index) => {
+    const number = String(index + 1).padStart(2, "0");
+    const title = text.chapters[index] ?? `${text.chapters[0]} ${number}`;
+    return `<section class="train-section chapter ${index % 2 ? "chapter-right" : ""}" id="chapter-${index + 1}" data-shot="${index + 1}">
+      <div class="chapter-card">
+        <p class="eyebrow mono">[ ${lang === "en" ? "CHAPTER" : "章"} ${number} ]</p>
+        <h2>${escapeHTML(title)}</h2>
+        <p class="body-copy">${escapeHTML(paragraph)}</p>
+      </div>
+    </section>`;
+  }).join("");
+}
+
+function historyHTML(train, lang, text) {
+  if (!train.history.length) return `<p class="empty-note">${escapeHTML(text.historyEmpty)}</p>`;
+  return train.history.map(item => `<div class="timeline-row">
+    <span class="timeline-year mono">${escapeHTML(item.year)}</span>
+    <p>${escapeHTML(item[lang])}</p>
+  </div>`).join("");
+}
+
+function specsHTML(train, lang, text) {
+  if (!train.specs.length) return `<p class="empty-note">${escapeHTML(text.specsEmpty)}</p>`;
+  return `<table class="spec-table mono"><tbody>${train.specs.map(item => `<tr>
+    <th scope="row">${escapeHTML(item.label[lang])}</th>
+    <td>${escapeHTML(item.value[lang])}</td>
+  </tr>`).join("")}</tbody></table>`;
+}
+
+function liveryHTML(train, lang, text) {
+  const available = train.liveries.filter(livery => livery.glb);
+  if (available.length < 2) return "";
+  return `<div class="livery-switcher">
+    <p class="livery-label mono">${text.liveryLabel}</p>
+    <div class="livery-buttons" role="group" aria-label="${text.liveryLabel}">
+      ${available.map((livery, index) => `<button type="button" class="livery-button ${index === 0 ? "is-active" : ""}" data-livery="${escapeHTML(livery.id)}" data-glb="${escapeHTML(modelPath(livery.glb))}" data-note="${escapeHTML(livery.note[lang])}" aria-pressed="${index === 0}">
+        ${escapeHTML(livery.name[lang])}
+      </button>`).join("")}
+    </div>
+    <p class="livery-note" aria-live="polite">${escapeHTML(train.liveries[0].note[lang])}</p>
+  </div>`;
+}
+
+function buildTrain(train, lang) {
+  const text = copy[lang];
+  const enPath = trainPath("en", train.id);
+  const jaPath = trainPath("ja", train.id);
+  const canonical = `${origin}${trainPath(lang, train.id)}`;
+  const introText = paragraphs(train.intro[lang]).join(" ");
+  const description = `${train.tagline[lang]} ${introText}`.slice(0, 175);
+  const chapterHTML = makeChapters(train, lang, text);
+  const chapterCount = paragraphs(train.intro[lang]).length;
+  const serviceShot = chapterCount + 1;
+  const modelShot = serviceShot + 1;
+  const detailShot = modelShot + 1;
+  const fallbackLabel = train.status === "ready"
+    ? lang === "en" ? "INTERACTIVE MODEL" : "インタラクティブモデル"
+    : text.inProgress;
+  const fallback = `<div class="stage-placeholder" data-stage-fallback>${silhouette()}<span class="mono">[ ${fallbackLabel} ]</span></div>`;
+  const loader = train.status === "ready"
+    ? `<div id="loader" class="mono"><span>[ ${lang === "en" ? "LOADING" : "読込中"} ${escapeHTML(train.id)} — <span id="pct">0</span>% ]</span></div>`
+    : "";
+  const progress = Array.from({ length: detailShot + 1 }, (_, index) => `<span class="${index === 0 ? "on" : ""}" data-progress>${String(index + 1).padStart(2, "0")}</span>`).join("");
+  const sourceList = train.sources.map(source => `<li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.title)} <span aria-hidden="true">↗</span></a></li>`).join("");
+  const html = fill(templates.train, {
+    LANG: lang,
+    TITLE: escapeHTML(`${train.nickname[lang] || train.name[lang]} — ${train.name[lang]} | Seibu trains`),
+    DESCRIPTION: escapeHTML(description),
+    CANONICAL: canonical,
+    ALTERNATES: alternates(enPath, jaPath),
+    HOME_URL: homePath(lang),
+    ALT_LANG_URL: lang === "en" ? jaPath : enPath,
+    ALT_LANG: lang === "en" ? "ja" : "en",
+    ALT_LANG_LABEL: text.alt,
+    MORNING: text.morning,
+    NIGHT: text.night,
+    STAGE_FALLBACK: fallback,
+    LOADER: loader,
+    PROGRESS: progress,
+    ID: escapeHTML(train.id),
+    ROUTE_LABEL: escapeHTML(text.routeLabel),
+    NAME: escapeHTML(train.name[lang]),
+    NICKNAME: escapeHTML(train.nickname[lang]),
+    TAGLINE: escapeHTML(train.tagline[lang]),
+    SCROLL_HINT: text.scrollHint,
+    SCROLL_LABEL: text.scrollLabel,
+    CHAPTERS: chapterHTML,
+    SERVICE_SHOT: serviceShot,
+    SERVICE_LABEL: text.serviceLabel,
+    SERVICE_TITLE: text.serviceTitle,
+    SERVICE: escapeHTML(train.service[lang]),
+    MODEL_SHOT: modelShot,
+    MODEL_LABEL: text.modelLabel,
+    MODEL_TITLE: text.modelTitle,
+    MODEL_NOTES: escapeHTML(train.model_notes[lang]),
+    LIVERY_CONTROLS: liveryHTML(train, lang, text),
+    DETAIL_SHOT: detailShot,
+    HISTORY_LABEL: text.historyLabel,
+    HISTORY_TITLE: text.historyTitle,
+    HISTORY: historyHTML(train, lang, text),
+    SPECS_LABEL: text.specsLabel,
+    SPECS_TITLE: text.specsTitle,
+    SPECS: specsHTML(train, lang, text),
+    COLOPHON_LABEL: text.colophonLabel,
+    COLOPHON_TITLE: text.colophonTitle,
+    MODEL_NOTE_LABEL: text.modelNoteLabel,
+    SOURCES_LABEL: text.sourcesLabel,
+    SOURCES: sourceList,
+    BACK_TO_INDEX: text.backToIndex,
+    TRAIN_DATA: safeJSON({
+      ...train,
+      lang,
+      liveries: train.liveries.map(livery => ({ ...livery, glb: modelPath(livery.glb) })),
+    }),
+    TRAIN_SCRIPT: train.status === "ready" ? `<script type="module" src="/assets/js/train.js"></script>` : "",
+  });
+  const path = trainPath(lang, train.id);
+  const output = join(dist, path.slice(1), "index.html");
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, html);
+}
+
+for (const lang of ["en", "ja"]) buildHome(lang);
+for (const train of trains) {
+  buildTrain(train, "en");
+  buildTrain(train, "ja");
+}
+console.log(`Built ${trains.length * 2 + 2} static pages in ${dist}`);
