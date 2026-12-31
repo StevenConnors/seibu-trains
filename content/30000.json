@@ -1,0 +1,276 @@
+{
+  "id": "30000",
+  "name": {
+    "en": "Seibu 30000 series",
+    "ja": "西武30000系"
+  },
+  "nickname": {
+    "en": "Smile Train",
+    "ja": "スマイルトレイン"
+  },
+  "tagline": {
+    "en": "An egg-shaped face with a blue and green smile.",
+    "ja": "たまご形の顔に、青と緑のほほえみ。"
+  },
+  "intro": {
+    "en": "Look just below the windscreen. A curved panel fades from blue to green and back to blue, giving this commuter train its smile. Two round headlights sit low on the white face; narrow red tail lights slant above them. Along the aluminium sides, the colours return in panels between the sliding doors.\n\nThe egg shape turns up again inside, in the hanging straps and on the glass doors between cars. Hitachi built the 30000 series from 2008 to 2016 in two-, eight- and ten-car sets. Later cars brought LED cabin lighting, lower glass luggage racks and larger Smile Vision screens.\n\nThe same rounded face has worn anniversary headmarks and even become Doraemon. The timeline traces those special designs; the 3D model shows only set 30101 in its standard livery.",
+    "ja": "大きな前面窓のすぐ下で、青から緑へ、そしてまた青へと色が移ります。弧を描くこの帯が、スマイルトレインの口元です。白い顔の低い位置に丸い前照灯、その斜め上に細い赤の尾灯。アルミの側面では、扉と扉の間に青と緑の帯が入ります。\n\n車内にも、つり革や車両間のガラス扉にたまごの形が見つかります。日立製作所は2008年から2016年にかけて、2両・8両・10両の編成を製造しました。後期の車両では室内灯がLEDになり、ガラス製の荷棚を低くし、車内案内表示器「スマイルビジョン」も大型化しました。\n\nこの丸い顔に記念のヘッドマークを掲げたことも、ドラえもんの顔になったこともあります。特別な装いは年表で紹介し、3Dモデルでは30101編成の標準塗装のみを再現しています。"
+  },
+  "history": [
+    {
+      "year": "2008",
+      "en": "The Smile Train entered passenger service in April.",
+      "ja": "4月、スマイルトレインが営業運転を開始。"
+    },
+    {
+      "year": "2013",
+      "en": "From December, newly built cars received LED cabin lighting and 17-inch Smile Vision screens in place of the earlier 15-inch displays.",
+      "ja": "12月の増備車から室内照明をLEDに変更。スマイルビジョンも15インチから17インチになりました。"
+    },
+    {
+      "year": "2015",
+      "en": "Set 30101 marked the Ikebukuro Line centenary with headmarks and old and new photographs of 12 stations on its end cars.",
+      "ja": "池袋線開業100周年記念電車として、30101編成の両先頭車に記念ヘッドマークを掲げ、12駅の昔と今の写真をあしらいました。"
+    },
+    {
+      "year": "2016",
+      "en": "Production ended with 216 cars in 30 sets.",
+      "ja": "製造を終え、全30編成216両がそろいました。"
+    },
+    {
+      "year": "2018",
+      "en": "The Gudetama Smile Train celebrated ten years of the Smile Train and five years of Sanrio’s Gudetama.",
+      "ja": "スマイルトレインの登場10周年とサンリオのぐでたまの誕生5周年を記念し、「ぐでたまスマイルトレイン」が登場。"
+    },
+    {
+      "year": "2020",
+      "en": "Set 38113 took on the second Koupen-chan Hanamaru Train design; the first had been a 40000 series. In October, blue set 38101 began running as DORAEMON-GO! for the manga’s 50th anniversary.",
+      "ja": "「コウペンちゃんはなまるトレイン」第2弾に38113編成が登場。第1弾は40000系でした。10月には、漫画『ドラえもん』の50周年を記念して、青い38101編成「DORAEMON-GO！」が走り始めました。"
+    },
+    {
+      "year": "2023",
+      "en": "In October, set 30101 carried graphics, headmarks and interior decorations from the Kawagoe-set anime Kawagoe Boys Sing.",
+      "ja": "10月、川越を舞台にしたアニメ『川越ボーイズ・シング』との企画で、30101編成にラッピングとヘッドマークを施し、車内も装飾しました。"
+    },
+    {
+      "year": "2024",
+      "en": "DORAEMON-GO! ended its run on 20 September.",
+      "ja": "9月20日、「DORAEMON-GO！」が運行を終了。"
+    },
+    {
+      "year": "2026",
+      "en": "Seibu scheduled set 30103’s My Future Picture Train, displaying children’s artwork, through 10 February. On 24 March, set 38104 began running as the Shōwa Train, wearing Kodansha magazine covers to mark Shōwa 100.",
+      "ja": "子どもたちの絵を飾った30103編成「ぼくのわたしのみらい絵トレイン」は、2月10日までの運行と発表されました。3月24日には、昭和100年の記念企画として、講談社の雑誌の表紙をまとった38104編成「昭和トレイン」が運行を開始しました。"
+    }
+  ],
+  "service": {
+    "en": "As of 31 December 2026, the 30000 series works Seibu commuter services on the Ikebukuro and Shinjuku lines. Assignments also include the Toshima, Sayama, Seibu Chichibu and Haijima lines, and the northern section of the Tamako Line from Hagiyama. Which branches see a Smile Train depends on the train’s scheduled duties.\n\nSeibu listed all 216 cars as of 1 October 2026. The sources reviewed did not show an announced retirement date for the series.",
+    "ja": "2026年12月31日調べ。池袋線・新宿線を中心に、豊島線・狭山線・西武秩父線・拝島線と、多摩湖線の萩山〜多摩湖間にも、運用に応じて入ります。\n\n西武鉄道の公表では、2026年10月1日現在で216両が在籍しています。確認した資料では、系列全体の引退時期は発表されていません。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Debut",
+        "ja": "営業運転開始"
+      },
+      "value": {
+        "en": "April 2008",
+        "ja": "2008年4月"
+      }
+    },
+    {
+      "label": {
+        "en": "Builder",
+        "ja": "製造会社"
+      },
+      "value": {
+        "en": "Hitachi, Kasado Works · A-train",
+        "ja": "日立製作所 笠戸事業所（A-train）"
+      }
+    },
+    {
+      "label": {
+        "en": "Total built",
+        "ja": "製造両数"
+      },
+      "value": {
+        "en": "30 sets · 216 cars (2008–2016)",
+        "ja": "30編成216両（2008〜2016年）"
+      }
+    },
+    {
+      "label": {
+        "en": "Formation",
+        "ja": "編成"
+      },
+      "value": {
+        "en": "Six 2-car, eighteen 8-car and six 10-car fixed sets",
+        "ja": "2両固定6本・8両固定18本・10両固定6本"
+      }
+    },
+    {
+      "label": {
+        "en": "Car length",
+        "ja": "全長・車体長"
+      },
+      "value": {
+        "en": "20,000 mm overall · 19,500 mm body",
+        "ja": "全長20,000 mm・車体長19,500 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Width",
+        "ja": "幅"
+      },
+      "value": {
+        "en": "2,930 mm body · 2,975 mm across side lights",
+        "ja": "車体幅2,930 mm・車側灯を含む幅2,975 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Height above rail",
+        "ja": "レール面からの高さ"
+      },
+      "value": {
+        "en": "3,620 mm at roof · 4,060 mm over air conditioner · 4,172 mm over folded pantograph",
+        "ja": "屋根3,620 mm・冷房装置上面4,060 mm・パンタグラフ折りたたみ時4,172 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Gauge",
+        "ja": "軌間"
+      },
+      "value": {
+        "en": "1,067 mm",
+        "ja": "1,067 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Power supply",
+        "ja": "電気方式"
+      },
+      "value": {
+        "en": "1,500 V DC overhead",
+        "ja": "直流1,500 V・架空電車線方式"
+      }
+    },
+    {
+      "label": {
+        "en": "Maximum operating speed",
+        "ja": "最高運転速度"
+      },
+      "value": {
+        "en": "105 km/h (design speed 120 km/h)",
+        "ja": "105 km/h（設計最高速度120 km/h）"
+      }
+    },
+    {
+      "label": {
+        "en": "Passenger doors",
+        "ja": "客用扉"
+      },
+      "value": {
+        "en": "Four pairs of sliding doors per side · 1,300 mm opening",
+        "ja": "片側4か所・両開き・開口幅1,300 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Seating",
+        "ja": "座席"
+      },
+      "value": {
+        "en": "Longitudinal benches · typically 45 seats per end car and 54 per intermediate car",
+        "ja": "ロングシート・先頭車は標準45席、中間車は標準54席"
+      }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "standard",
+      "name": {
+        "en": "30101F · Standard livery",
+        "ja": "30101編成・標準塗装"
+      },
+      "glb": "30000.glb",
+      "note": {
+        "en": "The ten-car set in its everyday colours: a white cab and blue-and-green panels on the front and sides. This is the only livery modelled.",
+        "ja": "白い前面と、正面から側面へと続く青・緑の配色をまとった10両編成。3Dモデルはこの標準塗装のみです。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The model depicts ten-car set 30101, with folded single-arm pantographs on cars 2, 5 and 8. Published dimensions anchor the egg-shaped body; photographs guide the striped side panels and curved seat-end screens. The recessed twin-projector headlights follow photographs of the trial lamps fitted to car 30101 in 2014–16, not a fleet-wide specification. The coupler, cab controls, upholstery and roof and underfloor equipment are simplified. Some cars share equipment geometry.",
+    "ja": "10両固定の30101編成を再現し、2・5・8号車に折りたたんだシングルアーム式パンタグラフを載せています。たまご形の車体は公表寸法をもとに、細い横縞の側面帯や丸い袖仕切りは写真を参考に作りました。奥まった2灯式の前照灯は、30101号車で2014〜2016年に試用された灯具が手本で、全車共通の仕様ではありません。連結器や運転台、座席の生地、屋根上・床下の機器は簡略化し、一部の機器は車両間で共通の形状を使っています。"
+  },
+  "sources": [
+    {
+      "title": "西武鉄道｜電車図鑑 30000系",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/30000/"
+    },
+    {
+      "title": "日立評論｜笠戸事業所の鉄道車両製造",
+      "url": "https://www.hitachihyoron.com/jp/archive/2020s/2021/04/report/index.html"
+    },
+    {
+      "title": "西武30000系電車｜主要諸元・製造・運用",
+      "url": "https://ja.wikipedia.org/wiki/西武30000系電車"
+    },
+    {
+      "title": "RailFile.jp｜西武30000系の車両・編成写真",
+      "url": "https://railfile.jp/seibu/series/30000/"
+    },
+    {
+      "title": "4号車の5号車寄り｜30000系編成表・履歴",
+      "url": "https://4gousya.net/line/pu_e/5313.php"
+    },
+    {
+      "title": "4号車の5号車寄り｜新宿線系統の編成表",
+      "url": "https://4gousya.net/line/8242.php"
+    },
+    {
+      "title": "Response.jp｜池袋線開業100周年記念電車",
+      "url": "https://response.jp/article/2015/04/13/248888.html"
+    },
+    {
+      "title": "西武鉄道｜ぐでたまスマイルトレイン",
+      "url": "https://www.seiburailway.jp/file.jsp?id=3072"
+    },
+    {
+      "title": "西武鉄道｜コウペンちゃんはなまるトレイン 第2弾",
+      "url": "https://www.seiburailway.jp/file.jsp?id=3652"
+    },
+    {
+      "title": "Rail Hobidas｜30000系のコウペンちゃんはなまるトレイン",
+      "url": "https://rail.hobidas.com/rmnews/260430/"
+    },
+    {
+      "title": "西武鉄道｜DORAEMON-GO！運行開始",
+      "url": "https://www.seiburailway.jp/file.jsp?id=3483"
+    },
+    {
+      "title": "マイナビニュース｜DORAEMON-GO！運行終了",
+      "url": "https://news.mynavi.jp/article/20240912-3024109/"
+    },
+    {
+      "title": "鉄道ファン｜川越ボーイズ・シング ラッピング電車",
+      "url": "https://railf.jp/news/2023/10/08/053000.html"
+    },
+    {
+      "title": "西武鉄道｜ぼくのわたしのみらい絵トレイン",
+      "url": "https://www.seiburailway.jp/file.jsp?id=24056"
+    },
+    {
+      "title": "西武鉄道｜昭和トレイン",
+      "url": "https://www.seiburailway.jp/newsroom/news/20260323_ShowaTrain/"
+    },
+    {
+      "title": "マイナビニュース｜昭和トレインの編成と運行期間",
+      "url": "https://news.mynavi.jp/article/20260325-4251077/"
+    }
+  ]
+}
