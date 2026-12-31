@@ -1,0 +1,156 @@
+{
+  "id": "8500",
+  "name": {
+    "en": "Seibu 8500 series",
+    "ja": "西武8500系"
+  },
+  "nickname": {
+    "en": "Leo Liner",
+    "ja": "レオライナー"
+  },
+  "tagline": {
+    "en": "Four short cars on rubber tyres, from lake to ballpark.",
+    "ja": "湖から球場へ。ゴムタイヤで走る、小さな4両編成。"
+  },
+  "intro": {
+    "en": "Look below the three stripes of a Leo Liner and the rails are not where you expect them. Rubber tyres run on concrete, while small horizontal rollers follow guide rails at the sides. The train draws power from conductors beside the running surface, leaving the gently rounded roof mostly bare. There is still a driver in the cab: the Yamaguchi Line uses one-person operation.\n\nEach car has an eight-metre body and just one passenger door on each side. Step inside V3 and the blue seats face one another across small bays, with red upholstery marking the priority seats. Outside, on the ivory cab face, the green Leo badge sits below the broad windscreen and its separate emergency-door window.",
+    "ja": "レオライナーの3色の帯から下へ目を移すと、普通の電車とはレールの位置が違います。ゴムタイヤが転がるのはコンクリートの路面。横向きの小さな案内輪が、両側の案内レールに沿って車両を導きます。側面の電車線から集電するので、緩やかに丸みを帯びた屋根にパンタグラフはありません。新交通システムですが、山口線では運転士が乗務するワンマン運転です。\n\n1両の車体は長さ8メートル。客用扉は片側に一つだけです。V3編成の車内には青いボックス席が並び、優先席には赤い生地が使われています。アイボリーの前面には大きな窓と、その脇に独立した非常扉の窓。窓の下には緑のレオのエンブレムが光ります。"
+  },
+  "history": [
+    {
+      "year": 1985,
+      "en": "The 8500 series enters service on 25 April with the reopening of the Yamaguchi Line as a rubber-tyred guideway line. Niigata Engineering builds three four-car sets.",
+      "ja": "4月25日、山口線がゴムタイヤで走る新交通システムとして開業し、8500系が運転を開始。新潟鐵工所が4両編成を3本製造しました。"
+    },
+    {
+      "year": 2020,
+      "en": "Set V2 takes on a dark-green wrap for Seibu’s SDGs × Lions GREEN UP! campaign.",
+      "ja": "V2編成が「SDGs×ライオンズ GREEN UP!」の取り組みに合わせ、深緑のラッピング車両として登場します。"
+    },
+    {
+      "year": 2021,
+      "en": "Set V3 starts running in cream and brown on 15 May to mark the renewal of Seibuen Amusement Park.",
+      "ja": "西武園ゆうえんちのリニューアルに合わせ、5月15日からV3編成がクリーム色と茶色の装いで走り始めます。"
+    },
+    {
+      "year": 2024,
+      "en": "The amusement-park wrap comes off V3 in December, revealing the original Lions colours again.",
+      "ja": "12月、V3編成は西武園ゆうえんちのラッピングを終え、登場時のライオンズカラーに戻ります。"
+    },
+    {
+      "year": 2026,
+      "en": "The first L00 set enters service on 27 March. V1 is withdrawn that year, leaving V2 and V3 on the latest roster reviewed.",
+      "ja": "3月27日、後継のL00系が営業運転を開始。同年にV1編成が引退し、確認できた最新の編成表にはV2・V3編成が残ります。"
+    }
+  ],
+  "service": {
+    "en": "As of 31 December 2026, the 8500 series shares Seibu’s 2.8 km Yamaguchi Line with the L00, which debuted on 27 March 2026. The trains run all stops between Tamako and Seibukyūjō-mae, calling at Seibuen-yūenchi along the way. Seibu listed eight 8500 cars as of 1 October 2026; the latest roster reviewed lists V2 and V3.\n\nSeibu plans to replace all three original sets over fiscal years 2025–27. The exact date of the 8500’s last run has not been confirmed.",
+    "ja": "2026年12月31日現在、8500系は同年3月27日にデビューしたL00系とともに、西武山口線の2.8kmを走っています。列車は多摩湖と西武球場前を結び、途中の西武園ゆうえんちにも停まります。西武鉄道が公表した2026年10月1日時点の在籍数は8両で、確認できた最新の編成表にはV2・V3編成が載っています。\n\n西武鉄道は2025〜2027年度にかけて、8500系の全3編成を順次置き換える計画です。8500系の最終運行日は確認できていません。"
+  },
+  "specs": [
+    {
+      "label": {"en": "Service debut", "ja": "営業運転開始"},
+      "value": {"en": "25 April 1985", "ja": "1985年4月25日"}
+    },
+    {
+      "label": {"en": "Builder", "ja": "製造"},
+      "value": {"en": "Niigata Engineering", "ja": "新潟鐵工所"}
+    },
+    {
+      "label": {"en": "Production", "ja": "製造両数"},
+      "value": {"en": "12 cars in three four-car sets", "ja": "12両（4両編成×3本）"}
+    },
+    {
+      "label": {"en": "Modelled set", "ja": "再現した編成"},
+      "value": {"en": "V3 · 8521–8524", "ja": "V3編成（8521〜8524）"}
+    },
+    {
+      "label": {"en": "Length over couplers", "ja": "連結面間距離"},
+      "value": {"en": "8.500 m per car", "ja": "1両あたり8.500 m"}
+    },
+    {
+      "label": {"en": "Body length × width", "ja": "車体長 × 車体幅"},
+      "value": {"en": "8.000 × 2.380 m", "ja": "8.000 × 2.380 m"}
+    },
+    {
+      "label": {"en": "Overall height / floor height", "ja": "全高／床面高さ"},
+      "value": {"en": "3.290 m / 1.110 m above running surface", "ja": "走行面から3.290 m／1.110 m"}
+    },
+    {
+      "label": {"en": "Running gear", "ja": "走行装置"},
+      "value": {"en": "Two steering single-axle units per car; 5.000 m axle centres and 1.700 m between running-tyre centres", "ja": "1両に単軸ボギー台車2基。軸距5.000 m、走行タイヤの中心間隔1.700 m"}
+    },
+    {
+      "label": {"en": "Power supply and traction", "ja": "電源・駆動方式"},
+      "value": {"en": "750 V DC from twin side conductors; VVVF inverter control, 95 kW traction motors", "ja": "側面の剛体複線式電車線から直流750 Vを集電。VVVFインバータ制御、主電動機出力95 kW"}
+    },
+    {
+      "label": {"en": "Maximum service speed", "ja": "最高運転速度"},
+      "value": {"en": "50 km/h", "ja": "50 km/h"}
+    },
+    {
+      "label": {"en": "Passenger doors", "ja": "客用扉"},
+      "value": {"en": "One sliding door per side per car; 1.100 m wide × 1.810 m high", "ja": "1両につき片側1か所の片引き戸（幅1.100 m、高さ1.810 m）"}
+    },
+    {
+      "label": {"en": "Original capacity", "ja": "登場時の定員"},
+      "value": {"en": "302 passengers, 120 seated, per four-car set; current seat count unconfirmed", "ja": "4両編成で302人（うち座席120席）。改修後の座席数は未確認"}
+    }
+  ],
+  "liveries": [
+    {
+      "id": "lions",
+      "name": {
+        "en": "Lions colours",
+        "ja": "ライオンズカラー"
+      },
+      "glb": "8500.glb",
+      "note": {
+        "en": "V3 in its restored original colours: blue, red and green bands along the ivory sides, a green Leo badge and blue LEO LINER lettering on the cab.",
+        "ja": "登場時の姿に戻ったV3編成。アイボリーの側面に青・赤・緑の帯を配し、前面には緑のレオのエンブレムと青い「LEO LINER」の文字が入ります。"
+      }
+    },
+    {
+      "id": "green-up",
+      "name": {
+        "en": "SDGs × Lions GREEN UP!",
+        "ja": "SDGs×ライオンズ GREEN UP!"
+      },
+      "glb": null,
+      "note": {
+        "en": "A dark-green campaign wrap carried by V2 since September 2020, with later updates to the graphics.",
+        "ja": "2020年9月からV2編成がまとう深緑のラッピング。掲出後に一部のデザインが変わりました。"
+      }
+    },
+    {
+      "id": "seibuen",
+      "name": {
+        "en": "Seibuen Amusement Park wrap",
+        "ja": "西武園ゆうえんちラッピング"
+      },
+      "glb": null,
+      "note": {
+        "en": "Cream and brown inspired by the 1960s. V3 wore the wrap from May 2021 to December 2024; V1 carried the heritage colours from March 2025 until its retirement.",
+        "ja": "1960年代を思わせるクリーム色と茶色の装い。V3編成は2021年5月から2024年12月までこのラッピングで走り、2025年3月からはV1編成が引退までこの色をまといました。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The model shows V3 in the restored Lions colours, with blue cross seats and red priority seats in the refurbished saloon. The destination blind uses the historical shuttle wording seen in the reference photograph, including the former station name Seibu-Yūenchi. Instead of ballasted 1,067 mm track, the model includes a concrete running deck with side guide rails and power conductors. The running surface is the vertical datum. The deck width, rail profiles and low-mounted PT68 collectors are estimated from photographs. The Leo badge, tight-lock coupler and moquette patterns are stylised, and the paint colours are matched by eye.",
+    "ja": "ライオンズカラーに戻ったV3編成を再現しました。改修後の車内には青いクロスシートと赤い優先席が並びます。前面の方向幕は参考写真に合わせ、旧駅名の「西武遊園地」が入った当時の表示にしました。軌間1,067 mmのバラスト軌道ではなく、コンクリートの走行路と両側の案内レール・電車線を再現し、走行面を高さの基準にしています。走行路の幅、レールの断面、台車側面のPT68形集電装置の形状は写真から推定したものです。レオのエンブレム、密着連結器、座席の生地の柄は簡略化し、塗色は写真を見比べて調整しています。"
+  },
+  "sources": [
+    {"title": "西武鉄道｜車両図鑑 8500系", "url": "https://www.seiburailway.jp/railway/encyclopedia/8500/"},
+    {"title": "西武鉄道｜山口線と沿線案内", "url": "https://www.seiburailway.jp/railways/seibuen-area/"},
+    {"title": "西武鉄道｜L00系レオライナーの営業運転開始", "url": "https://www.seiburailway.jp/newsroom/news/20260327_LEOLINER/"},
+    {"title": "西武鉄道｜山口線の新型車両導入計画", "url": "https://www.seiburailway.jp/newsroom/news/20250122_8500keishinzou/"},
+    {"title": "西武鉄道｜SDGs×ライオンズ GREEN UP! ラッピング", "url": "https://www.seiburailway.jp/file.jsp?id=3443"},
+    {"title": "西武鉄道｜西武園ゆうえんち ラッピング電車", "url": "https://www.seiburailway.jp/file.jsp?id=3771"},
+    {"title": "2nd-train｜西武8500系 編成表", "url": "https://2nd-train.net/formations/series/35/8500系/"},
+    {"title": "ウィキペディア｜西武8500系電車（諸元・参考文献）", "url": "https://ja.wikipedia.org/wiki/西武8500系電車"},
+    {"title": "ウィキペディア｜西武山口線（路線・運行方式）", "url": "https://ja.wikipedia.org/wiki/西武山口線"},
+    {"title": "本八幡の鉄道写真館｜西武8500系の写真記録", "url": "http://www.motoyawata.sakura.ne.jp/seibu-8500.html"},
+    {"title": "超特快｜2026年4月のV3編成の外観・車内写真", "url": "https://jre231train.blog.jp/archives/29783461.html"},
+    {"title": "Wikimedia Commons｜8521号車の密着連結器", "url": "https://commons.wikimedia.org/wiki/File:Seibu_8500_series_tight_lock_coupler_8521_20260525-IMG_2006.jpg"}
+  ]
+}
