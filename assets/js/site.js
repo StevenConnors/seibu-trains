@@ -13,8 +13,9 @@ function applyTheme(night) {
   window.dispatchEvent(new CustomEvent("seibu:theme", { detail: { night } }));
 }
 
+const requestedTheme = new URLSearchParams(window.location.search).get("theme");
 try {
-  applyTheme(localStorage.getItem("seibu-theme") === "night");
+  applyTheme(requestedTheme === "night" || (requestedTheme !== "morning" && localStorage.getItem("seibu-theme") === "night"));
 } catch {
   applyTheme(false);
 }

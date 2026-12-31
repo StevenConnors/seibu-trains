@@ -48,6 +48,7 @@ const templates = {
   home: readFileSync(join(root, "templates/home.html"), "utf8"),
   train: readFileSync(join(root, "templates/train.html"), "utf8"),
 };
+writeFileSync(join(dist, "poster-render.html"), readFileSync(join(root, "templates/poster.html"), "utf8"));
 
 const copy = {
   en: {
@@ -59,10 +60,14 @@ const copy = {
     kicker: "A VISUAL RAILWAY ENCYCLOPEDIA",
     headline: "A railway, in motion.",
     intro: "Train stories, told through form, service and the landscape they cross.",
-    arcLabel: "THE FLEET, IN PROFILE",
-    arcHint: "SCROLL OR DRAG TO EXPLORE ↔",
-    arcAccessible: "Scrollable lineup of Seibu trains",
+    arcLabel: "THE FLEET, IN FORM",
+    arcHint: "DRAG · SCROLL · ARROW KEYS ↔",
+    arcAccessible: "Interactive curved lineup of Seibu trains",
     arcCaption: "A LINEUP OF STORIES, FROM EXPRESS TO COMMUTER",
+    loadingLabel: "LOADING",
+    openDossier: "Open dossier →",
+    previous: "Previous train",
+    next: "Next train",
     indexKicker: "FIELD GUIDE / 01",
     indexTitle: "Train index",
     indexHint: "SELECT A SERIES TO OPEN ITS DOSSIER",
@@ -102,9 +107,13 @@ const copy = {
     headline: "電車の記憶を、走らせる。",
     intro: "かたち、運行、そして沿線の風景から、車両の物語をたどります。",
     arcLabel: "車両のラインアップ",
-    arcHint: "スクロール・ドラッグで移動 ↔",
-    arcAccessible: "西武鉄道の車両ラインアップ（横スクロール）",
+    arcHint: "ドラッグ・スクロール・矢印キー ↔",
+    arcAccessible: "西武鉄道の曲線ラインアップ",
     arcCaption: "特急から通勤車両まで、車両の記録",
+    loadingLabel: "読込中",
+    openDossier: "車両情報を見る →",
+    previous: "前の車両",
+    next: "次の車両",
     indexKicker: "車両図鑑 / 01",
     indexTitle: "車両一覧",
     indexHint: "車両を選んで記録を見る",
@@ -182,32 +191,29 @@ function silhouette() {
   </svg>`;
 }
 
-function arcCards(lang, text) {
-  const middle = (homeEntries.length - 1) / 2;
-  return homeEntries.map(({ train, livery, hero }, index) => {
-    const name = escapeHTML(train.name[lang]);
-    const nickname = escapeHTML(livery?.name[lang] ?? train.nickname[lang]);
+function posterFilename(hero) {
+  return `${hero.split("/").at(-1).replace(/-hero\.glb$/, "")}.webp`;
+}
+
+function posterStrip(lang) {
+  return homeEntries.map(({ train, livery, hero }) => {
+    const nickname = train.nickname[lang];
+    const title = [train.name[lang], nickname].filter(Boolean).join(" — ");
     const href = `${trainPath(lang, train.id)}${livery ? `?livery=${encodeURIComponent(livery.id)}` : ""}`;
-    const status = train.status === "ready" ? text.ready : text.inProgress;
-    const rise = Math.round(((index - middle) / Math.max(1, middle)) ** 2 * 22);
-    const visual = hero
-      ? `<div class="model-window" data-home-model="${escapeHTML(hero)}" data-train-id="${escapeHTML(train.id)}" data-clip="${train.id === "001" ? "half-second" : ""}"><canvas class="home-canvas" hidden aria-label="${escapeHTML(`${nickname} — ${name}`)}"></canvas>${silhouette()}<span class="model-window-label mono">${escapeHTML(`${train.id} / ${nickname}`)}</span></div>`
-      : `<div class="model-window placeholder-window">${silhouette()}<span class="silhouette-tag mono">[ ${text.inProgress} ]</span></div>`;
-    return `<a class="arc-card ${train.status === "ready" ? "is-ready" : "is-in-progress"}" href="${href}" data-card="${escapeHTML(`${train.id}-${livery?.id ?? "default"}`)}" style="--arc-rise:${rise}px" aria-label="${nickname} — ${name}">
-      <div class="arc-card-meta mono"><span>0${index + 1} / ${escapeHTML(train.id)}</span><span>${status}</span></div>
-      ${visual}
-      <div class="arc-card-title"><span class="arc-series">${name}</span><span class="arc-name">${nickname}</span></div>
-    </a>`;
+    return `<a class="fleet-poster" href="${href}"><img src="/posters/${posterFilename(hero)}" alt="${escapeHTML(title)}" loading="lazy"><span class="fleet-poster-title">${escapeHTML(train.name[lang])}</span>${nickname ? `<span class="fleet-poster-nickname">${escapeHTML(nickname)}</span>` : ""}</a>`;
   }).join("");
 }
 
-function indexRows(lang, text) {
+function fleetIndex(lang) {
+  return homeEntries.map(({ train }, index) => `<button class="fleet-index-button ${index === 0 ? "is-current" : ""}" type="button" data-focus-index="${index}" aria-label="${String(index + 1).padStart(2, "0")} — ${escapeHTML(train.name[lang])}" aria-current="${index === 0 ? "true" : "false"}">${String(index + 1).padStart(2, "0")}</button>`).join("");
+}
+
+function indexRows(lang) {
   return trains.map((train, index) => {
-    const status = train.status === "ready" ? text.ready : text.inProgress;
+    const nickname = train.nickname[lang];
     return `<a class="index-row" href="${trainPath(lang, train.id)}">
       <span class="index-number mono">${String(index + 1).padStart(2, "0")}</span>
-      <span class="index-title"><span class="index-series">${escapeHTML(train.name[lang])}</span><span class="index-nickname">${escapeHTML(train.nickname[lang])}</span></span>
-      <span class="index-status mono">${status}</span>
+      <span class="index-title"><span class="index-series">${escapeHTML(train.name[lang])}</span>${nickname ? `<span class="index-nickname">${escapeHTML(nickname)}</span>` : ""}</span>
       <span class="index-arrow" aria-hidden="true">↗</span>
     </a>`;
   }).join("");
@@ -220,11 +226,11 @@ function buildHome(lang) {
   const canonical = `${origin}${homePath(lang)}`;
   const payload = homeEntries.map(({ train, livery, hero }) => ({
     id: train.id,
-    status: train.status,
     name: train.name,
-    nickname: livery?.name ?? train.nickname,
+    nickname: train.nickname,
     livery: livery?.id ?? null,
     hero,
+    poster: `/posters/${posterFilename(hero)}`,
     href: `${trainPath(lang, train.id)}${livery ? `?livery=${encodeURIComponent(livery.id)}` : ""}`,
   }));
   const html = fill(templates.home, {
@@ -232,6 +238,8 @@ function buildHome(lang) {
     TITLE: escapeHTML(text.homeTitle),
     DESCRIPTION: escapeHTML(text.homeDescription),
     CANONICAL: canonical,
+    OG_IMAGE: `${origin}/posters/lineup.webp`,
+    OG_ALT: escapeHTML(text.arcCaption),
     ALTERNATES: alternates(enPath, jaPath),
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
@@ -246,11 +254,17 @@ function buildHome(lang) {
     ARC_HINT: text.arcHint,
     ARC_ACCESSIBLE: text.arcAccessible,
     ARC_CAPTION: text.arcCaption,
+    LOADING_LABEL: text.loadingLabel,
+    OPEN_DOSSIER: text.openDossier,
+    PREVIOUS: text.previous,
+    NEXT: text.next,
+    FLEET_COUNT: String(homeEntries.length).padStart(2, "0"),
+    FLEET_POSTERS: posterStrip(lang),
+    FLEET_INDEX: fleetIndex(lang),
     INDEX_KICKER: text.indexKicker,
     INDEX_TITLE: text.indexTitle,
     INDEX_HINT: text.indexHint,
-    CARDS: arcCards(lang, text),
-    INDEX: indexRows(lang, text),
+    INDEX: indexRows(lang),
     FOOTER: text.footer,
     BACK_TO_INDEX: text.backToIndex,
     HOME_DATA: safeJSON({ lang, trains: payload }),
@@ -334,6 +348,8 @@ function buildTrain(train, lang) {
     TITLE: escapeHTML(`${train.nickname[lang] || train.name[lang]} — ${train.name[lang]} | Seibu trains`),
     DESCRIPTION: escapeHTML(description),
     CANONICAL: canonical,
+    OG_IMAGE: `${origin}/posters/${train.id}.webp`,
+    OG_ALT: escapeHTML([train.name[lang], train.nickname[lang]].filter(Boolean).join(" — ")),
     ALTERNATES: alternates(enPath, jaPath),
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,

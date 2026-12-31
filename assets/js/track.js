@@ -2,9 +2,11 @@ import * as THREE from "three";
 
 // Fixed formation. Bake the broad under-car shadow and the tighter shadows of
 // the sleepers and rail feet in track coordinates, independent of camera angle.
-const pitch = 0.6;
+export const trackPitch = 0.6;
 const span = 480;
-const railOffset = (1.067 + 0.065) / 2;
+export const trackRailOffset = (1.067 + 0.065) / 2;
+const pitch = trackPitch;
+const railOffset = trackRailOffset;
 
 function finish(params, length, ballast = false) {
   const material = new THREE.MeshStandardMaterial(params);

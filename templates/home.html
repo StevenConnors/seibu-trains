@@ -13,6 +13,8 @@
   <meta property="og:title" content="%%TITLE%%">
   <meta property="og:description" content="%%DESCRIPTION%%">
   <meta property="og:url" content="%%CANONICAL%%">
+  <meta property="og:image" content="%%OG_IMAGE%%">
+  <meta property="og:image:alt" content="%%OG_ALT%%">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -38,14 +40,30 @@
         <span class="mono">%%ARC_LABEL%%</span>
         <span class="arc-hint mono">%%ARC_HINT%%</span>
       </div>
-      <div class="arc-viewport" id="arc-viewport" tabindex="0" aria-label="%%ARC_ACCESSIBLE%%">
-        <div class="arc-track" id="arc-track">
-          %%CARDS%%
+      <div class="fleet-stage" id="fleet-stage" tabindex="0" aria-label="%%ARC_ACCESSIBLE%%">
+        <div class="fleet-visual" id="fleet-visual">
+          <canvas id="fleet-canvas" aria-label="%%ARC_ACCESSIBLE%%"></canvas>
+          <div class="fleet-poster-strip" id="fleet-posters" hidden>%%FLEET_POSTERS%%</div>
+          <p class="fleet-loading mono" id="fleet-loading" aria-live="polite">[ %%LOADING_LABEL%% 01 / %%FLEET_COUNT%% ]</p>
+        </div>
+        <div class="fleet-info">
+          <div class="fleet-copy" aria-live="polite">
+            <p class="fleet-count mono" id="fleet-count">[ 01 / %%FLEET_COUNT%% ]</p>
+            <p class="fleet-series mono" id="fleet-series"></p>
+            <h2 id="fleet-name"></h2>
+            <p class="fleet-nickname" id="fleet-nickname"></p>
+            <a class="fleet-link" id="fleet-link" href="#">%%OPEN_DOSSIER%%</a>
+          </div>
+          <div class="fleet-controls">
+            <button class="fleet-arrow mono" id="fleet-prev" type="button" aria-label="%%PREVIOUS%%">←</button>
+            <nav class="fleet-index mono" id="fleet-index" aria-label="%%ARC_ACCESSIBLE%%">%%FLEET_INDEX%%</nav>
+            <button class="fleet-arrow mono" id="fleet-next" type="button" aria-label="%%NEXT%%">→</button>
+          </div>
         </div>
       </div>
       <div class="arc-caption mono">
         <span>%%ARC_CAPTION%%</span>
-        <span class="arc-count">01 — 05</span>
+        <span class="arc-count">01 — %%FLEET_COUNT%%</span>
       </div>
     </section>
     <section class="home-index" id="index">
@@ -68,6 +86,6 @@
   </footer>
   <script id="home-data" type="application/json">%%HOME_DATA%%</script>
   <script type="module" src="/assets/js/site.js"></script>
-  <script type="module" src="/assets/js/home.js"></script>
+  <script type="module" src="/assets/js/fleet.js"></script>
 </body>
 </html>
