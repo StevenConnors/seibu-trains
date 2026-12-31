@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { meshopt, prune, simplify } from "@gltf-transform/functions";
+import { meshopt, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptDecoder } from "../assets/vendor/three/examples/jsm/libs/meshopt_decoder.module.js";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
@@ -32,7 +32,8 @@ for (const child of children) {
 
 await document.transform(
   prune(),
-  simplify({ simplifier: MeshoptSimplifier, ratio: 0.45, error: 0.01 }),
+  weld(),
+  simplify({ simplifier: MeshoptSimplifier, ratio: 0.25, error: 0.01 }),
   meshopt({ encoder: MeshoptEncoder, level: "high" }),
 );
 mkdirSync(dirname(target), { recursive: true });

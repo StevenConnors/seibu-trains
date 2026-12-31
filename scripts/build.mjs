@@ -196,11 +196,13 @@ function posterFilename(hero) {
 }
 
 function posterStrip(lang) {
-  return homeEntries.map(({ train, livery, hero }) => {
+  const middle = (homeEntries.length - 1) / 2;
+  return homeEntries.map(({ train, livery, hero }, index) => {
     const nickname = train.nickname[lang];
     const title = [train.name[lang], nickname].filter(Boolean).join(" — ");
     const href = `${trainPath(lang, train.id)}${livery ? `?livery=${encodeURIComponent(livery.id)}` : ""}`;
-    return `<a class="fleet-poster" href="${href}"><img src="/posters/${posterFilename(hero)}" alt="${escapeHTML(title)}" loading="lazy"><span class="fleet-poster-title">${escapeHTML(train.name[lang])}</span>${nickname ? `<span class="fleet-poster-nickname">${escapeHTML(nickname)}</span>` : ""}</a>`;
+    const offset = index - middle;
+    return `<a class="fleet-poster" data-poster-index="${index}" href="${href}" aria-label="${escapeHTML(title)}" style="--poster-left:${50 + offset * 15}%;--poster-top:${47 + Math.abs(offset) * 2.5}%;--poster-rotation:${offset * 2}deg"><img src="/posters/${posterFilename(hero)}" alt="" decoding="async"></a>`;
   }).join("");
 }
 

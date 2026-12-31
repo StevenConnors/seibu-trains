@@ -30,40 +30,33 @@
     </nav>
   </header>
   <main>
-    <section class="home-hero">
-      <div class="home-intro">
-        <p class="eyebrow mono">%%KICKER%%</p>
-        <h1>%%HEADLINE%%</h1>
-        <p class="home-dek">%%INTRO%%</p>
-      </div>
-      <div class="arc-heading">
-        <span class="mono">%%ARC_LABEL%%</span>
-        <span class="arc-hint mono">%%ARC_HINT%%</span>
-      </div>
-      <div class="fleet-stage" id="fleet-stage" tabindex="0" aria-label="%%ARC_ACCESSIBLE%%">
+    <section class="home-hero" aria-label="%%ARC_ACCESSIBLE%%">
+      <div class="fleet-stage" id="fleet-stage" tabindex="0">
         <div class="fleet-visual" id="fleet-visual">
+          <div class="fleet-posters" id="fleet-posters">%%FLEET_POSTERS%%</div>
           <canvas id="fleet-canvas" aria-label="%%ARC_ACCESSIBLE%%"></canvas>
-          <div class="fleet-poster-strip" id="fleet-posters" hidden>%%FLEET_POSTERS%%</div>
+          <header class="fleet-headline">
+            <p class="eyebrow mono">%%KICKER%% <span aria-hidden="true">/</span> %%ARC_LABEL%%</p>
+            <h1>%%HEADLINE%%</h1>
+            <p class="fleet-dek">%%INTRO%%</p>
+          </header>
           <p class="fleet-loading mono" id="fleet-loading" aria-live="polite">[ %%LOADING_LABEL%% 01 / %%FLEET_COUNT%% ]</p>
-        </div>
-        <div class="fleet-info">
-          <div class="fleet-copy" aria-live="polite">
-            <p class="fleet-count mono" id="fleet-count">[ 01 / %%FLEET_COUNT%% ]</p>
-            <p class="fleet-series mono" id="fleet-series"></p>
-            <h2 id="fleet-name"></h2>
-            <p class="fleet-nickname" id="fleet-nickname"></p>
-            <a class="fleet-link" id="fleet-link" href="#">%%OPEN_DOSSIER%%</a>
+          <div class="fleet-info">
+            <div class="fleet-copy" aria-live="polite">
+              <p class="fleet-count mono" id="fleet-count">[ 01 / %%FLEET_COUNT%% ]</p>
+              <p class="fleet-series mono" id="fleet-series"></p>
+              <h2 id="fleet-name"></h2>
+              <p class="fleet-nickname" id="fleet-nickname"></p>
+              <a class="fleet-link" id="fleet-link" href="#">%%OPEN_DOSSIER%%</a>
+            </div>
+            <div class="fleet-controls">
+              <button class="fleet-arrow mono" id="fleet-prev" type="button" aria-label="%%PREVIOUS%%">←</button>
+              <nav class="fleet-index mono" id="fleet-index" aria-label="%%ARC_ACCESSIBLE%%">%%FLEET_INDEX%%</nav>
+              <button class="fleet-arrow mono" id="fleet-next" type="button" aria-label="%%NEXT%%">→</button>
+            </div>
+            <p class="fleet-hint mono">%%ARC_HINT%%</p>
           </div>
-          <div class="fleet-controls">
-            <button class="fleet-arrow mono" id="fleet-prev" type="button" aria-label="%%PREVIOUS%%">←</button>
-            <nav class="fleet-index mono" id="fleet-index" aria-label="%%ARC_ACCESSIBLE%%">%%FLEET_INDEX%%</nav>
-            <button class="fleet-arrow mono" id="fleet-next" type="button" aria-label="%%NEXT%%">→</button>
-          </div>
         </div>
-      </div>
-      <div class="arc-caption mono">
-        <span>%%ARC_CAPTION%%</span>
-        <span class="arc-count">01 — %%FLEET_COUNT%%</span>
       </div>
     </section>
     <section class="home-index" id="index">
