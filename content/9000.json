@@ -1,0 +1,257 @@
+{
+  "id": "9000",
+  "name": {
+    "en": "Seibu 9000 series",
+    "ja": "西武9000系"
+  },
+  "nickname": {
+    "en": "",
+    "ja": ""
+  },
+  "tagline": {
+    "en": "Tokorozawa's last yellow steel commuter, reborn for the Tamako Line",
+    "ja": "所沢工場最後の黄色い鋼製車、多摩湖線で再出発"
+  },
+  "intro": {
+    "en": "At first glance the 9000 series looks like a New 2000 series: bright Seibu yellow steel sides, four pairs of unpainted stainless-steel doors, and two angled silver trim plates bracketing the front gangway. Look closer and the door-pocket windows are gone, replaced by smooth yellow panels that betray a later generation.\n\nSeibu built eight ten-car sets at its own Tokorozawa Railway Works between 1993 and 1999—the last trains ever completed there before the factory closed. They paired reused electrical gear from retired 101 series cars with passenger amenities drawn from the 6000 series, including interior LED displays and wheelchair spaces. Between 2003 and 2007 all eight sets were rebuilt with IGBT VVVF inverters and regenerative braking.\n\nAfter a quarter-century on the Ikebukuro Line, five surviving sets were shortened to four cars between 2019 and June 2021 and fitted for driver-only operation. Today they are the mainstay of the Tamako Line between Kokubunji and Tamako.",
+    "ja": "ひと目見ただけでは、新2000系と見分けがつかないほどよく似ています。黄色い普通鋼の車体に無塗装のステンレス扉を4か所並べ、正面の下部には左右に斜めのステンレス飾り板をあしらっています。ただ、扉の脇から戸袋窓が消えているところに、ひと世代後の設計が見て取れます。\n\n1993年から1999年にかけて、西武鉄道の所沢車両工場で10両固定編成8本（80両）が造られました。同工場が2000年に閉鎖される前の最後の新造車です。廃車となった旧101系の走行機器を再用しつつ、車内案内表示器や車いすスペースなど6000系並みの接客設備を組み合わせました。2003年から2007年度にかけて全編成がVVVFインバータ制御・回生ブレーキ仕様へ改造されています。\n\n長く池袋線の主力として走ったのち、2019年度から2021年6月にかけて5編成が4両固定編成化・ワンマン運転対応改造を受け、現在は国分寺〜多摩湖間を結ぶ多摩湖線の主力として活躍しています。"
+  },
+  "history": [
+    {
+      "year": "1993",
+      "en": "First set (9101F) completed in December at Seibu's Tokorozawa Railway Works, combining New 2000-style steel bodies with electrical equipment reused from retired 101 series cars.",
+      "ja": "12月、西武所沢車両工場で第1編成（9101編成）が落成。新2000系に準じた鋼製車体に、旧101系の電装品と6000系相当の車内設備を組み合わせました。"
+    },
+    {
+      "year": "1994",
+      "en": "Entered revenue service on the Ikebukuro Line in March.",
+      "ja": "3月、池袋線で営業運転を開始。"
+    },
+    {
+      "year": "1999",
+      "en": "Eighth and final 10-car set completed, closing out rolling-stock construction at Tokorozawa Railway Works.",
+      "ja": "8本目の10両編成が完成し、所沢車両工場での車両新造を締めくくりました。"
+    },
+    {
+      "year": "2003–2007",
+      "en": "All eight sets converted from resistor control to IGBT VVVF inverter traction (135 kW motors) with regenerative braking.",
+      "ja": "2003年から2007年度にかけて、全8編成を抵抗制御からIGBT素子VVVFインバータ制御（135 kW主電動機）・回生ブレーキ併用へ改造。"
+    },
+    {
+      "year": "2014",
+      "en": "Set 9103F repainted in Keikyu-inspired red and white as the 'Red Lucky Train' in July.",
+      "ja": "7月、京浜急行電鉄とのコラボレーション企画で9103編成が赤と白の「RED LUCKY TRAIN」塗装に。"
+    },
+    {
+      "year": "2016",
+      "en": "Set 9108F debuted in Saitama Seibu Lions navy as the second 'L-train' in January; set 9101F briefly ran in pink as the 'Seibu KPP Train'.",
+      "ja": "1月、9108編成が埼玉西武ライオンズ仕様の2代目「L-train」として登場。同年、9101編成にはピンク色の「SEIBU KPP TRAIN」ラッピングも施されました。"
+    },
+    {
+      "year": "2017–2018",
+      "en": "Three sets (9101F, 9106F, 9107F) withdrawn and scrapped from Ikebukuro Line service.",
+      "ja": "9101・9106・9107編成の3本が運用を離脱し廃車。"
+    },
+    {
+      "year": "2020–2021",
+      "en": "Remaining five sets (9102F–9105F, 9108F) shortened to 4-car formations and converted for driver-only operation; 9108F entered Tamako Line service on 1 October 2020 and the conversion programme finished in June 2021.",
+      "ja": "残る5編成（9102〜9105・9108編成）を4両編成化・ワンマン運転対応へ改造。2020年10月1日に9108編成が多摩湖線で営業運転を開始し、2021年6月に全5編成の改造が完了しました。"
+    }
+  ],
+  "service": {
+    "en": "As of 1 January 2027, all five remaining 4-car sets (20 cars total: 9102F, 9103F, 9104F, 9105F and 9108F) operate driver-only local services on the Seibu Tamako Line between Kokubunji and Tamako.\n\nSeibu Railway's official rolling-stock list as of 1 October 2026 records 20 cars in four-car fixed formations. No formal retirement date for the remaining Tamako Line sets has been published in the sources reviewed.",
+    "ja": "2027年1月1日現在、残存する4両編成5本・計20両（9102・9103・9104・9105・9108編成）は、国分寺〜多摩湖間を結ぶ多摩湖線のワンマン運転に充当されています。\n\n西武鉄道の2026年10月1日現在の保有車両数は4両固定編成・20両です。今回確認した資料には、多摩湖線用編成の具体的な引退時期の公表はありません。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Debut",
+        "ja": "営業運転開始"
+      },
+      "value": {
+        "en": "March 1994 (first set completed 1993)",
+        "ja": "1994年3月（製造初年1993年）"
+      }
+    },
+    {
+      "label": {
+        "en": "Built / Active",
+        "ja": "製造数・在籍数"
+      },
+      "value": {
+        "en": "80 cars built (8 × 10-car sets, 1993–1999) · 20 cars active (5 × 4-car sets)",
+        "ja": "80両製造（10両編成8本、1993〜1999年）・20両在籍（4両編成5本）"
+      }
+    },
+    {
+      "label": {
+        "en": "Formation",
+        "ja": "編成"
+      },
+      "value": {
+        "en": "4 cars · 2 motored, 2 trailers (Tc1–M1–M2–Tc2; formerly 10 cars)",
+        "ja": "4両固定（電動車2両・付随車2両、元10両固定）"
+      }
+    },
+    {
+      "label": {
+        "en": "Builder",
+        "ja": "製造所"
+      },
+      "value": {
+        "en": "Seibu Tokorozawa Railway Works",
+        "ja": "西武所沢車両工場"
+      }
+    },
+    {
+      "label": {
+        "en": "Length over couplers",
+        "ja": "全長"
+      },
+      "value": {
+        "en": "20,000 mm",
+        "ja": "20,000 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Body length",
+        "ja": "車体長"
+      },
+      "value": {
+        "en": "19,558.5 mm end cars · 19,505 mm intermediate cars",
+        "ja": "先頭車19,558.5 mm・中間車19,505 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Width",
+        "ja": "幅"
+      },
+      "value": {
+        "en": "2,800 mm body · 2,870 mm across side lights",
+        "ja": "車体幅2,800 mm・全幅（車側灯間）2,870 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Height above rail",
+        "ja": "レール面からの高さ"
+      },
+      "value": {
+        "en": "3,664 mm roof · 4,065 mm over air conditioner · 4,214 mm with PT7116 folded",
+        "ja": "屋根3,664 mm・冷房装置上面4,065 mm・PT7116折りたたみ時4,214 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Floor height",
+        "ja": "床面高さ"
+      },
+      "value": {
+        "en": "1,180 mm",
+        "ja": "1,180 mm"
+      }
+    },
+    {
+      "label": {
+        "en": "Traction & brakes",
+        "ja": "制御・ブレーキ"
+      },
+      "value": {
+        "en": "IGBT VVVF inverter · 135 kW motors · regenerative + air brakes",
+        "ja": "IGBT VVVFインバータ制御・135 kW主電動機・空気・回生ブレーキ"
+      }
+    },
+    {
+      "label": {
+        "en": "Maximum operating speed",
+        "ja": "最高運転速度"
+      },
+      "value": {
+        "en": "105 km/h",
+        "ja": "105 km/h"
+      }
+    },
+    {
+      "label": {
+        "en": "Gauge & power",
+        "ja": "軌間・電気方式"
+      },
+      "value": {
+        "en": "1,067 mm · 1,500 V DC overhead",
+        "ja": "1,067 mm・直流1,500 V架空電車線方式"
+      }
+    },
+    {
+      "label": {
+        "en": "Passenger doors & seating",
+        "ja": "客用扉・座席"
+      },
+      "value": {
+        "en": "Four double doors per side · longitudinal benches, wheelchair spaces, priority seats",
+        "ja": "片側4か所両開き・ロングシート（車いすスペース・優先席付）"
+      }
+    }
+  ],
+  "liveries": [
+    {
+      "id": "9102f-yellow",
+      "name": {
+        "en": "9102F · Seibu Yellow (main current livery)",
+        "ja": "9102編成・西武イエロー（現行標準塗装）"
+      },
+      "glb": "9000.glb",
+      "note": {
+        "en": "Three of the five active Tamako Line sets (9102F, 9104F, 9105F) wear classic Seibu Yellow with unpainted stainless-steel doors and angled front stainless corner plates.",
+        "ja": "多摩湖線で現役の5編成のうち3本（9102・9104・9105編成）が、無塗装ステンレス扉と前面下部のステンレス飾り板を備えた標準の西武イエローをまといます。"
+      }
+    },
+    {
+      "id": "9103f-red",
+      "name": {
+        "en": "9103F · All-over Red (former Red Lucky Train)",
+        "ja": "9103編成・赤一色（元RED LUCKY TRAIN）"
+      },
+      "glb": "",
+      "note": {
+        "en": "Originally painted red with a white stripe in 2014 as a Keikyu collaboration, set 9103F was repainted in plain all-over red without the white band when converted for the Tamako Line.",
+        "ja": "2014年に京急コラボで赤と白の「RED LUCKY TRAIN」となりましたが、多摩湖線向けのワンマン化改造時に白帯を省いた赤一色へと塗り替えられました。"
+      }
+    },
+    {
+      "id": "9108f-navy",
+      "name": {
+        "en": "9108F · Navy Blue (former L-train II)",
+        "ja": "9108編成・レジェンドブルー単色（元2代目L-train）"
+      },
+      "glb": "",
+      "note": {
+        "en": "Set 9108F carried Saitama Seibu Lions 'L-train' branding from 2016 and retained its deep navy blue body colour after being shortened to four cars for the Tamako Line.",
+        "ja": "2016年から埼玉西武ライオンズの2代目「L-train」として活躍し、多摩湖線への転用後も紺色（レジェンドブルー）の車体塗装を引き継いでいます。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The model depicts 4-car Tamako Line set 9102F (cars 9102–9202–9902–9002) in Seibu Yellow displaying a Kokubunji destination sign, with a single PT7116-B single-arm pantograph on car 2 (9202). Major body dimensions follow published figures; cab curves, lamp housings, window spacing and paint tones are estimated from photographs. Underfloor equipment boxes, FS372/FS072 bogies, cab controls and interior graphics are simplified.",
+    "ja": "多摩湖線用の4両編成・9102編成（9102–9202–9902–9002）の国分寺行きを再現し、2号車（9202）にシングルアーム式パンタグラフ（PT7116-B）を1基載せました。主要寸法は公表値に基づき、前面の曲面や灯具、窓配置、塗装色は写真から推定しています。床下機器やFS372/FS072台車、運転台、車内掲示物は簡略化しています。"
+  },
+  "sources": [
+    {
+      "title": "西武鉄道｜9000系",
+      "url": "https://www.seiburailway.jp/railway/encyclopedia/9000/"
+    },
+    {
+      "title": "西武9000系電車｜主要諸元・改造・運用の変遷（Wikipedia）",
+      "url": "https://ja.wikipedia.org/wiki/%E8%A5%BF%E6%AD%A69000%E7%B3%BB%E9%9B%BB%E8%BB%8A"
+    },
+    {
+      "title": "Seibu 9000 series · formation, fleet list and liveries (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Seibu_9000_series"
+    },
+    {
+      "title": "Wikimedia Commons · Category:Seibu 9000 series",
+      "url": "https://commons.wikimedia.org/wiki/Category:Seibu_9000_series"
+    }
+  ]
+}
