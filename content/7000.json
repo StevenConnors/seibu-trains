@@ -1,0 +1,83 @@
+{
+  "id": "7000",
+  "name": {
+    "en": "Seibu 7000 series",
+    "ja": "西武7000系"
+  },
+  "nickname": {
+    "en": "",
+    "ja": ""
+  },
+  "tagline": {
+    "en": "Blue and green for a second life",
+    "ja": "青と緑の市松模様で、新たな出発"
+  },
+  "intro": {
+    "en": "The blue-and-green checks wrap around the cab, then run below the windows, leaving the sliding doors bare stainless steel. Look above the lights and you can still see the old Tokyu front: a narrow window to the left, a passage door just off centre and a broad windscreen for the driver. A Seibu maintenance employee proposed the checkerboard design, which the railway says represents continuity, growth and prosperity.\n\nThe 7000 is Seibu’s second Sustena series, after the 8000. Before it became Seibu’s 7102F, this train ran on the Ōimachi Line as Tokyu’s 9003F. Seibu put it into service as a four-car set, one motor car shorter. The conversion added side cameras for driver-only operation; inside, the patterned red benches and facing seats at the car ends still recall its Tokyu days.",
+    "ja": "青と緑の市松模様が前面から側面の窓下へと回り込み、両開きの扉にはステンレスの地肌が残ります。前照灯の上に目を向けると、左の細い窓、中央より左に寄った貫通扉、右の大きな運転台窓。窓の並びには、東急時代の面影が残っています。市松模様を考案したのは西武の車両整備を担当する社員で、永遠や発展、繁栄への願いを込めたといいます。\n\n7000系は、8000系に続く西武の「サステナ車両」第2弾です。ここで模型にした7102編成は、かつて東急大井町線を走っていた9003編成。電動車を1両抜き、4両編成になりました。改造でワンマン運転用の側方カメラが加わった一方、車内には柄入りの赤いロングシートや、車端部の向かい合わせの座席が残っています。"
+  },
+  "history": [
+    {
+      "year": "2023",
+      "en": "Seibu announced that it would take Tokyu 9000-series trains as part of its Sustena programme.",
+      "ja": "西武鉄道が「サステナ車両」として東急9000系を譲り受けると発表。"
+    },
+    {
+      "year": "2025",
+      "en": "Seibu revealed the blue-and-green checkerboard design for the 7000 series in October.",
+      "ja": "10月、7000系の青と緑の市松模様を発表。"
+    },
+    {
+      "year": "2026",
+      "en": "On 27 June, set 7102F entered service on the Sayama Line. On 12 September, the series began running between Hannō and Seibu-Chichibu.",
+      "ja": "6月27日、7102編成が狭山線で営業運転を開始。9月12日には飯能〜西武秩父間でも7000系が走り始めました。"
+    }
+  ],
+  "service": {
+    "en": "As of 31 December 2026, the 7000 series runs on Sayama Line locals between Nishi-Tokorozawa and Seibukyūjō-mae, where it debuted on 27 June. Since 12 September it has also run on locals from Hannō to Seibu-Chichibu, taking the Ikebukuro Line as far as Agano and the Seibu Chichibu Line beyond.\n\nThe Tamako Line is still planned, not yet in passenger service for this series. Seibu dropped the Tamagawa Line from its 7000-series plans in October 2026. Seibu listed 12 cars at debut and plans to introduce about 60 in all. No retirement date has been announced.",
+    "ja": "2026年12月31日現在、7000系は狭山線の西所沢〜西武球場前間の各駅停車で運用されています。同線での営業運転開始は6月27日。9月12日からは飯能〜西武秩父間の各駅停車にも入り、飯能〜吾野間は池袋線、吾野から先は西武秩父線を走ります。\n\n多摩湖線への導入も予定されていますが、同線での営業運転はまだ始まっていません。多摩川線は2026年10月に導入予定から外れました。西武鉄道の公表では、デビュー時点で12両。導入予定は全体で約60両です。7000系の引退時期は発表されていません。"
+  },
+  "specs": [
+    {"label": {"en": "Debut", "ja": "営業運転開始"}, "value": {"en": "27 June 2026", "ja": "2026年6月27日"}},
+    {"label": {"en": "Original builder", "ja": "種車の製造会社"}, "value": {"en": "Tokyu Car Corporation", "ja": "東急車輛製造"}},
+    {"label": {"en": "Fleet at debut", "ja": "営業運転開始時の両数"}, "value": {"en": "3 sets · 12 cars; about 60 cars planned", "ja": "3編成12両、導入予定は約60両"}},
+    {"label": {"en": "Modelled formation", "ja": "モデルの編成"}, "value": {"en": "7102F · KuHa 7102 – MoHa 7202 – MoHa 7902 – KuHa 7002", "ja": "7102編成　クハ7102－モハ7202－モハ7902－クハ7002"}},
+    {"label": {"en": "Length over couplers", "ja": "連結面間距離"}, "value": {"en": "20,000 mm per car", "ja": "1両あたり20,000 mm"}},
+    {"label": {"en": "Width", "ja": "幅"}, "value": {"en": "2,869 mm across side cameras · nominal body width 2,770 mm (Tokyu 9000 donor figure)", "ja": "側方カメラ間2,869 mm・車体幅2,770 mm（種車の東急9000系の公称値）"}},
+    {"label": {"en": "Height above rail", "ja": "レール面からの高さ"}, "value": {"en": "4,048 mm without pantograph · 4,058 mm with pantograph folded (reported)", "ja": "パンタグラフなしの車両4,048 mm・パンタグラフ付きの車両4,058 mm（折り畳み時、資料記載値）"}},
+    {"label": {"en": "Floor height", "ja": "床面高さ"}, "value": {"en": "1,170 mm (Tokyu 9000 donor figure)", "ja": "1,170 mm（種車の東急9000系の諸元）"}},
+    {"label": {"en": "Gauge and power", "ja": "軌間・電気方式"}, "value": {"en": "1,067 mm · 1,500 V DC overhead", "ja": "1,067 mm・直流1,500 V（架空電車線方式）"}},
+    {"label": {"en": "Maximum operating speed", "ja": "最高運転速度"}, "value": {"en": "105 km/h", "ja": "105 km/h"}},
+    {"label": {"en": "Traction", "ja": "主電動機・制御方式"}, "value": {"en": "170 kW per motor · VVVF inverter control", "ja": "1基あたり170 kW・VVVFインバータ制御"}},
+    {"label": {"en": "Passenger accommodation", "ja": "客室"}, "value": {"en": "Four double doors per side per car · 577 passengers per set, including 204 seated", "ja": "1両あたり片側4か所の両開き扉・編成定員577人（うち座席204人）"}}
+  ],
+  "liveries": [
+    {
+      "id": "7102f",
+      "name": {"en": "7102F · Blue and green checkerboard", "ja": "7102編成・青と緑の市松模様"},
+      "glb": "7000.glb",
+      "note": {
+        "en": "Seibu’s blue and green wrap around the cab and along the stainless-steel sides. The model shows the opening-day set, 7102F, with its Seibukyūjō-mae local display on car 7102.",
+        "ja": "ステンレスの車体を、西武の青と緑の市松模様が彩ります。モデルは狭山線の営業初日に走った7102編成で、クハ7102の行先表示は「各停 西武球場前」です。"
+      }
+    }
+  ],
+  "model_notes": {
+    "en": "The reconstruction combines published 7000-series dimensions with photographs of 7102F and side elevations of 7104F. The nominal body width and floor height come from the Tokyu 9000 donor specifications; they are not independent measurements of the converted train. The roof curve, skirt, checker spacing and colours are estimated from photographs. The seat fabric, cab fittings, roof equipment and underframe machinery are simplified.",
+    "ja": "7000系の資料に掲載された諸元と、7102編成の写真、7104編成の側面写真をもとに制作しました。車体幅と床面高さには種車の東急9000系の値を用いており、改造後の実測値ではありません。屋根の丸みやスカートの形、市松模様の間隔と色合いは写真から推定しました。座席の生地、運転台の機器、屋根上・床下の機器は一部を簡略化しています。"
+  },
+  "sources": [
+    {"title": "西武鉄道｜電車図鑑 7000系", "url": "https://www.seiburailway.jp/railway/encyclopedia/7000/"},
+    {"title": "西武鉄道｜サステナ車両の譲受発表", "url": "https://www.seiburailway.jp/newsroom/news/20230926_sasutenatrain/"},
+    {"title": "西武鉄道｜7000系のデザイン発表", "url": "https://www.seiburailway.jp/newsroom/news/20251029_sasutenatrain/"},
+    {"title": "東急テクノシステム｜サステナ車両7000系の改造", "url": "https://www.tokyu-techno.co.jp/casestudy/railway_remodeling/202607/"},
+    {"title": "railf.jp｜西武7000系が営業運転を開始", "url": "https://railf.jp/news/2026/06/29/000000.html"},
+    {"title": "西武鉄道｜飯能〜西武秩父間での運行開始について", "url": "https://www.seiburailway.jp/file.jsp?id=28441"},
+    {"title": "鉄道新聞｜7000系が西武秩父線にデビュー", "url": "https://news.jp/i/1471505773136855485"},
+    {"title": "乗りものニュース｜7000系の導入計画変更（2026年10月28日）", "url": "https://trafficnews.jp/post/722761"},
+    {"title": "Wikipedia 日本語版｜西武7000系電車（主要諸元・編成）", "url": "https://ja.wikipedia.org/wiki/西武7000系電車"},
+    {"title": "Wikipedia 日本語版｜東急9000系電車（種車の諸元）", "url": "https://ja.wikipedia.org/wiki/東急9000系電車"},
+    {"title": "RailFile｜西武7000系 7104編成の側面", "url": "https://railfile.jp/seibu/formation/2026/04/7104f.html"},
+    {"title": "SEMISAYAMASHI｜7102編成の車両・客室写真（Wikimedia Commons）", "url": "https://commons.wikimedia.org/wiki/Category:Seibu_7000_series"}
+  ]
+}
