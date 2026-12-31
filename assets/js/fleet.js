@@ -175,7 +175,7 @@ if (Number.isInteger(requestedFocus) && requestedFocus >= 1 && requestedFocus <=
 }
 
 function trackAngle(index) {
-  return ((trains.length - 1) / 2 - index) * angleStep;
+  return (index - (trains.length - 1) / 2) * angleStep;
 }
 
 function trackOrigin(index, target = cameraTarget) {
@@ -827,14 +827,22 @@ function cameraForIndex(indexValue) {
   const targetAlongTrack = settings.mobile ? settings.length * .3 : -settings.length * .12;
   const centerX = noseX + rearX * targetAlongTrack + frontX * roll;
   const centerZ = noseZ + rearZ * targetAlongTrack + frontZ * roll;
+  const trainCenterX = noseX + rearX * settings.length * .5 + frontX * roll;
+  const trainCenterZ = noseZ + rearZ * settings.length * .5 + frontZ * roll;
   const centerY = settings.height * .5;
   const sideX = Math.cos(angle);
   const sideZ = Math.sin(angle);
   const viewX = frontX * Math.cos(settings.sideAngle) + sideX * Math.sin(settings.sideAngle);
   const viewZ = frontZ * Math.cos(settings.sideAngle) + sideZ * Math.sin(settings.sideAngle);
-  const desktopOffset = settings.mobile ? 0 : 2;
+  const desktopOffset = settings.mobile
+    ? 0
+    : THREE.MathUtils.lerp(1.5, 4, Math.min(indexValue, 1));
   const elevation = settings.distance * settings.elevation;
-  cameraTarget.set(centerX - viewZ * desktopOffset, centerY, centerZ + viewX * desktopOffset);
+  cameraTarget.set(
+    settings.mobile ? centerX : trainCenterX - viewZ * desktopOffset,
+    centerY,
+    settings.mobile ? centerZ : trainCenterZ + viewX * desktopOffset,
+  );
   camera.position.set(
     centerX + viewX * settings.distance,
     centerY + elevation,
@@ -1143,7 +1151,7 @@ function initializeInteraction() {
   stage.addEventListener("keydown", event => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    selectFocus(focusIndex + (event.key === "ArrowLeft" ? 1 : -1));
+    selectFocus(focusIndex + (event.key === "ArrowLeft" ? -1 : 1));
   });
   previousButton.addEventListener("click", () => selectFocus(focusIndex - 1));
   nextButton.addEventListener("click", () => selectFocus(focusIndex + 1));
@@ -1193,7 +1201,7 @@ function initializeInteraction() {
     event.preventDefault();
     gesture.moved = true;
     targetIndex = THREE.MathUtils.clamp(
-      gesture.start + deltaX / Math.max(visual.clientWidth, 1) * (trains.length - 1),
+      gesture.start - deltaX / Math.max(visual.clientWidth, 1) * (trains.length - 1),
       0,
       trains.length - 1,
     );
