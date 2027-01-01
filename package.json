@@ -8,7 +8,9 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "build:hero": "node scripts/create-hero.mjs"
+    "build:hero": "node scripts/create-hero.mjs",
+    "serve": "node scripts/serve.mjs",
+    "check:layouts": "node assets/js/sim/core/check.mjs"
   },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",

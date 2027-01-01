@@ -436,9 +436,33 @@ function buildTrain(train, lang) {
   writeFileSync(output, html);
 }
 
-for (const lang of ["en", "ja"]) buildHome(lang);
+const simulatorCopy = {
+  en: { title: "N-gauge simulator | Seibu trains", description: "Run Seibu trains on a 1:150 layout built from real Kato Unitrack pieces, with a shopping list for building it at home." },
+  ja: { title: "Nゲージ・シミュレーター | 西武鉄道図鑑", description: "KATOユニトラックの実在パーツで組んだ1/150レイアウトに西武の車両を走らせるシミュレーター。購入リスト付き。" },
+};
+
+function buildSimulator(lang) {
+  const enPath = "/simulator/";
+  const jaPath = "/ja/simulator/";
+  const path = lang === "ja" ? jaPath : enPath;
+  const html = fill(readFileSync(join(root, "templates/simulator.html"), "utf8"), {
+    LANG: lang,
+    TITLE: simulatorCopy[lang].title,
+    DESCRIPTION: simulatorCopy[lang].description,
+    CANONICAL: `${origin}${path}`,
+    ALTERNATES: alternates(enPath, jaPath),
+  });
+  const output = join(dist, path.slice(1), "index.html");
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, html);
+}
+
+for (const lang of ["en", "ja"]) {
+  buildHome(lang);
+  buildSimulator(lang);
+}
 for (const train of trains) {
   buildTrain(train, "en");
   buildTrain(train, "ja");
 }
-console.log(`Built ${trains.length * 2 + 2} static pages in ${dist}`);
+console.log(`Built ${trains.length * 2 + 4} static pages in ${dist}`);
