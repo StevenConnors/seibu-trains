@@ -42,9 +42,9 @@ export function timber() {
   const broad = lattice(21, 16), fine = lattice(22, 256), pore = lattice(23, 256);
   return paint(1024, 512, (x, y) => {
     const bend = broad(x / 128, y / 128) * 1.6, ring = (y / 512 * 16 + bend + broad(x / 256, y / 32) * .5) % 1;
-    const late = ring ** 3 * .34, grain = fine(x / 32, y / 2) * .14 + pore(x / 8, y / 1.5) * .08;
+    const late = ring ** 3 * .17, grain = fine(x / 32, y / 2) * .14 + pore(x / 8, y / 1.5) * .08;
     const v = 1.02 - late - grain;
-    return [238 * v, 226 * v ** 1.12, 208 * v ** 1.3];
+    return [238 * v, 226 * v ** 1.05, 210 * v ** 1.14];
   });
 }
 
