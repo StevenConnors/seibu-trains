@@ -24,6 +24,7 @@ if (renderer) {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.domElement.setAttribute("aria-hidden", "true");
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -47,6 +48,7 @@ let train;
 let track;
 let trainBounds;
 let leadCarBounds;
+let initialTrain;
 let trainLength = 1;
 let trainHeight = 1;
 let trainStart = 0;
@@ -82,6 +84,29 @@ function glaze(material, panorama) {
       #include <opaque_fragment>`
     )}`;
   };
+  material.needsUpdate = true;
+}
+
+function applyEnvironment(sky) {
+  environment = sky;
+  environment.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = environment;
+  for (const material of materialSet) {
+    if (["driver", "windscreen", "window"].includes(material.name)) glaze(material, environment);
+  }
+  dirty = true;
+}
+
+function addTrack() {
+  if (track || !train || data.trackType === "guideway" || train.getObjectByName("Guideway")) return;
+  track = trackBed(trainLength);
+  track.traverse(object => {
+    for (const material of materialsOf(object)) {
+      if (material.userData.dayColor && material.userData.nightColor) trackMaterials.add(material);
+    }
+  });
+  scene.add(track);
+  dirty = true;
 }
 
 function coveLight(material) {
@@ -483,15 +508,7 @@ async function loadTrain(url, firstLoad = false) {
     }
   });
   scene.add(train);
-  if (firstLoad && data.trackType !== "guideway" && !train.getObjectByName("Guideway")) {
-    track = trackBed(trainLength);
-    track.traverse(object => {
-      for (const material of materialsOf(object)) {
-        if (material.userData.dayColor && material.userData.nightColor) trackMaterials.add(material);
-      }
-    });
-    scene.add(track);
-  }
+  if (firstLoad) addTrack();
   const triangles = [];
   train.traverse(object => {
     if (object.isMesh && object.geometry.index) triangles.push(object.geometry.index.count / 3);
@@ -524,16 +541,12 @@ window.addEventListener("seibu:theme", event => {
   dirty = true;
 });
 window.addEventListener("seibu:livery", event => {
-  loadTrain(event.detail.glb).catch(error => {
+  initialTrain.then(() => loadTrain(event.detail.glb)).catch(error => {
     console.error("Could not load the selected livery.", error);
   });
 });
 
 try {
-  const sky = await new RGBELoader().loadAsync("/assets/railway.hdr");
-  environment = sky;
-  environment.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = environment;
   const requestedLivery = new URLSearchParams(window.location.search).get("livery");
   const initialLivery = data.liveries.find(item => item.id === requestedLivery && item.glb) ?? data.liveries.find(item => item.glb);
   document.querySelectorAll(".livery-button").forEach(button => {
@@ -545,12 +558,16 @@ try {
       if (note) note.textContent = button.dataset.note;
     }
   });
-  await loadTrain(initialLivery?.glb ?? "/models/001.glb", true);
+  initialTrain = loadTrain(initialLivery?.glb ?? "/models/001.glb", true);
+  void new RGBELoader().loadAsync("/assets/railway.hdr").then(applyEnvironment).catch(error => {
+    console.warn("Could not load railway lighting.", error);
+  });
+  await initialTrain;
+  fallbackElement?.remove();
   time = targetTime;
   lastFrame = performance.now();
   animate(lastFrame);
   renderer.setAnimationLoop(animate);
-  loaderElement?.classList.add("done");
 } catch (error) {
   console.error(error);
   if (loaderElement) loaderElement.textContent = `[ ${data.lang === "en" ? "Could not load the train" : "車両を読み込めません"} ]`;

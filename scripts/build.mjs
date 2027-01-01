@@ -207,6 +207,24 @@ function modelPath(file) {
   return file.startsWith("/") ? file : `/models/${file}`;
 }
 
+function scenePreloads(script, model, param, alternatives) {
+  const link = `<link rel="preload" as="fetch" crossorigin href="${escapeHTML(model)}">`;
+  const preload = alternatives.length ? `<template id="scene-model-preload">${link}</template>
+  <script>{
+    const hint = document.getElementById("scene-model-preload").content.firstElementChild;
+    const value = new URLSearchParams(location.search).get("${param}");
+    const alternate = new Map(${safeJSON(alternatives)}).get(${param === "focus" ? "Number(value)" : "value"});
+    if (alternate) hint.href = alternate;
+    document.head.append(hint);
+  }</script>` : link;
+  return [
+    "/assets/vendor/three/build/three.module.min.js",
+    "/assets/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "/assets/vendor/three/examples/jsm/libs/meshopt_decoder.module.js",
+    `/assets/js/${script}.js`,
+  ].map(url => `<link rel="modulepreload" href="${url}">`).concat(preload).join("\n  ");
+}
+
 function localizedName(train, lang) {
   const name = train.name[lang];
   return lang === "en" ? name.replace(/\bseries\b/gi, "Series") : name;
@@ -266,6 +284,8 @@ function buildHome(lang) {
     OG_IMAGE: `${origin}/posters/lineup.webp`,
     OG_ALT: escapeHTML(text.arcCaption),
     ALTERNATES: alternates(enPath, jaPath),
+    SCENE_PRELOADS: scenePreloads("fleet", payload[0].hero, "focus",
+      payload.slice(1).map((entry, index) => [index + 2, entry.hero])),
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
     ALT_LANG: lang === "en" ? "ja" : "en",
@@ -365,13 +385,14 @@ function buildTrain(train, lang) {
   const fallbackLabel = train.status === "ready"
     ? lang === "en" ? "INTERACTIVE MODEL" : "インタラクティブモデル"
     : text.inProgress;
-  const fallback = `<div class="stage-placeholder" data-stage-fallback>${silhouette()}<span class="mono">[ ${fallbackLabel} ]</span></div>`;
+  const fallback = `<div class="stage-placeholder" data-stage-fallback aria-hidden="true">${silhouette()}<span class="mono">[ ${fallbackLabel} ]</span></div>`;
   const loader = train.status === "ready"
     ? `<div id="loader" class="mono"><span>[ ${lang === "en" ? "LOADING" : "読込中"} ${escapeHTML(train.id)} — <span id="pct">0</span>% ]</span></div>`
     : "";
   const seriesName = localizedName(train, lang);
   const displayTitle = train.nickname[lang] || seriesName.replace(lang === "en" ? /^Seibu\s+/ : /^西武/, "");
   const titleClass = Array.from(displayTitle).length > 14 ? "hero-copy--long-title" : "";
+  const [defaultLivery, ...alternateLiveries] = train.liveries.filter(livery => livery.glb);
   const progress = Array.from({ length: detailShot + 1 }, (_, index) => `<span class="${index === 0 ? "on" : ""}" data-progress>${String(index + 1).padStart(2, "0")}</span>`).join("");
   const sourceList = train.sources.map(source => `<li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.title)} <span aria-hidden="true">↗</span></a></li>`).join("");
   const html = fill(templates.train, {
@@ -382,6 +403,8 @@ function buildTrain(train, lang) {
     OG_IMAGE: `${origin}/posters/${train.id}.webp`,
     OG_ALT: escapeHTML([seriesName, displayTitle].filter(Boolean).join(" — ")),
     ALTERNATES: alternates(enPath, jaPath),
+    SCENE_PRELOADS: train.status === "ready" ? scenePreloads("train", modelPath(defaultLivery?.glb ?? "001.glb"),
+      "livery", alternateLiveries.map(livery => [livery.id, modelPath(livery.glb)])) : "",
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
     ALT_LANG: lang === "en" ? "ja" : "en",
