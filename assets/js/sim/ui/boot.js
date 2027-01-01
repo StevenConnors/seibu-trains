@@ -10,6 +10,7 @@ export function progress(fraction) {
 }
 export function finish() {
   progress(1);
+  if (new URLSearchParams(location.search).has("capture")) return screen?.remove();
   screen?.classList.add("is-done");
   setTimeout(() => screen?.remove(), 900);
 }
