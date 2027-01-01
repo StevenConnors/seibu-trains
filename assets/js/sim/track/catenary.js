@@ -1,5 +1,5 @@
 import { poseOnEdge } from "../core/network.js";
-import { at, edgeFrame, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
+import { at, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
 import { wallOf } from "./elevated.js";
 
 const CONTACT = 34, CARRY = 39.2, BEAM = 42.5, UP = v3(0, 1, 0);
