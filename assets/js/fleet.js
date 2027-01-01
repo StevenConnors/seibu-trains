@@ -87,19 +87,25 @@ const angleStep = THREE.MathUtils.degToRad(8);
 const noseRadius = 80;
 const setbackPerSlot = 8;
 const railLength = 180;
+const trackFrontExtension = 48;
+const trackLength = railLength + trackFrontExtension;
 const ballastWidth = 3.5;
-const ballastFrontExtension = 6;
-const ballastLength = railLength + ballastFrontExtension;
+const ballastEdgeExtension = 6;
+const ballastLength = trackLength + ballastEdgeExtension * 2;
 const fallbackSize = { length: 41, height: 5.2, width: 2.95 };
 const maximumFrameDelta = 1 / 30;
 const minimumTrainClearance = 3;
 const paperColor = new THREE.Color(0xf4f2ea);
 const nightColor = new THREE.Color(0x101216);
 const ballastNightColor = new THREE.Color(0x1b1e23);
-const sleeperDayColor = new THREE.Color(0x81796d);
+const sleeperDayColor = new THREE.Color(0xc6c1b6);
 const sleeperNightColor = new THREE.Color(0x16191e);
 const railDayColor = new THREE.Color(0x858b8d);
 const railNightColor = new THREE.Color(0x252a2e);
+const guidewayDayColor = new THREE.Color(0xc8c6be);
+const guidewayNightColor = new THREE.Color(0x202327);
+const guideRailDayColor = new THREE.Color(0x858b8d);
+const guideRailNightColor = new THREE.Color(0x252a2e);
 const backgroundColor = paperColor.clone();
 const cameraTarget = new THREE.Vector3();
 const cameraDirection = new THREE.Vector3();
@@ -259,6 +265,8 @@ function updateLighting() {
   ballastMaterial.color.copy(paperColor).lerp(ballastNightColor, nightMix);
   if (sleeperMaterial) sleeperMaterial.color.copy(sleeperDayColor).lerp(sleeperNightColor, nightMix);
   if (railMaterial) railMaterial.color.copy(railDayColor).lerp(railNightColor, nightMix);
+  for (const material of guidewayExtensionMaterials) material.color.copy(guidewayDayColor).lerp(guidewayNightColor, nightMix);
+  for (const material of guidewayRailMaterials) material.color.copy(guideRailDayColor).lerp(guideRailNightColor, nightMix);
   for (let index = 0; index < trains.length; index++) {
     if (headlampPoolMaterials[index]) headlampPoolMaterials[index].opacity = index === displayedFocusIndex ? nightMix * .2 : 0;
     for (const material of windowSpillMaterials[index]) material.opacity = nightMix * .045;
@@ -344,7 +352,7 @@ ballastFadeCanvas.width = 1024;
 ballastFadeCanvas.height = 256;
 const ballastFadeContext = ballastFadeCanvas.getContext("2d");
 const ballastFadePixels = ballastFadeContext.createImageData(ballastFadeCanvas.width, ballastFadeCanvas.height);
-const noseUV = ballastFrontExtension / ballastLength;
+const noseUV = (trackFrontExtension + ballastEdgeExtension) / ballastLength;
 for (let y = 0; y < ballastFadeCanvas.height; y++) {
   const across = Math.abs(y / (ballastFadeCanvas.height - 1) * 2 - 1);
   for (let x = 0; x < ballastFadeCanvas.width; x++) {
@@ -365,6 +373,52 @@ const ballastFade = new THREE.CanvasTexture(ballastFadeCanvas);
 ballastFade.minFilter = THREE.LinearMipmapLinearFilter;
 ballastFade.magFilter = THREE.LinearFilter;
 ballastFade.generateMipmaps = true;
+function makeGuidewayFadeTexture(innerAtEnd) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+  const context = canvas.getContext("2d");
+  const pixels = context.createImageData(canvas.width, canvas.height);
+  for (let y = 0; y < canvas.height; y++) {
+    const across = Math.abs(y / (canvas.height - 1) * 2 - 1);
+    const sideFade = 1 - THREE.MathUtils.smoothstep(across, .64, 1);
+    for (let x = 0; x < canvas.width; x++) {
+      const u = x / (canvas.width - 1);
+      const along = innerAtEnd ? 1 - u : u;
+      const alpha = Math.round(THREE.MathUtils.smoothstep(along, 0, 1) * sideFade * 255);
+      const pixel = (y * canvas.width + x) * 4;
+      pixels.data[pixel] = alpha;
+      pixels.data[pixel + 1] = alpha;
+      pixels.data[pixel + 2] = alpha;
+      pixels.data[pixel + 3] = 255;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  return texture;
+}
+const guidewayExtensionTextures = [
+  makeGuidewayFadeTexture(false),
+  makeGuidewayFadeTexture(true),
+];
+const guidewayExtensionMaterials = guidewayExtensionTextures.map(map => new THREE.MeshBasicMaterial({
+  color: guidewayDayColor,
+  alphaMap: map,
+  transparent: true,
+  opacity: .88,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+}));
+const guidewayRailMaterials = guidewayExtensionTextures.map(map => new THREE.MeshBasicMaterial({
+  color: guideRailDayColor,
+  alphaMap: map,
+  transparent: true,
+  opacity: .68,
+  depthWrite: false,
+}));
 const ballastGeometry = new THREE.PlaneGeometry(ballastLength, ballastWidth);
 const ballastMaterial = new THREE.MeshBasicMaterial({
   color: paperColor,
@@ -432,12 +486,21 @@ function makeContactShadow(length, width) {
 }
 
 function buildTracks() {
-  const sleeperCount = Math.ceil(railLength / trackPitch);
+  const sleeperCount = Math.ceil(trackLength / trackPitch);
   const sleeperGeometry = new THREE.BoxGeometry(.225, .12, 2.07);
-  sleeperMaterial = new THREE.MeshBasicMaterial({ color: sleeperDayColor });
-  const railGeometry = new THREE.BoxGeometry(railLength, .06, .045);
+  sleeperMaterial = new THREE.MeshBasicMaterial({
+    color: sleeperDayColor,
+    transparent: true,
+    opacity: .62,
+    depthWrite: false,
+  });
+  const railGeometry = new THREE.BoxGeometry(trackLength, .06, .045);
   railMaterial = new THREE.MeshStandardMaterial({
     color: railDayColor,
+    alphaMap: ballastFade,
+    transparent: true,
+    opacity: .92,
+    depthWrite: false,
     metalness: .72,
     roughness: .3,
   });
@@ -446,6 +509,9 @@ function buildTracks() {
   const rotation = new THREE.Quaternion();
   const scale = new THREE.Vector3(1, 1, 1);
   ballastFade.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  for (const texture of guidewayExtensionTextures) {
+    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  }
   for (let trackIndex = 0; trackIndex < trains.length; trackIndex++) {
     if (trains[trackIndex].trackType === "guideway") continue;
     const angle = trackAngle(trackIndex);
@@ -458,7 +524,7 @@ function buildTracks() {
     trackGroup.visible = Math.abs(trackIndex - focusIndex) <= 2.5;
     const ballast = new THREE.Mesh(ballastGeometry, ballastMaterial);
     ballast.rotation.set(-Math.PI / 2, Math.PI / 2 - angle, 0);
-    ballast.position.copy(origin).addScaledVector(rear, (railLength - ballastFrontExtension) / 2);
+    ballast.position.copy(origin).addScaledVector(rear, (railLength - trackFrontExtension) / 2);
     ballast.position.y = -.24;
     ballast.receiveShadow = false;
     ballast.renderOrder = -2;
@@ -466,15 +532,15 @@ function buildTracks() {
     const sleepers = new THREE.InstancedMesh(sleeperGeometry, sleeperMaterial, sleeperCount);
     const rails = new THREE.InstancedMesh(railGeometry, railMaterial, 2);
     for (let sleeperIndex = 0; sleeperIndex < sleeperCount; sleeperIndex++) {
-      const distance = (sleeperIndex + .5) * trackPitch;
+      const distance = -trackFrontExtension + (sleeperIndex + .5) * trackPitch;
       position.set(origin.x + rear.x * distance, -.105, origin.z + rear.z * distance);
       sleepers.setMatrixAt(sleeperIndex, matrix.compose(position, rotation, scale));
     }
     for (const [sideIndex, side] of [-trackRailOffset, trackRailOffset].entries()) {
       position.set(
-        origin.x + rear.x * railLength * .5 + acrossX * side,
+        origin.x + rear.x * (railLength - trackFrontExtension) * .5 + acrossX * side,
         -.006,
-        origin.z + rear.z * railLength * .5 + acrossZ * side,
+        origin.z + rear.z * (railLength - trackFrontExtension) * .5 + acrossZ * side,
       );
       rails.setMatrixAt(sideIndex, matrix.compose(position, rotation, scale));
     }
@@ -485,6 +551,30 @@ function buildTracks() {
     trackGroup.add(sleepers, rails);
     scene.add(trackGroup);
     trackGroups[trackIndex] = trackGroup;
+  }
+}
+
+function addGuidewayExtensions(group, length) {
+  const frontLength = 48;
+  const rearLength = 48;
+  const overlap = 12;
+  const segmentLength = frontLength + overlap;
+  const surfaceGeometry = new THREE.PlaneGeometry(segmentLength, 3.4);
+  const railGeometry = new THREE.BoxGeometry(segmentLength, .12, .075);
+  for (let end = 0; end < 2; end++) {
+    const extension = new THREE.Group();
+    const surface = new THREE.Mesh(surfaceGeometry, guidewayExtensionMaterials[end]);
+    surface.rotation.x = -Math.PI / 2;
+    surface.position.set(end ? length + rearLength / 2 - overlap / 2 : -frontLength / 2 + overlap / 2, -.02, 0);
+    surface.renderOrder = -3;
+    extension.add(surface);
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(railGeometry, guidewayRailMaterials[end]);
+      rail.position.set(surface.position.x, .055, side * 1.45);
+      rail.renderOrder = -2;
+      extension.add(rail);
+    }
+    group.add(extension);
   }
 }
 
@@ -674,6 +764,7 @@ function loadModel(index) {
       windowSpillMaterials[index].push(windowSpill.material);
       groups[index].add(windowSpill);
     }
+    if (trains[index].trackType === "guideway") addGuidewayExtensions(groups[index], size.x);
     groups[index].add(model);
     const setupMs = performance.now() - setupStartedAt;
     const textureUploadStartedAt = performance.now();
