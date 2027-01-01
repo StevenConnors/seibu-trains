@@ -47,8 +47,8 @@ export function buildPlatform(k, length) {
     k.push(0, 0, 0, e > 0 ? 0 : 180);
     k.plane([L, -7, 21], [0, 0, -42], [0, TOP + 7, 0], side);
     k.railing([L - 1, TOP, 12], [L - 1, TOP, -12], 7.2, { color: 0xe2e2dc, rough: .4 }, { gap: 4, rails: 3 });
-    for (let i = 0; i < 7; i++) k.box(L, -7, -18.5, 12 - i * 1.7, 2 * (i + 1), 5, { color: 0xaeaba1, rough: .9, grime: .9 });
-    k.railing([L + .5, 6.5, -13.2], [L + 11.5, -4.5, -13.2], 6, STEEL, { gap: 6 });
+    for (let i = 0; i < 7; i++) k.box(L, -7, -14.5, 12 - i * 1.7, 2 * (i + 1), 5, { color: 0xaeaba1, rough: .9, grime: .9 });
+    k.railing([L + .5, 6.5, -9.2], [L + 11.5, -4.5, -9.2], 6, STEEL, { gap: 6 });
     k.push(L - 2, TOP + 7.4, 0, 90).decal("name", [-6, 2, .4], [12, 0, 0], [0, 4.5, 0], .9); k.pop();
     k.pop();
   }
