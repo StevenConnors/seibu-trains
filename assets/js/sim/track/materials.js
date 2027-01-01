@@ -24,11 +24,11 @@ function normalCanvas(height, N, strength) {
 // Crushed stone: overlapping faceted domes stamped into one height field.
 function ballast(N, size) {
   const random = seeded(9021), height = new Float32Array(N * N), id = new Uint16Array(N * N);
-  const px = N / size, tones = [[0, 0, 0]], count = Math.round(size * size * 7.5);
+  const px = N / size, tones = [[0, 0, 0]], count = Math.round(size * size * 10);
   for (let n = 1; n <= count; n++) {
     const r = (.2 + .2 * random() ** 1.5) * px, cx = random() * N, cy = random() * N, turn = random() * 6.3, squash = .6 + random() * .4;
     const base = random() * .32, tx = (random() - .5) * .7, ty = (random() - .5) * .7, sides = 5 + (random() * 3 | 0), c = Math.cos(turn), s = Math.sin(turn);
-    const pick = random(), tone = pick < .09 ? 214 + random() * 30 : pick < .2 ? 62 + random() * 26 : 124 + random() * 48, warm = (random() - .5) * 9;
+    const pick = random(), tone = pick < .07 ? 186 + random() * 26 : pick < .17 ? 84 + random() * 22 : 128 + random() * 34, warm = (random() - .5) * 7;
     tones.push([tone + warm, tone + warm * .25 + .5, tone - warm + 1]);
     for (let y = Math.floor(-r); y <= r; y++) for (let x = Math.floor(-r); x <= r; x++) {
       const a = (c * x + s * y) / r, b = (-s * x + c * y) / r / squash;
@@ -42,7 +42,7 @@ function ballast(N, size) {
   }
   const color = blank(N), g = color.getContext("2d"), image = g.createImageData(N, N), d = image.data;
   for (let i = 0; i < N * N; i++) {
-    const shade = .34 + .66 * Math.min(1, Math.max(0, height[i] - .08) / .55), t = tones[id[i]], grain = (random() - .5) * 12;
+    const shade = .5 + .5 * Math.min(1, Math.max(0, height[i] - .08) / .55), t = tones[id[i]], grain = (random() - .5) * 12;
     for (let k = 0; k < 3; k++) d[i * 4 + k] = (t[k] + grain) * shade;
     d[i * 4 + 3] = 255;
   }
@@ -86,7 +86,7 @@ const NOISE = `
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float tNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tHash(i),tHash(i+vec2(1,0)),f.x),mix(tHash(i+vec2(0,1)),tHash(i+vec2(1,1)),f.x),f.y);}
 `;
-export const WOOD = 0x40332a, CONCRETE_TIE = 0xbab8b0;
+export const WOOD = 0x322a24, CONCRETE_TIE = 0xbab8b0;
 
 export function createMaterials() {
   const uniforms = { uHeight: { value: 900 } };
@@ -116,7 +116,7 @@ diffuseColor.rgb*=mix(1.-${wear.toFixed(2)},1.+${wear.toFixed(2)},tMacro);
     return material;
   };
   const bed = own(sleeperPaint(new THREE.MeshStandardMaterial({
-    map: canvasTexture(stone.color, true, 30), normalMap: canvasTexture(stone.normal, false, 30), normalScale: new THREE.Vector2(1.1, 1.1), roughness: .96,
+    map: canvasTexture(stone.color, true, 30), normalMap: canvasTexture(stone.normal, false, 30), normalScale: new THREE.Vector2(.8, .8), roughness: .96,
   }), .1));
   const concreteMap = canvasTexture(crete.color, true, 46), concreteNormal = canvasTexture(crete.normal, false, 46);
   const deck = own(sleeperPaint(new THREE.MeshStandardMaterial({ map: concreteMap, normalMap: concreteNormal, normalScale: new THREE.Vector2(.5, .5), vertexColors: true, roughness: .88 }), .09));

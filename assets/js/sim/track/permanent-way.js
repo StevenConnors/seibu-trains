@@ -8,8 +8,8 @@ const PITCH = { wood: 4.96, concrete: 4.43, slab: 4.43 };
 const FLAT = { x: 0, y: 1, z: 0 };
 const dropTo = (p, y) => v3(p.x, y, p.z);
 const stations = (length, step) => { const n = Math.max(2, Math.ceil(length / step)); return Array.from({ length: n + 1 }, (_, i) => i / n); };
-export const isSlab = def => def.tie === "slab" || def.deck === "viaduct" && def.kind === "straight";
-export const tieKind = def => def.deck === "truss" ? "wood" : isSlab(def) ? "slab" : def.tie;
+export const isSlab = def => def.surface === "slab" && !(def.deck === "viaduct" && def.kind === "curve");
+export const tieKind = def => def.deck !== "ground" && def.deck !== "viaduct" ? "wood" : isSlab(def) ? "slab" : def.tie;
 export const tieCount = piece => Math.round(piece.edges.reduce((sum, e) => sum + e.length, 0) / piece.edges.length / PITCH[tieKind(piece.def)]);
 
 // Code 80 section (lateral, height, polish). Head, web and foot.
@@ -17,7 +17,7 @@ const SECTION = [
   [-.34, 0, 1, 0, 1], [.34, 0, 1, 0, 1], [.45, -.11, .8, .8, .6], [.45, -.58, .1, 1, 0], [.17, -.8, 0, .7, -.7], [.17, -1.62, 0, 1, .1],
   [.86, -1.86, 0, .4, .9], [.86, -2.06, 0, 1, 0],
 ];
-const TOPCOL = rgb(0xd9d2c2), SIDECOL = rgb(0x8d7c66);
+const TOPCOL = rgb(0xd9d2c2), SIDECOL = rgb(0x877d70);
 // `clamp(offset, i)` trims the section for planed blades and frog points.
 export function railAlong(geo, frames, { clamp, drop, ends = true } = {}) {
   const rows = frames.map((f, i) => [-1, 1].map(side => SECTION.map(([o, h, polish, nx, ny]) => {
@@ -123,7 +123,7 @@ export function collectTies(piece, add) {
 
 export function tieGeometry(kind, detail) {
   const g = new Geo(), f = frameAt({ x: 0, y: 0 }), steel = rgb(0x4a4038);
-  const wood = rgb(0x40332a), crete = rgb(0xbab8b0), base = -3.3;
+  const wood = rgb(0x322a24), crete = rgb(0xbab8b0), base = -3.3;
   const body = (half, w, top, chamfer, tint, u0) => {
     g.color = tint;
     const P = (x, y, z) => at(f, z, y, x), a = w / 2, b = a - chamfer, e = half - chamfer;
@@ -286,9 +286,18 @@ export function buildTurnout(piece, out, materials) {
   };
 }
 
+// Bumper track carries on past its plain rails to the buffer stop.
+export function extended(piece) {
+  const edge = piece.edges[0], extra = (piece.def.overall ?? piece.def.length) - piece.def.length;
+  if (extra <= 0) return piece;
+  const last = edge.points.at(-1), a = last.h * Math.PI / 180, s = edge.length + extra;
+  const points = [...edge.points, { ...last, x: last.x + Math.cos(a) * extra, y: last.y + Math.sin(a) * extra, s }];
+  return { ...piece, edges: [{ ...edge, points, length: s }] };
+}
+
 /* Small fittings ------------------------------------------------------ */
 export function buildBumper(piece, out, lamps) {
-  const edge = piece.edges[0], f = edgeFrame(edge, edge.length - 9), { metal, plastic } = out;
+  const edge = piece.edges[0], f = edgeFrame(edge, edge.length - 12), { metal, plastic } = out;
   const cord = (from, to, w, h) => metal.beam(at(f, from[1], from[2], from[0]), at(f, to[1], to[2], to[0]), w, h);
   if (piece.def.bumper === "A") {
     metal.color = rgb(0x5f5147);

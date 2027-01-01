@@ -1,6 +1,6 @@
 import { poseOnEdge } from "../core/network.js";
 import { at, edgeFrame, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
-import { WALL } from "./elevated.js";
+import { wallOf } from "./elevated.js";
 
 const CONTACT = 34, CARRY = 39.2, BEAM = 42.5, UP = v3(0, 1, 0);
 const POLE = rgb(0xaaa9a2), STEEL = rgb(0x9da3a5), GLASS = rgb(0xe6e7e2), RUST = rgb(0x6c5547);
@@ -15,8 +15,8 @@ export function planMasts(network, site) {
   for (const piece of network.pieces.filter(p => p.def.deck === "truss")) for (const edge of piece.edges) supports.get(edge).push(24, edge.length - 24);
   const covered = (x, y, z, d) => masts.some(m => Math.abs(m.z - z) < 5 && m.hits.some(h => Math.hypot(h.x - x, h.y - y) < d));
   for (const piece of order) {
-    const length = piece.edges[0].length, elevated = piece.def.deck === "viaduct", n = Math.max(1, Math.round(length / 165));
-    stationLoop: for (let i = 0; i < n; i++) for (const nudge of [0, 16, -16, 32, -32, 48, -48]) {
+    const length = piece.edges[0].length, elevated = piece.def.deck === "viaduct", n = length < 120 ? 0 : piece.def.kind === "widening" ? 2 : 1;
+    stationLoop: for (let i = 0; i < n; i++) for (const nudge of [0, 16, -16, 32, -32, 48, -48, 64, -64, 80, -80, 96, -96]) {
       const t = (i + .5) / n + nudge / length; if (t < .03 || t > .97) continue;
       const f = pieceFrame(piece, t), me = poseOnEdge(piece.edges[0], piece.edges[0].length * t);
       if (covered(me.x, me.y, piece.z, nudge ? 70 : 118)) continue stationLoop;
@@ -34,7 +34,7 @@ export function planMasts(network, site) {
       hits.sort((a, b) => a.lat - b.lat);
       let lo = hits.findIndex(h => h.edge === piece.edges.at(-1)), hi = hits.findIndex(h => h.edge === piece.edges[0]);
       if (lo < 0 || hi < 0) continue; if (lo > hi) [lo, hi] = [hi, lo];
-      const off = elevated ? WALL + 1.7 : 15.2;
+      const off = elevated ? wallOf(piece.def) + 1.7 : 15.2;
       while (lo > 0 && hits[lo].lat - hits[lo - 1].lat < (piece.def.tracks < 2 ? 70 : off + 14)) lo--;
       while (hi < hits.length - 1 && hits[hi + 1].lat - hits[hi].lat < (piece.def.tracks < 2 ? 70 : off + 14)) hi++;
       const mine = hits.slice(lo, hi + 1), right = mine[0].lat - off, left = mine.at(-1).lat + off;

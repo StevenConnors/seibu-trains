@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { SITES } from "../scenery/sites.js";
 import { Geo, edgeFrame, matrixOf, v3 } from "./geo.js";
 import { createMaterials } from "./materials.js";
-import { buildBumper, buildFeeder, buildTurnout, collectTies, groundBed, joinerGeometry, RAIL, straightRails, tieGeometry } from "./permanent-way.js";
-import { buildPier, buildTruss, buildViaduct, planPiers } from "./elevated.js";
+import { buildBumper, buildFeeder, buildTurnout, collectTies, extended, groundBed, joinerGeometry, RAIL, straightRails, tieGeometry } from "./permanent-way.js";
+import { buildGirders, buildPier, buildTruss, buildViaduct, planPiers } from "./elevated.js";
 import { buildMast, buildWires, planMasts } from "./catenary.js";
 import { buildSignals, planSignals } from "./signals.js";
 
@@ -28,14 +28,18 @@ export async function createTrack(ctx, network) {
   };
   out.tie = (kind, matrix, shade) => place("wood", matrix, shade);
   const turnouts = [], lamps = [];
-  for (const piece of network.pieces) {
-    const { def } = piece;
+  for (const source of network.pieces) {
+    const { def } = source, piece = def.bumper ? extended(source) : source;
     if (def.kind === "turnout") { turnouts.push(buildTurnout(piece, out, materials)); continue; }
     for (const edge of piece.edges) straightRails(out.rail, edge, def.kind === "straight");
     collectTies(piece, place);
-    if (def.deck === "ground") groundBed(out.bed, piece, piece.index * 131 + 17);
+    if (def.deck === "ground") {
+      const beds = def.kind === "crossing" ? piece.edges.map(edge => ({ ...piece, edges: [edge] })) : [def.kind === "crossover" ? { ...piece, edges: piece.edges.slice(0, 2) } : piece];
+      for (const bed of beds) groundBed(out.bed, bed, piece.index * 131 + 17);
+    }
     else if (def.deck === "truss") buildTruss(piece, out);
-    else buildViaduct(piece, out);
+    else if (def.deck === "viaduct") buildViaduct(piece, out);
+    else buildGirders(piece, out);
     if (def.bumper) buildBumper(piece, out, lamps);
     if (def.feeder) buildFeeder(piece, out);
   }

@@ -42,8 +42,9 @@ export function buildSignals(network, signals, out, material) {
     for (const end of [20.5, 29.5]) plastic.tube([at(f, lat, end, -1.15), at(f, lat, end, -.65)], 2.1, 16);
     plastic.box(f, [-.1, 25, lat], [1.5, 8.4, 2.5]);
     for (const [i, y] of [28.2, 25, 21.8].entries()) {
-      for (let k = 0; k < 7; k++) { const a = k / 6 * Math.PI, r = 1.12; plastic.box({ ...f, p: at(f, lat + Math.cos(a) * r, y + Math.sin(a) * r, -1.9) }, [0, 0, 0], [1.7, .28, .62]); }
-      lampPlaces.push({ signal, aspect: ["green", "yellow", "red"][i], p: at(f, lat, y, -1.2), n: f.t.clone().negate() });
+      const rim = (k, r, along) => { const a = -.25 + k / 8 * (Math.PI + .5); return at(f, lat + Math.cos(a) * r, y + Math.sin(a) * r, along); };
+      for (let k = 0; k < 8; k++) { const reach = -2 + Math.abs(k - 3.5) * .17; for (const r of [1.02, 1.14]) plastic.quad(rim(k, r, -.84), rim(k + 1, r, -.84), rim(k + 1, r, reach), rim(k, r, reach), rim(k + .5, 1, 0).sub(at(f, lat, y, 0)).multiplyScalar(r > 1.1 ? 1 : -1).normalize()); plastic.quad(rim(k, 1.02, reach), rim(k + 1, 1.02, reach), rim(k + 1, 1.14, reach), rim(k, 1.14, reach), f.t.clone().negate()); }
+      lampPlaces.push({ signal, aspect: ["green", "yellow", "red"][i], p: at(f, lat, y, -.9), n: f.t.clone().negate() });
     }
     signal.lat = lat;
   }

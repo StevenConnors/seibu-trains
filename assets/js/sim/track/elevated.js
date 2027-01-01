@@ -1,32 +1,33 @@
-import { poseOnEdge } from "../core/network.js";
-import { at, edgeFrame, frameAt, Geo, pieceFrame, rgb, v3 } from "./geo.js";
+import { viaductPiers } from "../core/bom.js";
+import { at, edgeFrame, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
 import { BASE, HALF_TIE, RAIL, railAlong, shifted, tieCount, tieKind } from "./permanent-way.js";
 
 const GREY = rgb(0xb9b9b1), PLINTH = rgb(0xaaa9a1), DIRTY = rgb(0x8f8f87), PIER = rgb(0xb0b0a8);
-export const WALL = 22, SOFFIT = -13; // wall distance from the track centre; underside of girders
+export const wallOf = def => def.tracks === 2 ? 22 : 16;
+export const SOFFIT = -13; // underside of the girders
 const UP = v3(0, 1, 0);
 
 // Concrete deck: canted plinths, drained walkways, parapets and four girders.
 export function buildViaduct(piece, out) {
-  const { def } = piece, kind = tieKind(def), n = tieCount(piece), curved = def.kind === "curve", half = HALF_TIE[kind], type = 1;
-  const length = Math.max(...piece.edges.map(e => e.length)), count = curved ? Math.ceil(length / 6) : 4, { deck } = out;
+  const { def } = piece, WALL = wallOf(def), kind = tieKind(def), n = tieCount(piece), curved = def.kind === "curve", half = HALF_TIE[kind], type = 1;
+  const two = piece.edges.length > 1, length = Math.max(...piece.edges.map(e => e.length)), count = curved ? Math.ceil(length / 6) : 4, { deck } = out;
   const ends = [.18 / length, 1 - .18 / length], ts = [ends[0], ...Array.from({ length: count - 1 }, (_, i) => (i + 1) / count), ends[1]];
   const rows = ts.map(t => {
     const row = [], fs = piece.edges.map(e => edgeFrame(e, e.length * t));
     if (fs.length === 2 && fs[0].p.clone().sub(fs[1].p).dot(fs[0].l) < 0) fs.reverse();
     const level = f => ({ ...f, l: v3(f.l.x, 0, f.l.z).normalize(), u: UP });
     const push = (f, lat, up, color, tie) => row.push({ p: at(f, lat, up), color, tie: tie ? [t * n, half - Math.abs(lat), type] : [0, 0, 0] });
-    const plinth = (f, outer) => {
+    const plinth = f => {
       const tie = kind !== "slab";
-      for (const lat of outer ? [10.2, 9.3, 0, -9.3, -10.2] : [10.2, 9.3, 0, -9.3, -10.2]) push(f, lat, Math.abs(lat) > 10 ? -3.3 : -2.55, PLINTH, tie);
+      for (const lat of [10.2, 9.3, 0, -9.3, -10.2]) push(f, lat, Math.abs(lat) > 10 ? -3.3 : -2.55, PLINTH, tie);
     };
-    const [L, R] = fs, a = level(L), b = level(R);
+    const L = fs[0], R = fs.at(-1), a = level(L), b = level(R);
     push(a, WALL, -9, DIRTY); push(a, WALL, 5, GREY); push(a, WALL - 1.1, 5, GREY); push(a, WALL - 1.1, -3.9, GREY); push(a, WALL - 4.3, -3.9, GREY); push(a, WALL - 4.3, -5.3, DIRTY); push(a, 11.4, -5.3, DIRTY);
-    plinth(L); push(a, -11.3, -5.3, DIRTY); push(b, 11.3, -5.3, DIRTY); plinth(R);
+    plinth(L); if (two) { push(a, -11.3, -5.3, DIRTY); push(b, 11.3, -5.3, DIRTY); plinth(R); }
     push(b, -11.4, -5.3, DIRTY); push(b, -WALL + 4.3, -5.3, DIRTY); push(b, -WALL + 4.3, -3.9, GREY); push(b, -WALL + 1.1, -3.9, GREY); push(b, -WALL + 1.1, 5, GREY); push(b, -WALL, 5, GREY); push(b, -WALL, -9, DIRTY);
     // underside, right to left
     const girder = (f, lat) => { push(f, lat - 1.7, -9, GREY); push(f, lat - 1.5, SOFFIT, DIRTY); push(f, lat + 1.5, SOFFIT, DIRTY); push(f, lat + 1.7, -9, GREY); };
-    girder(b, -14); girder(b, 3); girder(a, -3); girder(a, 14); push(a, WALL, -9, DIRTY);
+    if (two) { girder(b, -14); girder(b, 3); girder(a, -3); girder(a, 14); } else { girder(a, -8); girder(a, 8); } push(a, WALL, -9, DIRTY);
     return row;
   });
   const across = [0]; for (let k = 1; k < rows[0].length; k++) across.push(across[k - 1] + rows[0][k].p.distanceTo(rows[0][k - 1].p));
@@ -45,11 +46,11 @@ export function buildViaduct(piece, out) {
   // end webs and diaphragms
   const { solid } = out; solid.color = DIRTY;
   for (const t of [ends[0] + .8 / length, 1 - ends[0] - .8 / length, ...(length > 200 ? [1 / 3, 2 / 3] : [.5])]) {
-    const f = pieceFrame(piece, t); solid.box(f, [0, -10.3, 0], [1.4, 3, 58], "t");
+    const f = pieceFrame(piece, t); solid.box(f, [0, -10.3, 0], [1.4, 3, two ? 58 : 27], "t");
   }
   for (const row of [rows[0], rows.at(-1)]) {
     deck.color = DIRTY; const f = pieceFrame(piece, row === rows[0] ? 0 : 1), nrm = f.t.clone().multiplyScalar(row === rows[0] ? -1 : 1);
-    for (let k = 1; k < 20 && k + 1 < row.length; k++) { const c = row[k].p.clone(), d = row[k + 1].p.clone(), y = piece.z - 9; deck.quad(c, d, v3(d.x, y, d.z), v3(c.x, y, c.z), nrm); }
+    const last = row.length - (two ? 17 : 9); for (let k = 1; k + 1 < last; k++) { const c = row[k].p.clone(), d = row[k + 1].p.clone(), y = piece.z - 9; deck.quad(c, d, v3(d.x, y, d.z), v3(c.x, y, c.z), nrm); }
   }
   // parapet pilasters, coping joints, slab joints
   const panels = Math.round(length / 31);
@@ -66,10 +67,10 @@ export function buildViaduct(piece, out) {
 }
 
 // 248 mm parallel-chord Warren through truss with open timber deck.
-const SILVER = rgb(0xc3c7c9), SHADE = rgb(0xa9aeb1);
+const COLOURS = { silver: 0xc3c7c9, green: 0x5c8a70, "light blue": 0x86b4cc, black: 0x2a2c2e, red: 0x9c3128, gray: 0x85898b };
 export const TRUSS_HALF = 31, TRUSS_TOP = 47;
 export function buildTruss(piece, out) {
-  const { silver, rail, metal } = out, L = piece.def.length, f = pieceFrame(piece, 0), W = TRUSS_HALF, low = -5, high = TRUSS_TOP;
+  const { silver, rail, metal } = out, L = piece.def.length, f = pieceFrame(piece, 0), W = piece.def.tracks === 2 ? TRUSS_HALF : 15.5, SILVER = rgb(COLOURS[piece.def.colour] ?? 0xc3c7c9), SHADE = SILVER.map(c => c * .76), low = -5, high = TRUSS_TOP;
   const P = (x, lat, y) => at(f, lat, y, x), bottom = Array.from({ length: 7 }, (_, i) => 4 + i * (L - 8) / 6), pitch = (L - 8) / 6, top = Array.from({ length: 6 }, (_, i) => 4 + (i + .5) * pitch);
   silver.color = SILVER;
   for (const s of [-1, 1]) {
@@ -101,11 +102,13 @@ export function buildTruss(piece, out) {
   }
   // floor system
   bottom.forEach(x => silver.beam(P(x, -W, -6.6), P(x, W, -6.6), 2, 4.6, UP, "H", .45));
-  for (const c of [-16.5, 16.5]) for (const r of [-RAIL, RAIL]) silver.beam(P(1, c + r, -5), P(L - 1, c + r, -5), 1.5, 3.3, UP, "H", .35);
+  for (const c of piece.def.tracks === 2 ? [-16.5, 16.5] : [0]) for (const r of [-RAIL, RAIL]) silver.beam(P(1, c + r, -5), P(L - 1, c + r, -5), 1.5, 3.3, UP, "H", .35);
   silver.color = SHADE;
   for (let i = 0; i < 6; i++) { silver.beam(P(bottom[i], -W, -7.6), P(bottom[i + 1], W, -7.6), 1, .6); silver.beam(P(bottom[i], W, -7.9), P(bottom[i + 1], -W, -7.9), 1, .6); }
+  if (piece.def.tracks === 2) {
   silver.beam(P(.6, 0, -2.5), P(L - .6, 0, -2.5), 8.6, .5); for (const s of [-1, 1]) silver.beam(P(.6, s * 4.2, -3), P(L - .6, s * 4.2, -3), .4, 1.3);
   for (let i = 1; i < 24; i++) silver.box(f, [i * L / 24, -2.22, 0], [.25, .1, 8.2], "b");
+  }
   silver.color = SILVER;
   // top laterals, struts and portals
   top.forEach((x, i) => {
@@ -125,41 +128,40 @@ export function buildTruss(piece, out) {
   metal.color = rgb(0x5a5d5f); for (const x of [4, L - 4]) for (const s of [-1, 1]) { metal.box(f, [x, -8.3, s * W], [6, 1.5, 5]); metal.box(f, [x, -9.6, s * W], [8.5, 1.1, 7]); }
 }
 
-// Chooses pier positions along the elevated line, sliding off tracks and roads.
+// Plate-girder (through) and deck-girder spans with an open timber deck.
+export function buildGirders(piece, out) {
+  const { silver } = out, L = piece.def.length, f = pieceFrame(piece, 0), through = piece.def.deck === "plate-girder", P = (x, lat, y) => at(f, lat, y, x);
+  const W = through ? 14.5 : 6, high = through ? 4 : -3.5, low = -13, tint = rgb(COLOURS[piece.def.colour] ?? 0x85898b);
+  silver.color = tint;
+  for (const s of [-1, 1]) {
+    silver.beam(P(.4, s * W, (high + low) / 2), P(L - .4, s * W, (high + low) / 2), 3, high - low, UP, "H", .5);
+    for (let i = 0; i <= L / 15.5; i++) for (const q of [-1, 1]) silver.box(f, [Math.min(L - .8, .8 + i * 15.5), (high + low) / 2, s * W + q * .8], [.4, high - low - .8, 1.2], "tb");
+  }
+  for (let i = 0; i <= 8; i++) silver.beam(P(.8 + i * (L - 1.6) / 8, -W, -6.5), P(.8 + i * (L - 1.6) / 8, W, -6.5), 1.3, 3, UP, "H", .35);
+  for (const r of [-RAIL, RAIL]) silver.beam(P(.5, r, -4.6), P(L - .5, r, -4.6), 1.5, 2.6, UP, "H", .35);
+}
+
+// One pier per joint, matching the parts list. A pier that would stand on a track or
+// road slides along the viaduct beside it, never under a bridge span.
 export function planPiers(network, site) {
   const low = network.edges.filter(e => e.piece.z < 20).flatMap(e => e.points), roads = site?.roads ?? [];
-  const clear = (f, x0, x1, half) => {
-    const inside = (px, py, margin) => { const d = v3(px, f.p.y, -py).sub(f.p), a = d.dot(f.t), b = d.dot(f.l); return a > x0 - margin && a < x1 + margin && Math.abs(b) < half + margin; };
-    if (low.some(p => inside(p.x, p.y, 15))) return false;
+  const clear = (f, deep, half) => {
+    const inside = (px, py, margin) => { const d = v3(px, f.p.y, -py).sub(f.p); return Math.abs(d.dot(f.t)) < deep + margin && Math.abs(d.dot(f.l)) < half + margin; };
+    if (low.some(p => inside(p.x, p.y, 14))) return false;
     return !roads.some(r => r.points.slice(1).some((b, i) => {
       const a = r.points[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4);
       for (let k = 0; k <= n; k++) if (inside(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, r.width / 2 + 2)) return true;
       return false;
     }));
   };
-  const piers = [], skipped = [], up = network.pieces.filter(p => p.def.deck !== "ground");
-  const near = (f, d) => piers.some(q => q.f.p.distanceTo(f.p) < d);
-  const slide = (piece, t0, type, inward) => {
-    const L = piece.edges[0].length;
-    for (let d = 0; d <= Math.min(56, L * .45); d += 2) for (const s of inward ? [inward] : [1, -1]) {
-      const t = t0 + s * d / L; if (t < 0 || t > 1) continue;
-      const f = pieceFrame(piece, t);
-      if (clear(f, type === "frame" ? -23 : -9, type === "frame" ? 23 : 9, type === "frame" ? 34 : 33)) { if (!near(f, 40)) piers.push({ f, type }); return true; }
-    }
-    return false;
-  };
-  for (const piece of up.filter(p => p.def.deck === "truss")) for (const t of [0, 1]) {
-    const f = pieceFrame(piece, t); if (near(f, 12)) continue;
-    if (clear(f, -9, 9, 33)) piers.push({ f, type: "pier" });
-    else {
-      const mate = up.find(p => p !== piece && p.def.deck !== "truss" && [0, 1].some(u => pieceFrame(p, u).p.distanceTo(f.p) < 4));
-      const u = mate && (pieceFrame(mate, 0).p.distanceTo(f.p) < 4 ? 0 : 1);
-      if (!mate || !slide(mate, u, "pier", u ? -1 : 1)) skipped.push([f.p.x, -f.p.z]);
-    }
-  }
-  for (const piece of up.filter(p => p.def.deck === "viaduct")) {
-    const L = piece.edges[0].length;
-    for (const t of L > 160 ? [0, .5, 1] : [0, 1]) { const f = pieceFrame(piece, t); if (near(f, t % 1 ? 90 : 62)) continue; if (!slide(piece, t, "frame", t === 0 ? 1 : t === 1 ? -1 : 0)) skipped.push([f.p.x, -f.p.z]); }
+  const piers = [], skipped = [];
+  for (const spot of viaductPiers(network)) {
+    const type = spot.tracks === 1 ? "column" : spot.bridge ? "pier" : "frame", home = v3(spot.x, spot.z, -spot.y);
+    const size = { column: [7, 13], pier: [9.5, 28], frame: [22, 28] }[type], options = [frameAt(spot)];
+    const sides = network.pieces.filter(p => p.def.deck === "viaduct" && Math.abs(p.z - spot.z) < 1).flatMap(p => [0, 1].filter(t => pieceFrame(p, t).p.distanceTo(home) < 4).map(t => [p, t]));
+    for (let d = 2; d < 110; d += 2) for (const [p, t] of sides) { const u = d / p.edges[0].length; if (u <= 1) options.push(pieceFrame(p, t ? 1 - u : u)); }
+    const f = options.find(o => clear(o, ...size));
+    if (f) piers.push({ f, type }); else skipped.push([spot.x, spot.y]);
   }
   return { piers, skipped };
 }
@@ -180,9 +182,10 @@ export function buildPier({ f: source, type }, out) {
     solid.color = DIRTY; for (const y of [-19.5, 2.5, -2.5, 19.5]) solid.box(f, [0, top + .1, y], [5, .5, 3]);
     return;
   }
-  // rounded hammerhead for the trusses, as 23-019
+  // rounded hammerhead for bridges (23-019) and single track (23-017)
   const ring = (w, d, y) => Array.from({ length: 24 }, (_, i) => { const a = (i + .5) / 24 * Math.PI * 2, r = d / 2; return { p: at(f, Math.sign(Math.cos(a)) * (w / 2 - r) + Math.cos(a) * r, y, Math.sin(a) * r), n: f.l.clone().multiplyScalar(Math.cos(a)).addScaledVector(f.t, Math.sin(a)) }; });
-  const head = -10.3, rings = [ring(56, 19, ground), ring(56, 19, ground + 3), ring(46, 14, ground + 3.1), ring(46, 14, head - 13), ring(68, 17, head - 4), ring(68, 17, head)];
+  const head = type === "pier" ? -10.3 : SOFFIT, [foot, stem, cap] = type === "pier" ? [56, 46, 68] : [28, 21, 30];
+  const rings = [ring(foot, 19, ground), ring(foot, 19, ground + 2.4), ring(stem, 13, ground + 2.5), ring(stem, 13, head - 11), ring(cap, 16, head - 4), ring(cap, 16, head)];
   for (let i = 1; i < rings.length; i++) for (let k = 0; k < 24; k++) {
     const m = (k + 1) % 24, a = rings[i - 1], b = rings[i], run = k * 4;
     solid.quad(a[k].p, a[m].p, b[m].p, b[k].p, i === 2 ? UP : [a[k].n, a[m].n, b[m].n, b[k].n], [run, a[k].p.y, run + 4, a[k].p.y, run + 4, b[k].p.y, run, b[k].p.y]);
