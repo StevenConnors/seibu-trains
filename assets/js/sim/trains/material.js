@@ -58,7 +58,8 @@ export function createSurface({ atlas, headColor, unit, kind }) {
       ${shader.fragmentShader}`
       .replace("#include <color_fragment>", `
         int part = int(vFx.z * 255. + .5);
-        diffuseColor.rgb *= vColor.rgb * vColor.rgb;
+        vec3 tone = clamp(vColor.rgb, 0., 1.); // multisampled edges extrapolate
+        diffuseColor.rgb *= tone * tone;
         #ifdef SIM_GLASS
           diffuseColor.a = vColor.a;
         #endif
@@ -70,7 +71,12 @@ export function createSurface({ atlas, headColor, unit, kind }) {
         }
         if (part == 3) diffuseColor.rgb *= .62;`)
       .replace("#include <roughnessmap_fragment>", `float roughnessFactor = clamp(vFx.y + .05 + (below ? .12 : 0.) + (speck - .5) * .07, .1, 1.);`)
-      .replace("#include <metalnessmap_fragment>", `float metalnessFactor = vFx.x * (below ? .45 : .82);`)
+      .replace("#include <metalnessmap_fragment>", `float metalnessFactor = clamp(vFx.x, 0., 1.) * (below ? .45 : .82);`)
+      .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>
+        // Opposed normals can cancel on thin parts; a NaN here would bloom into a black spot.
+        if (!(dot(vNormal, vNormal) > 1e-6)) { normal = normalize(vViewPosition); nonPerturbedNormal = normal; }`)
+      .replace("#include <opaque_fragment>", `outgoingLight = clamp(outgoingLight, vec3(0.), vec3(200.));
+        #include <opaque_fragment>`)
       .replace("#include <emissivemap_fragment>", `
         vec3 saloon = mix(vec3(1., .78, .52), vec3(1., .95, .86), .55) * simLamp.z;
         if (part == 1) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6), simLamp.x * .5); totalEmissiveRadiance += simHead * simLamp.x * 7. * vFx.w; }
