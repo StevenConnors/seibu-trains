@@ -75,6 +75,7 @@ export function createSurface({ atlas, headColor, unit, kind }) {
         vec3 saloon = mix(vec3(1., .78, .52), vec3(1., .95, .86), .55) * simLamp.z;
         if (part == 1) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6), simLamp.x * .5); totalEmissiveRadiance += simHead * simLamp.x * 7. * vFx.w; }
         else if (part == 2) totalEmissiveRadiance += vec3(1., .018, .012) * simLamp.y * 5.;
+        else if (part == 9) totalEmissiveRadiance += simHead * simLamp.x * 7. + vec3(1., .018, .012) * simLamp.y * 5.;
         else if (part == 3) totalEmissiveRadiance += diffuseColor.rgb * saloon * (.9 + .7 * smoothstep(8., 20., vSim.y));
         else if (part == 4) totalEmissiveRadiance += saloon * 3.2;
         else if (part == 5) totalEmissiveRadiance += diffuseColor.rgb * (.35 + 1.5 * simLamp.z);

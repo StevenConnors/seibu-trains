@@ -88,7 +88,7 @@ export async function loadConsist(ctx, model, { cars = modelInfo(model)?.default
   };
   const levels = (lod, lists) => lists.forEach((list, index) => {
     const group = new THREE.Group();
-    group.add(...list.filter(Boolean));
+    for (const item of list) if (item) group.add(item);
     lod.addLevel(group, index); group.visible = index === 2;
   });
   const shadowMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });

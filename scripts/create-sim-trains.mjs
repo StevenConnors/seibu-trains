@@ -20,15 +20,14 @@ const IDS = ["001", "10000", "10000-classic", "101", "2000", "4000", "4000-52sek
 const UNIT = 1000 / 150 * 200; // metres to stored units
 const GAP = .75; // metres between car bodies: 5 mm, so R282 mm corners clear
 const SHIFT = 4.5 / 1000 * 150 - .5335; // moves wheels from 1067 mm to 9 mm gauge
-export const KIND = { plain: 0, head: 1, tail: 2, interior: 3, cove: 4, sign: 5, wheel: 6, window: 7, under: 8 };
-const HEAD = /^(head|headOff|dormantHead|inactiveHead|inactive|bulb|marker)$/;
-const TAIL = /^(tail|tailOff|tailLens|tailDiode|backlight|rubylens)$/;
+export const KIND = { plain: 0, head: 1, tail: 2, interior: 3, cove: 4, sign: 5, wheel: 6, window: 7, under: 8, both: 9 };
+const LAMP = /^(head|headOff|dormantHead|inactiveHead|inactive|bulb|marker|tail|tailOff|tailLens|tailDiode|backlight|rubylens|lens|lamp|markerGlass)$/;
 const SIGN = /^(destination|display|sideSign|information)$/;
 // Errors in metres at full size. Near is for a lens a few centimetres away.
 const LEVELS = {
-  near: { exterior: .005, interior: .03, under: .01, bogie: .006, budget: 24000, bogieBudget: 3600 },
-  mid: { exterior: .016, interior: .09, under: .035, bogie: .02, budget: 8500, bogieBudget: 1100 },
-  far: { exterior: .04, interior: Infinity, under: .08, bogie: .07, budget: 2600, bogieBudget: 300 },
+  near: { exterior: .005, interior: .03, under: .01, bogie: .006, wheel: .0018, budget: 24000, bogieBudget: 4200 },
+  mid: { exterior: .016, interior: .09, under: .035, bogie: .02, wheel: .008, budget: 8500, bogieBudget: 1100 },
+  far: { exterior: .04, interior: Infinity, under: .08, bogie: .07, wheel: .03, budget: 2600, bogieBudget: 300 },
 };
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
@@ -228,7 +227,7 @@ async function convert(id) {
   for (const car of cars) {
     car.pieces = car.parts.flatMap(part => components(part.soup).map(soup => ({ ...part, soup })));
     const xs = [];
-    for (const piece of car.pieces) if (piece.name === "tread") { const x = middle(piece.soup.box, 0); if (!xs.some(value => Math.abs(value - x) < .3)) xs.push(x); }
+    for (const piece of car.pieces) if (piece.name === "tread" && piece.soup.box.min[1] < .1) { const x = middle(piece.soup.box, 0); if (!xs.some(value => Math.abs(value - x) < .3)) xs.push(x); }
     xs.sort((a, b) => b - a);
     if (xs.length !== 4) throw new Error(`${id} ${car.name}: found ${xs.length} axles`);
     car.axles = xs; car.centres = [(xs[0] + xs[1]) / 2, (xs[2] + xs[3]) / 2];
@@ -249,9 +248,29 @@ async function convert(id) {
       car.groups[mode === "BLEND" ? "glass" : mode === "MASK" ? "decal" : "body"].push(piece);
     }
     // Joints are measured on the full-width sides, cab noses on anything broad.
-    const boxes = car.groups.body.map(({ soup }) => soup.box), wide = Math.max(...boxes.map(box => box.max[2]));
-    const sides = boxes.filter(box => box.max[2] > wide - .05 && box.max[0] - box.min[0] > 1.5), nose = boxes.filter(box => box.max[2] - box.min[2] > .8);
+    const boxes = car.groups.body.map(({ soup }) => soup.box), long = boxes.filter(box => box.max[0] - box.min[0] > 1.5), wide = Math.max(...long.map(box => box.max[2]));
+    const sides = long.filter(box => box.max[2] > wide - .07), nose = boxes.filter(box => box.max[2] - box.min[2] > .8);
     car.low = Math.min(...(after ? sides : nose).map(box => box.min[0])); car.high = Math.max(...(before ? sides : nose).map(box => box.max[0]));
+  });
+  // The source lights one end white and the other red. Both lamp sets, seen from
+  // the cab, say which lenses at either end can show which colour.
+  const cabEnds = [{ car: cars[0], x: cars[0].high, sign: 1 }, { car: cars.at(-1), x: cars.at(-1).low, sign: -1 }];
+  const seen = { head: [], tail: [] };
+  const fromCab = (box, end) => ({ depth: (end.x - middle(box, 0)) * end.sign, y: middle(box, 1), z: middle(box, 2) * end.sign, size: Math.max(box.max[1] - box.min[1], box.max[2] - box.min[2]) });
+  const isLit = piece => Math.max(...piece.material.getEmissiveFactor()) > .2;
+  for (const end of cabEnds) for (const mode of ["head", "tail"]) {
+    const named = end.car.groups.body.filter(piece => (mode === "head" ? /^head$/ : /^(tail|backlight)$/).test(piece.name));
+    const lit = named.filter(isLit), other = cabEnds.some(item => item.car.groups.body.some(piece => (mode === "head" ? /^head$/ : /^(tail|backlight)$/).test(piece.name) && isLit(piece)));
+    for (const piece of lit.length ? lit : other ? [] : named) { const at = fromCab(piece.soup.box, end); if (at.depth > -.2 && at.depth < 2.5) seen[mode].push(at); }
+  }
+  const matches = (at, mode) => seen[mode].some(point => Math.hypot(point.y - at.y, Math.abs(point.z) - Math.abs(at.z)) < Math.max(.05, point.size * .45) && Math.abs(point.depth - at.depth) < .35);
+  const lampsAt = end => ["head", "tail"].flatMap(mode => {
+    const spots = [];
+    for (const point of seen[mode].flatMap(item => [item, { ...item, z: -item.z }])) {
+      const close = spots.find(spot => Math.hypot(spot.y - point.y, spot.z - point.z) < .22);
+      if (!close) spots.push({ ...point }); else { close.depth = Math.min(close.depth, point.depth); close.size = Math.max(close.size, Math.min(.3, Math.hypot(close.y - point.y, close.z - point.z) + point.size)); }
+    }
+    return spots.map(spot => ({ kind: KIND[mode], x: end.x - spot.depth * end.sign, y: spot.y, z: spot.z * end.sign, size: spot.size }));
   });
   const ids = { bodies: new Map(), decals: new Map(), glass: new Map(), bogies: new Map(), gangways: new Map() };
   const store = (type, signature, make) => {
@@ -269,24 +288,21 @@ async function convert(id) {
     const origin = (front + rear) / 2, half = Math.max(...car.groups.body.map(({ soup }) => soup.box.max[2]));
     car.origin = origin;
     const cabs = [!before && car.high, !after && car.low].filter(value => value !== false);
-    const lamps = [];
+    const lamps = cabEnds.filter(end => end.car === car).flatMap(lampsAt).map(lamp => ({ ...lamp, x: lamp.x - origin }));
     for (const piece of [...car.groups.body, ...car.groups.glass]) {
       const { box } = piece.soup, name = piece.name, x = middle(box, 0);
       const atCab = cabs.some(cab => Math.abs(x - cab) < 2.4), nearCab = cabs.some(cab => Math.abs(x - cab) < 2.3);
       const glass = piece.material.getAlphaMode() === "BLEND";
       piece.zone = box.max[1] < 1.15 ? "under" : "exterior";
       let kind = piece.zone === "under" ? KIND.under : KIND.plain, strength = 0;
-      if (HEAD.test(name) && atCab && !glass) { kind = KIND.head; strength = name === "marker" ? .25 : 1; }
-      else if (TAIL.test(name) && atCab && !glass) { kind = KIND.tail; strength = 1; }
+      const end = atCab && !glass && LAMP.test(name) && cabEnds.find(item => item.car === car);
+      const at = end && fromCab(box, end), head = at && matches(at, "head"), tail = at && matches(at, "tail");
+      if (name === "marker" && atCab) { kind = KIND.head; strength = .25; }
+      else if ((head || tail) && at.size < .7) { kind = head && tail ? KIND.both : head ? KIND.head : KIND.tail; strength = 1; }
       else if (SIGN.test(name)) kind = KIND.sign;
       else if (name === "cove") { kind = KIND.cove; piece.zone = "interior"; }
       else if (!nearCab && box.min[1] > .98 && box.max[1] < 3.62 && Math.max(box.max[2], -box.min[2]) < half - .05 && box.max[0] < car.high - .05 && box.min[0] > car.low + .05) { kind = KIND.interior; piece.zone = "interior"; }
       else if (glass && box.max[1] > 1.2 && !nearCab) kind = KIND.window;
-      if ((kind === KIND.head || kind === KIND.tail) && strength === 1) {
-        const point = [x - origin, middle(box, 1), middle(box, 2)], size = Math.max(box.max[1] - box.min[1], box.max[2] - box.min[2]);
-        const close = lamps.find(lamp => lamp.kind === kind && Math.hypot(lamp.y - point[1], lamp.z - point[2]) < .2);
-        if (!close) lamps.push({ kind, x: point[0], y: point[1], z: point[2], size }); else close.x = Math.sign(point[0]) * Math.max(Math.abs(close.x), Math.abs(point[0]));
-      }
       paint(piece.soup, piece.material, kind, strength);
     }
     for (const piece of car.groups.decal) { piece.zone = "exterior"; paint(piece.soup, piece.material, KIND.plain); }
@@ -306,7 +322,7 @@ async function convert(id) {
           piece.wheel = axle >= 0;
           paint(piece.soup, piece.material, axle >= 0 ? KIND.wheel : KIND.under, axle === 0 ? 1 : 0);
         }
-        const local = [...Map.groupBy(pieces, piece => `${piece.name}/${piece.wheel}`).values()].map(list => ({ zone: "bogie", soup: join(list.map(({ soup }) => soup), [-centre, 0, 0]) }));
+        const local = [...Map.groupBy(pieces, piece => `${piece.name}/${piece.wheel}`).values()].map(list => ({ zone: list[0].wheel ? "wheel" : "bogie", soup: join(list.map(({ soup }) => soup), [-centre, 0, 0]) }));
         return Object.fromEntries(Object.entries(LEVELS).map(([level, rule]) => [level, reduce(local, rule, rule.bogieBudget)]));
       });
       return { index, x: centre - origin, half: wheelbase / 2, axleY };
