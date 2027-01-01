@@ -91,6 +91,8 @@ const ballastWidth = 3.5;
 const ballastFrontExtension = 6;
 const ballastLength = railLength + ballastFrontExtension;
 const fallbackSize = { length: 41, height: 5.2, width: 2.95 };
+const maximumFrameDelta = 1 / 30;
+const minimumTrainClearance = 3;
 const paperColor = new THREE.Color(0xf4f2ea);
 const nightColor = new THREE.Color(0x101216);
 const ballastNightColor = new THREE.Color(0x1b1e23);
@@ -101,6 +103,10 @@ const railNightColor = new THREE.Color(0x252a2e);
 const backgroundColor = paperColor.clone();
 const cameraTarget = new THREE.Vector3();
 const cameraDirection = new THREE.Vector3();
+const cameraRayDirection = new THREE.Vector3();
+const cameraTrainOffset = new THREE.Vector3();
+const cameraTrainCenter = new THREE.Vector3();
+const cameraLocalPosition = new THREE.Vector3();
 const up = new THREE.Vector3(0, 1, 0);
 const cameraSettings = { length: 0, height: 0, width: 0, sideAngle: 0, elevation: 0, distance: 0, mobile: false };
 const modelLoads = new Map();
@@ -111,6 +117,7 @@ const groups = trains.map((_, index) => {
 });
 const trackGroups = trains.map(() => null);
 const dimensions = trains.map(() => ({ ...fallbackSize }));
+const dimensionsReady = trains.map(() => false);
 const projectedPoint = new THREE.Vector3();
 const materialRecords = trains.map(() => []);
 const modelMeshes = trains.map(() => []);
@@ -125,6 +132,7 @@ const startupTimings = {};
 let currentLoadState;
 let longTaskObserver;
 let firstHeroRenderAt = 0;
+let cameraFrameCount = 0;
 let baseCompilePromise = Promise.resolve();
 if (params.has("measure") && typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
   longTaskObserver = new PerformanceObserver(list => {
@@ -633,10 +641,14 @@ function loadModel(index) {
     }
     const center = bounds.getCenter(new THREE.Vector3());
     const size = bounds.getSize(new THREE.Vector3());
+    if (![size.x, size.y, size.z].every(value => Number.isFinite(value) && value > 0)) {
+      throw new Error("Train model has invalid dimensions.");
+    }
     model.position.x -= bounds.min.x;
     model.position.y -= bounds.min.y;
     model.position.z -= center.z;
     dimensions[index] = { length: size.x, height: size.y, width: size.z };
+    dimensionsReady[index] = true;
     addHeadlights(model, index);
     recordMaterialLighting(model, index);
     const angle = trackAngle(index);
@@ -797,14 +809,27 @@ function setOverlay(index, animate = true) {
 }
 
 function fitSettings(indexValue) {
-  const lower = Math.floor(indexValue);
+  const safeIndex = THREE.MathUtils.clamp(
+    Number.isFinite(indexValue) ? indexValue : displayedFocusIndex,
+    0,
+    trains.length - 1,
+  );
+  const lower = Math.floor(safeIndex);
   const upper = Math.min(trains.length - 1, lower + 1);
-  const mix = indexValue - lower;
+  const mix = safeIndex - lower;
   const length = THREE.MathUtils.lerp(dimensions[lower].length, dimensions[upper].length, mix);
   const height = THREE.MathUtils.lerp(dimensions[lower].height, dimensions[upper].height, mix);
   const width = THREE.MathUtils.lerp(dimensions[lower].width, dimensions[upper].width, mix);
   const viewportWidth = visual.clientWidth || window.innerWidth;
-  const aspect = camera.aspect;
+  const viewportHeight = visual.clientHeight || window.innerHeight || 1;
+  const measuredAspect = camera.aspect;
+  const fallbackAspect = Number.isFinite(viewportWidth) && viewportWidth > 0
+    ? viewportWidth / Math.max(1, viewportHeight)
+    : 1;
+  const measuredAspectValue = Number.isFinite(measuredAspect) && measuredAspect > 0
+    ? measuredAspect
+    : Number.isFinite(fallbackAspect) && fallbackAspect > 0 ? fallbackAspect : 1;
+  const aspect = THREE.MathUtils.clamp(measuredAspectValue, .1, 10);
   const mobile = viewportWidth < 640;
   const sideAngle = THREE.MathUtils.degToRad(mobile ? 18 : 20);
   const elevation = mobile ? .045 : .06;
@@ -813,7 +838,7 @@ function fitSettings(indexValue) {
   const projectedHeight = height * Math.cos(elevation) + length * Math.cos(sideAngle) * Math.sin(elevation);
   const horizontalDistance = projectedWidth / ((mobile ? 2 : 1.56) * Math.tan(horizontalFov / 2));
   const verticalDistance = projectedHeight / (1.62 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  const noseDistance = mobile ? 0 : (length * .53 + 10) / Math.cos(sideAngle);
+  const noseDistance = (length * .53 + 10) / Math.cos(sideAngle);
   const distance = Math.max(horizontalDistance, verticalDistance, noseDistance) * 1.12;
   cameraSettings.length = length;
   cameraSettings.height = height;
@@ -825,16 +850,122 @@ function fitSettings(indexValue) {
   return cameraSettings;
 }
 
+function positionTrains(indexValue) {
+  for (let index = 0; index < groups.length; index++) {
+    const angle = trackAngle(index);
+    const noseX = noseRadius * Math.sin(angle);
+    const noseZ = -noseRadius * Math.cos(angle);
+    const roll = Math.max(0, 1 - Math.abs(indexValue - index)) * 4;
+    groups[index].position.set(
+      noseX + Math.sin(angle) * (Math.abs(indexValue - index) * setbackPerSlot - roll),
+      0,
+      noseZ - Math.cos(angle) * (Math.abs(indexValue - index) * setbackPerSlot - roll),
+    );
+  }
+}
+
+function keepCameraOutsideTrains() {
+  cameraRayDirection.copy(camera.position).sub(cameraTarget);
+  const currentDistance = cameraRayDirection.length();
+  if (!Number.isFinite(currentDistance) || currentDistance <= 0) return;
+  cameraRayDirection.multiplyScalar(1 / currentDistance);
+  let safeDistance = currentDistance;
+  for (let index = 0; index < groups.length; index++) {
+    const group = groups[index];
+    if (!group.parent) continue;
+    group.updateWorldMatrix(true, false);
+    const { length, height, width } = dimensions[index];
+    cameraTrainCenter.set(length * .5, height * .5, 0).applyMatrix4(group.matrixWorld);
+    const scale = Math.max(Math.abs(group.scale.x), Math.abs(group.scale.y), Math.abs(group.scale.z));
+    const radius = Math.hypot(length * .5, height * .5, width * .5) * scale + minimumTrainClearance;
+    cameraTrainOffset.copy(cameraTrainCenter).sub(cameraTarget);
+    const along = cameraTrainOffset.dot(cameraRayDirection);
+    const perpendicularSquared = Math.max(0, cameraTrainOffset.lengthSq() - along * along);
+    if (perpendicularSquared >= radius * radius) continue;
+    const alongRadius = Math.sqrt(radius * radius - perpendicularSquared);
+    const nearDistance = along - alongRadius;
+    const farDistance = along + alongRadius;
+    if (currentDistance >= nearDistance && currentDistance <= farDistance) {
+      safeDistance = Math.max(safeDistance, farDistance + .01);
+    }
+  }
+  if (safeDistance > currentDistance) {
+    camera.position.copy(cameraTarget).addScaledVector(cameraRayDirection, safeDistance);
+  }
+}
+
+function distanceToTrainBounds(index) {
+  const group = groups[index];
+  if (!group.parent) return null;
+  group.updateWorldMatrix(true, false);
+  cameraLocalPosition.copy(camera.position);
+  group.worldToLocal(cameraLocalPosition);
+  const { length, height, width } = dimensions[index];
+  const distanceX = Math.max(0, -cameraLocalPosition.x, cameraLocalPosition.x - length);
+  const distanceY = Math.max(0, -cameraLocalPosition.y, cameraLocalPosition.y - height);
+  const distanceZ = Math.max(0, Math.abs(cameraLocalPosition.z) - width * .5);
+  return Math.hypot(distanceX, distanceY, distanceZ) * Math.abs(group.scale.x);
+}
+
+function publishCameraFrame(delta) {
+  if (!params.has("measure")) return;
+  const rounded = value => Number.isFinite(value) ? Math.round(value * 1000) / 1000 : null;
+  const loaded = [];
+  let minimumClearance = Infinity;
+  for (let index = 0; index < groups.length; index++) {
+    if (!groups[index].parent) continue;
+    const clearance = distanceToTrainBounds(index);
+    minimumClearance = Math.min(minimumClearance, clearance);
+    loaded.push({
+      id: trains[index].id,
+      index: index + 1,
+      dimensionsReady: dimensionsReady[index],
+      dimensions: dimensions[index],
+      clearance: rounded(clearance),
+    });
+  }
+  document.documentElement.dataset.fleetCameraFrame = JSON.stringify({
+    frame: ++cameraFrameCount,
+    timeMs: Math.round(performance.now()),
+    deltaSeconds: rounded(delta),
+    focusIndex: displayedFocusIndex,
+    targetFocusIndex: focusIndex,
+    cameraIndex: rounded(cameraIndex),
+    targetIndex: rounded(targetIndex),
+    cameraVelocity: rounded(cameraVelocity),
+    cameraPosition: {
+      x: rounded(camera.position.x),
+      y: rounded(camera.position.y),
+      z: rounded(camera.position.z),
+    },
+    aspect: rounded(camera.aspect),
+    viewport: {
+      width: visual.clientWidth,
+      height: visual.clientHeight,
+      innerHeight: window.innerHeight,
+      visualHeight: window.visualViewport?.height ?? null,
+      devicePixelRatio: window.devicePixelRatio,
+    },
+    minimumTrainClearance: Number.isFinite(minimumClearance) ? rounded(minimumClearance) : null,
+    loaded,
+  });
+}
+
 function cameraForIndex(indexValue) {
-  const settings = fitSettings(indexValue);
-  const angle = trackAngle(indexValue);
+  const safeIndex = THREE.MathUtils.clamp(
+    Number.isFinite(indexValue) ? indexValue : displayedFocusIndex,
+    0,
+    trains.length - 1,
+  );
+  const settings = fitSettings(safeIndex);
+  const angle = trackAngle(safeIndex);
   const noseX = noseRadius * Math.sin(angle);
   const noseZ = -noseRadius * Math.cos(angle);
   const rearX = Math.sin(angle);
   const rearZ = -Math.cos(angle);
   const frontX = -rearX;
   const frontZ = -rearZ;
-  const weight = Math.max(0, 1 - Math.abs(indexValue - Math.round(indexValue)));
+  const weight = Math.max(0, 1 - Math.abs(safeIndex - Math.round(safeIndex)));
   const roll = weight * 4;
   const targetAlongTrack = settings.mobile ? settings.length * .3 : -settings.length * .12;
   const centerX = noseX + rearX * targetAlongTrack + frontX * roll;
@@ -860,6 +991,7 @@ function cameraForIndex(indexValue) {
     centerY + elevation,
     centerZ + viewZ * settings.distance,
   );
+  keepCameraOutsideTrains();
   camera.lookAt(cameraTarget);
   keyLight.position.set(
     centerX + viewX * 22 + 12,
@@ -925,8 +1057,7 @@ function scheduleRender() {
 }
 
 function cancelRender() {
-  if (!frameId) return;
-  cancelAnimationFrame(frameId);
+  if (frameId) cancelAnimationFrame(frameId);
   frameId = 0;
   lastFrame = 0;
 }
@@ -934,8 +1065,32 @@ function cancelRender() {
 function renderFrame(time) {
   frameId = 0;
   if (!renderer || !visible || document.hidden) return;
-  const delta = lastFrame ? Math.min((time - lastFrame) / 1000, .05) : .016;
-  lastFrame = time;
+  const frameTime = Number.isFinite(time) ? time : performance.now();
+  const elapsed = lastFrame ? (frameTime - lastFrame) / 1000 : 1 / 60;
+  const delta = Number.isFinite(elapsed)
+    ? THREE.MathUtils.clamp(elapsed, 0, maximumFrameDelta)
+    : 1 / 60;
+  lastFrame = frameTime;
+  focusIndex = Math.round(THREE.MathUtils.clamp(
+    Number.isFinite(focusIndex) ? focusIndex : displayedFocusIndex,
+    0,
+    trains.length - 1,
+  ));
+  targetIndex = THREE.MathUtils.clamp(
+    Number.isFinite(targetIndex) ? targetIndex : focusIndex,
+    0,
+    trains.length - 1,
+  );
+  const boundedCameraIndex = THREE.MathUtils.clamp(
+    Number.isFinite(cameraIndex) ? cameraIndex : targetIndex,
+    0,
+    trains.length - 1,
+  );
+  if (boundedCameraIndex !== cameraIndex) cameraVelocity = 0;
+  cameraIndex = boundedCameraIndex;
+  if (!Number.isFinite(cameraVelocity)) cameraVelocity = 0;
+  if (!Number.isFinite(nightMix)) nightMix = nightTarget;
+  if (!Number.isFinite(nightVelocity)) nightVelocity = 0;
   let moving = false;
   if (reducedMotion) {
     cameraIndex = targetIndex;
@@ -966,6 +1121,17 @@ function renderFrame(time) {
       moving = true;
     }
   }
+  if (!Number.isFinite(cameraIndex)) {
+    cameraIndex = targetIndex;
+    cameraVelocity = 0;
+  } else {
+    const boundedIndex = THREE.MathUtils.clamp(cameraIndex, 0, trains.length - 1);
+    if (boundedIndex !== cameraIndex) cameraVelocity = 0;
+    cameraIndex = boundedIndex;
+  }
+  if (!Number.isFinite(cameraVelocity)) cameraVelocity = 0;
+  nightMix = THREE.MathUtils.clamp(Number.isFinite(nightMix) ? nightMix : nightTarget, 0, 1);
+  if (!Number.isFinite(nightVelocity)) nightVelocity = 0;
   const cameraFocusIndex = THREE.MathUtils.clamp(Math.round(cameraIndex), 0, trains.length - 1);
   if (cameraFocusIndex !== displayedFocusIndex) {
     setModelFocus(displayedFocusIndex, false);
@@ -973,7 +1139,7 @@ function renderFrame(time) {
     setModelFocus(displayedFocusIndex, true);
     setOverlay(displayedFocusIndex);
   }
-  cameraForIndex(cameraIndex);
+  positionTrains(cameraIndex);
   for (let index = 0; index < groups.length; index++) {
     if (!groups[index].parent) continue;
     if (groups[index].userData.fading) {
@@ -984,16 +1150,8 @@ function renderFrame(time) {
       if (progress < 1) moving = true;
       else groups[index].userData.fading = false;
     }
-    const angle = trackAngle(index);
-    const noseX = noseRadius * Math.sin(angle);
-    const noseZ = -noseRadius * Math.cos(angle);
-    const roll = Math.max(0, 1 - Math.abs(cameraIndex - index)) * 4;
-    groups[index].position.set(
-      noseX + Math.sin(angle) * (Math.abs(cameraIndex - index) * setbackPerSlot - roll),
-      0,
-      noseZ - Math.cos(angle) * (Math.abs(cameraIndex - index) * setbackPerSlot - roll),
-    );
   }
+  cameraForIndex(cameraIndex);
   camera.updateMatrixWorld();
   for (let index = 0; index < trackGroups.length; index++) {
     const trackGroup = trackGroups[index];
@@ -1034,6 +1192,7 @@ function renderFrame(time) {
   if (firstModelRendered && !firstHeroRenderAt) firstHeroRenderAt = performance.now();
   const renderDuration = performance.now() - renderStartedAt;
   publishScreenHeights();
+  publishCameraFrame(delta);
   if (params.has("measure") && renderDuration > 20) {
     renderTimings.push({
       startMs: Math.round(renderStartedAt - pageStart),
@@ -1056,7 +1215,11 @@ function prefetchDossier() {
 }
 
 function selectFocus(index, preserveTarget = false) {
-  const next = THREE.MathUtils.clamp(index, 0, trains.length - 1);
+  const next = THREE.MathUtils.clamp(
+    Number.isFinite(index) ? index : Number.isFinite(focusIndex) ? focusIndex : displayedFocusIndex,
+    0,
+    trains.length - 1,
+  );
   if (next !== focusIndex) focusIndex = next;
   if (!preserveTarget) targetIndex = focusIndex;
   if (renderer) {
@@ -1263,15 +1426,19 @@ function resizeRenderer() {
   if (!renderer) return;
   const width = visual.clientWidth;
   const height = visual.clientHeight;
-  if (!width || !height) return;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+  const measuredAspect = width / height;
+  if (!Number.isFinite(measuredAspect) || measuredAspect <= 0) return;
+  const aspect = THREE.MathUtils.clamp(measuredAspect, .1, 10);
   const mobile = width < 640;
-  const devicePixelRatio = window.devicePixelRatio || 1;
+  const reportedPixelRatio = window.devicePixelRatio;
+  const devicePixelRatio = Number.isFinite(reportedPixelRatio) && reportedPixelRatio > 0 ? reportedPixelRatio : 1;
   const pixelRatio = mobile
     ? Math.min(devicePixelRatio, 1.5)
     : Math.min(Math.max(devicePixelRatio, 1.5), 1.75);
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height, false);
-  camera.aspect = width / height;
+  camera.aspect = aspect;
   camera.fov = mobile ? 42 : width < 1100 ? 26 : 22;
   camera.updateProjectionMatrix();
   if (firstModelRendered) scheduleRender();
@@ -1312,10 +1479,25 @@ function initializeInteraction() {
   stage.addEventListener("pointerdown", event => {
     if (event.target.closest("button, a, nav")) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, start: targetIndex, mode: "", moved: false };
+    if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+    const start = THREE.MathUtils.clamp(
+      Number.isFinite(targetIndex) ? targetIndex : displayedFocusIndex,
+      0,
+      trains.length - 1,
+    );
+    gesture = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      start,
+      startFocus: THREE.MathUtils.clamp(focusIndex, 0, trains.length - 1),
+      mode: "",
+      moved: false,
+    };
   });
   stage.addEventListener("pointermove", event => {
     if (!gesture || gesture.id !== event.pointerId) return;
+    if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
     const deltaX = event.clientX - gesture.x;
     const deltaY = event.clientY - gesture.y;
     if (!gesture.mode && Math.hypot(deltaX, deltaY) > 8) {
@@ -1330,8 +1512,10 @@ function initializeInteraction() {
     if (gesture.mode !== "horizontal") return;
     event.preventDefault();
     gesture.moved = true;
+    const nextTarget = gesture.start - deltaX / Math.max(visual.clientWidth, 1) * (trains.length - 1);
+    if (!Number.isFinite(nextTarget)) return;
     targetIndex = THREE.MathUtils.clamp(
-      gesture.start - deltaX / Math.max(visual.clientWidth, 1) * (trains.length - 1),
+      nextTarget,
       0,
       trains.length - 1,
     );
@@ -1345,13 +1529,33 @@ function initializeInteraction() {
   }, { passive: false });
   stage.addEventListener("pointerup", event => {
     if (!gesture || gesture.id !== event.pointerId) return;
-    if (gesture.mode === "horizontal") selectFocus(Math.round(targetIndex));
+    if (gesture.mode === "horizontal") {
+      selectFocus(Math.round(Number.isFinite(targetIndex) ? targetIndex : gesture.startFocus));
+    }
     else if (!gesture.mode && event.target === canvas) {
       focusFromCanvas(event);
     }
     gesture = null;
   });
-  stage.addEventListener("pointercancel", () => { gesture = null; });
+  const cancelGesture = () => {
+    if (!gesture) return;
+    const restoreFocus = gesture.startFocus;
+    gesture = null;
+    selectFocus(restoreFocus);
+  };
+  stage.addEventListener("pointercancel", event => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    cancelGesture();
+  });
+  stage.addEventListener("touchend", () => {
+    if (!gesture) return;
+    const nextFocus = gesture.mode === "horizontal" && Number.isFinite(targetIndex)
+      ? Math.round(targetIndex)
+      : gesture.startFocus;
+    gesture = null;
+    selectFocus(nextFocus);
+  }, { passive: true });
+  stage.addEventListener("touchcancel", cancelGesture, { passive: true });
 }
 
 initRenderer();
@@ -1363,6 +1567,7 @@ if (renderer) {
   const resizeObserver = new ResizeObserver(resizeRenderer);
   resizeObserver.observe(visual);
   window.addEventListener("resize", resizeRenderer);
+  window.visualViewport?.addEventListener("resize", resizeRenderer);
   window.addEventListener("seibu:theme", event => {
     nightTarget = event.detail.night ? 1 : 0;
     scheduleRender();
