@@ -62,6 +62,7 @@ class CarLOD extends THREE.LOD {
     if (level === this.current) return;
     this.current = level;
     levels.forEach(({ object }, index) => { object.visible = index === level; });
+    if (this.caster) this.caster.visible = level < 2;
   }
 }
 const eye = new THREE.Vector3(), here = new THREE.Vector3();
@@ -105,13 +106,13 @@ export async function loadConsist(ctx, model, { cars = modelInfo(model)?.default
     levels(lod, [
       [mesh(`bodies_${spec.body}_near`, body.material), mesh(`decals_${spec.decal}_near`, decal.material), mesh(`glass_${spec.glass}_near`, glass.material)],
       [mesh(`bodies_${spec.body}_mid`, body.material), mesh(`decals_${spec.decal}_near`, decal.material), mesh(`glass_${spec.glass}_mid`, glass.material)],
-      [mesh(`bodies_${spec.body}_far`, body.material)],
+      [mesh(`bodies_${spec.body}_far`, body.material, true)],
     ]);
     for (const child of lod.levels.flatMap(level => level.object.children)) if (child.material === glass.material) child.renderOrder = 2;
     object.add(lod);
     // The lightest body casts the shadow at every level, so close trains stay cheap in the shadow pass.
     const caster = mesh(`bodies_${spec.body}_far`, shadowMaterial, true);
-    caster.receiveShadow = false; object.add(caster);
+    caster.receiveShadow = false; lod.caster = caster; object.add(caster);
     const bogies = spec.bogies.map(item => {
       const bogie = new CarLOD(shared);
       levels(bogie, [[mesh(`bogies_${item.index}_near`, wheels.material)], [mesh(`bogies_${item.index}_mid`, wheels.material)], []]);
@@ -215,7 +216,7 @@ function glowMaterial() {
     fragmentShader: `varying vec4 glow;
       void main() {
         float r = length(gl_PointCoord - .5) * 2.;
-        float shine = exp(-r * r * 26.) * .9 + .16 * pow(max(1. - r, 0.), 2.4);
+        float shine = exp(-r * r * 26.) * .9 + .3 * pow(max(1. - r, 0.), 2.6);
         gl_FragColor = vec4(glow.rgb * shine * glow.a, 1.);
       }`,
   });
