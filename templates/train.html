@@ -20,10 +20,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css">
   <script type="importmap">{"imports":{"three":"/assets/vendor/three/build/three.module.min.js","three/addons/":"/assets/vendor/three/examples/jsm/"}}</script>
+  %%SCENE_PRELOADS%%
 </head>
 <body class="train-page">
-  <div id="stage" aria-hidden="true">%%STAGE_FALLBACK%%</div>
-  %%LOADER%%
+  <div id="stage">%%STAGE_FALLBACK%%%%LOADER%%</div>
   <div class="progress mono" aria-hidden="true">%%PROGRESS%%</div>
   <header class="site-nav">
     <a class="brand" href="%%HOME_URL%%">Seibu <i>trains</i></a>

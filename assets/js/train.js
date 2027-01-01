@@ -23,6 +23,7 @@ if (renderer) {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.domElement.setAttribute("aria-hidden", "true");
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -44,6 +45,7 @@ let environment;
 let gravel;
 let train;
 let track;
+let initialTrain;
 let trainLength = 1;
 let trainHeight = 1;
 let trainStart = 0;
@@ -79,6 +81,24 @@ function glaze(material, panorama) {
       #include <opaque_fragment>`
     )}`;
   };
+  material.needsUpdate = true;
+}
+
+function applyEnvironment(sky) {
+  environment = sky;
+  environment.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = environment;
+  for (const material of materialSet) {
+    if (["driver", "windscreen", "window"].includes(material.name)) glaze(material, environment);
+  }
+  dirty = true;
+}
+
+function addTrack() {
+  if (track || !gravel || !train || data.trackType === "guideway" || train.getObjectByName("Guideway")) return;
+  track = trackBed(trainLength, gravel);
+  scene.add(track);
+  dirty = true;
 }
 
 function coveLight(material) {
@@ -371,10 +391,7 @@ async function loadTrain(url, firstLoad = false) {
     }
   });
   scene.add(train);
-  if (firstLoad && gravel && data.trackType !== "guideway" && !train.getObjectByName("Guideway")) {
-    track = trackBed(trainLength, gravel);
-    scene.add(track);
-  }
+  if (firstLoad) addTrack();
   const triangles = [];
   train.traverse(object => {
     if (object.isMesh && object.geometry.index) triangles.push(object.geometry.index.count / 3);
@@ -406,20 +423,12 @@ window.addEventListener("seibu:theme", event => {
   dirty = true;
 });
 window.addEventListener("seibu:livery", event => {
-  loadTrain(event.detail.glb).catch(error => {
+  initialTrain.then(() => loadTrain(event.detail.glb)).catch(error => {
     console.error("Could not load the selected livery.", error);
   });
 });
 
 try {
-  const [sky, ballast] = await Promise.all([
-    new RGBELoader().loadAsync("/assets/railway.hdr"),
-    new THREE.TextureLoader().loadAsync("/assets/ballast.webp"),
-  ]);
-  environment = sky;
-  environment.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = environment;
-  gravel = ballast;
   const requestedLivery = new URLSearchParams(window.location.search).get("livery");
   const initialLivery = data.liveries.find(item => item.id === requestedLivery && item.glb) ?? data.liveries.find(item => item.glb);
   document.querySelectorAll(".livery-button").forEach(button => {
@@ -431,7 +440,17 @@ try {
       if (note) note.textContent = button.dataset.note;
     }
   });
-  await loadTrain(initialLivery?.glb ?? "/models/001.glb", true);
+  initialTrain = loadTrain(initialLivery?.glb ?? "/models/001.glb", true);
+  void new RGBELoader().loadAsync("/assets/railway.hdr").then(applyEnvironment).catch(error => {
+    console.warn("Could not load railway lighting.", error);
+  });
+  void new THREE.TextureLoader().loadAsync("/assets/ballast.webp").then(ballast => {
+    gravel = ballast;
+    addTrack();
+  }).catch(error => {
+    console.warn("Could not load the track texture.", error);
+  });
+  await initialTrain;
   time = targetTime;
   lastFrame = performance.now();
   animate(lastFrame);
