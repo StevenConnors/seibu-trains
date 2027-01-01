@@ -38,7 +38,7 @@ export function planMasts(network, site) {
       hits.sort((a, b) => a.lat - b.lat);
       let lo = hits.findIndex(h => h.edge === piece.edges.at(-1)), hi = hits.findIndex(h => h.edge === piece.edges[0]);
       if (lo < 0 || hi < 0) continue; if (lo > hi) [lo, hi] = [hi, lo];
-      const off = elevated ? wallOf(piece.def) + 1.7 : 15.2;
+      const off = elevated ? wallOf(piece.def) + 1.7 : piece.def.angle ? 17.4 : 15.2; // car centres swing in on curves
       const joins = (next, gap) => gap < off + 13.4 || piece.def.tracks < 2 && next.edge.piece.def.tracks < 2 && gap < 70 && !covered(next, piece.z, 118);
       while (lo > 0 && joins(hits[lo - 1], hits[lo].lat - hits[lo - 1].lat)) lo--;
       while (hi < hits.length - 1 && joins(hits[hi + 1], hits[hi + 1].lat - hits[hi].lat)) hi++;
