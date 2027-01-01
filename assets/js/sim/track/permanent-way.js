@@ -5,7 +5,6 @@ import { at, edgeFrame, frameAt, Geo, matrixOf, rgb, seeded, v3 } from "./geo.js
 export const RAIL = 4.95, BASE = -7, TOP = -2.62;
 export const HALF_TIE = { wood: 9.2, concrete: 8.35, slab: 0 };
 const PITCH = { wood: 4.96, concrete: 4.43, slab: 4.43 };
-const FLAT = { x: 0, y: 1, z: 0 };
 const dropTo = (p, y) => v3(p.x, y, p.z);
 const stations = (length, step) => { const n = Math.max(2, Math.ceil(length / step)); return Array.from({ length: n + 1 }, (_, i) => i / n); };
 export const isSlab = def => def.surface === "slab" && !(def.deck === "viaduct" && def.kind === "curve");
@@ -17,30 +16,33 @@ const SECTION = [
   [-.34, 0, 1, 0, 1], [.34, 0, 1, 0, 1], [.45, -.11, .8, .8, .6], [.45, -.58, .1, 1, 0], [.17, -.8, 0, .7, -.7], [.17, -1.62, 0, 1, .1],
   [.86, -1.86, 0, .4, .9], [.86, -2.06, 0, 1, 0],
 ];
-const TOPCOL = rgb(0xd9d2c2), SIDECOL = rgb(0x877d70);
+const FACES = [null, null, [1, 0], [.5, -.86], [1, .06], [.33, .94], [1, 0]];
+const TOPCOL = rgb(0xd9d2c2), SIDECOL = rgb(0x948a7c);
 // `clamp(offset, i)` trims the section for planed blades and frog points.
 export function railAlong(geo, frames, { clamp, drop, ends = true } = {}) {
   const rows = frames.map((f, i) => [-1, 1].map(side => SECTION.map(([o, h, polish, nx, ny]) => {
     let lat = o * side; if (clamp) lat = clamp(lat, i);
     const wide = Math.abs(o) > .3 && h > -.7;
     return {
-      p: at(f, lat, h - (drop?.(i) ?? 0)), n: f.l.clone().multiplyScalar(nx * side).addScaledVector(f.u, ny).normalize(),
+      l: f.l, u: f.u, p: at(f, lat, h - (drop?.(i) ?? 0)), n: f.l.clone().multiplyScalar(nx * side).addScaledVector(f.u, ny).normalize(),
       aSide: wide && !clamp ? [f.l.x * side, f.l.y * side, f.l.z * side, polish] : [0, 0, 0, polish],
       col: TOPCOL.map((c, k) => c * polish + SIDECOL[k] * (1 - polish)),
     };
   })));
-  const quad = (a, b, c, d) => {
+  const quad = (a, b, c, d, face) => {
     const start = geo.pos.length / 3;
-    geo.quad(a.p, b.p, c.p, d.p, [a.n, b.n, c.n, d.n], undefined, [a, b, c, d]);
+    const flat = face && a.l.clone().multiplyScalar(face[0]).addScaledVector(a.u, face[1]).normalize();
+    geo.quad(a.p, b.p, c.p, d.p, flat ?? [a.n, b.n, c.n, d.n], undefined, [a, b, c, d]);
     [a, b, c, d].forEach((v, k) => geo.col.splice((start + k) * 3, 3, ...v.col));
   };
   for (let i = 1; i < rows.length; i++) {
     quad(rows[i - 1][0][1], rows[i][0][1], rows[i][1][1], rows[i - 1][1][1]);
-    for (const side of [0, 1]) for (let k = 1; k + 1 < SECTION.length; k++) quad(rows[i - 1][side][k], rows[i][side][k], rows[i][side][k + 1], rows[i - 1][side][k + 1]);
+    for (const side of [0, 1]) for (let k = 1; k + 1 < SECTION.length; k++) quad(rows[i - 1][side][k], rows[i][side][k], rows[i][side][k + 1], rows[i - 1][side][k + 1], FACES[k] && [FACES[k][0] * (side ? 1 : -1), FACES[k][1]]);
   }
   if (ends) for (const [row, f, sign] of [[rows[0], frames[0], -1], [rows.at(-1), frames.at(-1), 1]]) {
-    const n = f.t.clone().multiplyScalar(sign);
+    const n = f.t.clone().multiplyScalar(sign), keep = geo.color; geo.color = SIDECOL;
     for (let k = 1; k + 1 < SECTION.length; k++) geo.quad(row[0][k].p, row[1][k].p, row[1][k + 1].p, row[0][k + 1].p, n);
+    geo.color = keep;
   }
 }
 export const shifted = (f, lat) => ({ ...f, p: at(f, lat, 0) });
@@ -53,7 +55,7 @@ export function straightRails(geo, edge, straight) {
 
 // Moulded roadbed: rows of section points swept along the piece. The ends are
 // chamfered so that neighbouring pieces show their joint.
-function bedRows(geo, rows, { cap = true, vOffset = 0 } = {}) {
+function bedRows(geo, rows, { cap = true, vOffset = 0, planar } = {}) {
   const along = [0];
   for (let i = 1; i < rows.length; i++) { const m = rows[i].length >> 1; along.push(along[i - 1] + rows[i][m].p.distanceTo(rows[i - 1][m].p)); }
   const across = [0];
@@ -68,7 +70,7 @@ function bedRows(geo, rows, { cap = true, vOffset = 0 } = {}) {
   for (let i = 1; i < rows.length; i++) for (let k = 0; k + 1 < rows[i].length; k++) {
     const a = rows[i - 1][k], b = rows[i][k], c = rows[i][k + 1], d = rows[i - 1][k + 1];
     geo.quad(a.p, b.p, c.p, d.p, [normals[i - 1][k], normals[i][k], normals[i][k], normals[i - 1][k]],
-      [along[i - 1], across[k] + vOffset, along[i], across[k] + vOffset, along[i], across[k + 1] + vOffset, along[i - 1], across[k + 1] + vOffset],
+      planar ? [a, b, c, d].flatMap(q => planar(q.p)) : [along[i - 1], across[k] + vOffset, along[i], across[k] + vOffset, along[i], across[k + 1] + vOffset, along[i - 1], across[k + 1] + vOffset],
       [a, b, c, d].map(q => ({ aTie: q.tie })));
   }
   if (cap) for (const [row, next] of [[rows[0], rows[1]], [rows.at(-1), rows.at(-2)]]) {
@@ -88,8 +90,7 @@ export function groundBed(geo, piece, seed) {
   const rows = chamfered(length, 2.4).map(([t, sink]) => {
     const row = [], base = piece.z + BASE;
     const point = (f, lat, up, tie = [t * n, half - Math.abs(lat), type]) => row.push({ p: at(f, lat, up - sink), tie, base });
-    const edges = [...piece.edges].sort((a, b) => 0);
-    const fs = edges.map(e => edgeFrame(e, e.length * t));
+    const fs = piece.edges.map(e => edgeFrame(e, e.length * t));
     if (fs.length === 2 && at(fs[0], 0, 0).sub(at(fs[1], 0, 0)).dot(fs[0].l) < 0) fs.reverse();
     fs.forEach((f, k) => {
       if (!k) {
@@ -103,13 +104,31 @@ export function groundBed(geo, piece, seed) {
       } else {
         point(f, -9.7, TOP);
         const g = fs[1], gap = f.p.distanceTo(g.p), low = Math.min(1, Math.max(0, (gap - 34) / 12));
-        const dip = TOP - .25 - low * 3.7, inset = 10.6 + low * 1.7;
+        const dip = TOP - .25 - low * 5, inset = 10.6 + low * 1.7;
         for (const [q, lat] of [[f, -inset], [g, inset]]) { const p = at(q, lat, 0); p.y = piece.z + dip + wobble(.1) - sink; row.push({ p, tie: [t * n, -3, type], base }); }
       }
     });
     return row;
   });
   bedRows(geo, rows, { vOffset: random() * 30 });
+}
+
+// Loose relief along both shoulders, so the edge of the bed is stones and not a line.
+export function collectStones(piece, add) {
+  const random = seeded(piece.index * 53 + 29), turn = new THREE.Quaternion(), axis = v3(), size = v3();
+  const outer = piece.edges.slice(0, 2);
+  for (const edge of outer) for (const side of [-1, 1]) {
+    if (outer.length > 1) {
+      const other = outer.find(e => e !== edge), a = edgeFrame(edge, edge.length / 2), b = edgeFrame(other, other.length / 2);
+      if (b.p.clone().sub(a.p).dot(a.l) * side > 0) continue;
+    }
+    for (let s = .8; s < edge.length - .8; s += .2 + random() * .5) {
+      const f = edgeFrame(edge, s), t = random(), r = .24 + .24 * random() ** 2, lat = 9.9 + 2.5 * t, slope = t < .3 ? -.9 * t : -.27 - 4.1 * (t - .3) / .7;
+      const p = at(f, side * lat, TOP + slope + r * .12);
+      axis.set(random() - .5, random() - .5, random() - .5).normalize(); turn.setFromAxisAngle(axis, random() * 6.3); size.set(r, r * (.6 + random() * .4), r * (.75 + random() * .25));
+      const pick = random(); add("stone", new THREE.Matrix4().compose(p, turn, size), pick < .08 ? .62 : pick < .2 ? .11 : .2 + random() * .16);
+    }
+  }
 }
 
 // Sleepers, grouped in cells so near cells get full detail and far ones none.
@@ -137,9 +156,10 @@ export function tieGeometry(kind, detail) {
       g.quad(P(-a, top - chamfer, s * half), P(a, top - chamfer, s * half), P(a, base, s * half), P(-a, base, s * half), nz, uv);
     }
   };
-  if (kind === "wood") body(9.2, 2.15, -2.03, .16, wood, .02);
+  if (kind === "wood" || kind === "timber") body(9.2, 2.15, -2.03, .16, wood, .02);
   if (kind === "concrete") body(8.35, 1.8, -2.03, .22, crete, .53);
   if (kind === "slab") for (const r of [-RAIL, RAIL]) { g.color = crete.map(c => c * .86); g.box(f, [0, -2.35, r], [1.9, .62, 3.3], "b"); }
+  if (kind === "timber") return g.build();
   if (detail) for (const r of [-RAIL, RAIL]) {
     g.color = steel; if (kind === "wood") g.box(f, [0, -1.985, r], [1.5, .1, 2.9], "b");
     for (const s of [-1, 1]) {
@@ -153,6 +173,13 @@ export function tieGeometry(kind, detail) {
   return g.build();
 }
 
+// Outer half of a sleeper plate with its spikes, for turnout stock rails.
+export function clipGeometry() {
+  const g = new Geo(), f = frameAt({ x: 0, y: 0 }); g.color = rgb(0x4a4038);
+  g.box(f, [0, -1.985, -.95], [1.5, .1, 1], "b"); for (const q of [-.42, .42]) g.box(f, [q, -1.74, -.98], [.3, .42, .34], "b");
+  return g.build();
+}
+
 // UniJoiner: grey moulded shoe with the folded metal rail joiner inside it.
 export function joinerGeometry() {
   const g = new Geo(), f = frameAt({ x: 0, y: 0 });
@@ -160,7 +187,7 @@ export function joinerGeometry() {
   g.box(f, [0, -2.72, 0], [9.6, 1.1, 4.1], "b");
   for (const s of [-1, 1]) { g.box(f, [0, -1.95, s * 1.62], [7.4, .74, .7], "b"); g.box(f, [0, -1.5, s * 1.72], [2.4, .24, .46], "b"); }
   g.color = rgb(0xaaa294);
-  for (const s of [-1, 1]) g.box(f, [0, -1.72, s * .72], [5.6, .42, .5], "b");
+  for (const s of [-1, 1]) g.box(f, [0, -1.78, s * .6], [5.6, .3, .74], "b");
   return g.build();
 }
 
@@ -190,7 +217,8 @@ export function buildTurnout(piece, out, materials) {
     add(branch, 0, TOP); add(branch, 9.9 + w(), TOP); add(branch, 10.75 + w(), TOP - .75); add(branch, 12.35 + w(), BASE);
     return row;
   });
-  bedRows(bed, rows);
+  const home = placed(0, 0);
+  bedRows(bed, rows, { planar: p => { const d = p.clone().sub(home.p), lat = d.dot(home.l) * side; return [d.dot(home.t), lat + (d.y + 2.6) * (lat > 0 ? -1.4 : 1.4)]; } });
 
   // long timbers, fanning half-way between the two roads
   const n = Math.round(L / 4.96);
@@ -200,6 +228,8 @@ export function buildTurnout(piece, out, materials) {
     if (y < 17.6) out.tie("timber", scaled(L * t, y / 2, a * 90 / Math.PI * .6, 9.2 + y / 2), .95 + random() * .1);
     else { out.tie("timber", scaled(L * t, 0, 0, 9.2), 1); out.tie("timber", scaled(R * Math.sin(a), y, a * 180 / Math.PI, 9.2), 1); }
   }
+
+  for (let i = 0; i < n; i++) for (const [path, span, s] of [[line(-RAIL), L, -1], [curve(RAIL), arcLength, 1]]) out.tie("clip", matrixOf(path(span * (i + .5) / n)).multiply(new THREE.Matrix4().makeScale(1, 1, -s * side)), 1);
 
   // stock rails
   railAlong(rail, run(line(-RAIL), g, L - g, 400));
@@ -230,17 +260,18 @@ export function buildTurnout(piece, out, materials) {
 
   // black frog tray, check rails and lever, as moulded on #6
   const dark = out.plastic; dark.color = rgb(0x24231f);
-  for (const s of [-16, -8, 0, 8, 16]) dark.box(placed(xFrog + s, RAIL, aFrog * 90 / Math.PI), [0, -2.1, 0], [8, .3, 5.4 + Math.abs(s) * .16], "be");
+  const tray = s => { const f = placed(xFrog + s, RAIL + s * Math.tan(aFrog / 2), aFrog * 90 / Math.PI), w = 3.3 + Math.abs(s) * .075; return [at(f, w, -1.97), at(f, -w, -1.97)]; };
+  for (let s = -22; s < 22; s += 11) { const [a, b] = tray(s), [c, d] = tray(s + 11); dark.quad(a, c, d, b, v3(0, 1, 0)); }
   const check = (path, sign, mid) => {
     const fs = stations(38, 3).map(t => { const d = (t - .5) * 38; return shifted(path(mid + d), sign * side * (flange - .1 + Math.max(0, Math.abs(d) - 12) * .11)); });
-    for (let i = 1; i < fs.length; i++) for (const [a, b, c, d, n] of [
-      [[-.35, -.02], [.35, -.02], 0, 0, FLAT],
+    for (let i = 1; i < fs.length; i++) for (const [a, b] of [
+      [[-.26, -.2], [.26, -.2]],
     ]) {
       const A = fs[i - 1], B = fs[i], up = v3(0, 1, 0);
       dark.quad(at(A, a[0], a[1]), at(B, a[0], a[1]), at(B, b[0], b[1]), at(A, b[0], b[1]), up);
-      for (const q of [-1, 1]) dark.quad(at(A, q * .35, -.02), at(B, q * .35, -.02), at(B, q * .45, -2.1), at(A, q * .45, -2.1), A.l.clone().multiplyScalar(q));
+      for (const q of [-1, 1]) dark.quad(at(A, q * .26, -.2), at(B, q * .26, -.2), at(B, q * .34, -2.1), at(A, q * .34, -2.1), A.l.clone().multiplyScalar(q));
     }
-    for (const f of [fs[0], fs.at(-1)]) dark.box(f, [0, -1.05, 0], [.3, 2.05, .8], "b");
+    for (const f of [fs[0], fs.at(-1)]) dark.box(f, [0, -1.15, 0], [.2, 1.9, .6], "b");
   };
   check(line(-RAIL), 1, xFrog - 3); check(curve(RAIL), -1, sFrog - 3);
   dark.box(placed(35, -11.2), [0, -2.5, 0], [5, .7, 1.3], "b"); dark.color = rgb(0x4a4a48); dark.box(placed(33.8, -11.2), [0, -1.9, 0], [1, .9, .8], "b");
@@ -309,8 +340,8 @@ export function buildBumper(piece, out, lamps) {
     plastic.color = rgb(0x4a3b30); plastic.box(f, [-2.9, 4.1, 0], [1.9, 1.8, 15.5]);
     metal.color = rgb(0x4b4c4d); for (const s of [-RAIL, RAIL]) metal.tube([at(f, s, 4.1, -3.8), at(f, s, 4.1, -6)], [1.3, 1.3], 10);
   }
-  plastic.color = rgb(0x1d1e1e); plastic.box(f, [.4, 10.1, 0], [1.5, 3.4, 3]); plastic.box(f, [.4, 8.3, 0], [.6, .8, .6]);
-  lamps.push({ p: at(f, 0, 10.1, -.5), r: .8, color: 0xff2a18, n: f.t.clone().negate() });
+  plastic.color = rgb(0x1d1e1e); plastic.box(f, [-.3, 9.8, 0], [1, 2.1, 2.1]); plastic.box(f, [-.3, 8.6, 0], [.5, .7, .5]);
+  lamps.push({ p: at(f, 0, 9.8, -.86), r: .7, color: 0xff2a18, n: f.t.clone().negate() });
 }
 
 export function buildFeeder(piece, out) {
@@ -319,7 +350,8 @@ export function buildFeeder(piece, out) {
   plastic.color = rgb(0x303234); plastic.box(f0, [0, -5.7, outward * 12.6], [7, 2.3, 2.2], "b");
   [[-.55, 0x2c5fae], [.55, 0xe4e4df]].forEach(([x, color]) => {
     plastic.color = rgb(color);
-    const pts = [[13, -6], [15.5, -6.2], [18, -6.45 + x * .2], [20.5, -6.9], [22, -8.5]].map(([lat, up], i) => at(f0, outward * lat, up, x * (1 + i * .25) + i * i * .25));
-    plastic.tube(pts, .48, 6);
+    const knots = [[13, -5.7, 0], [16, -6, .3], [19, -6.35, 1.6], [21.5, -6.5, 4.4], [23, -6.6, 8.5], [24.4, -6.9, 13], [26, -8.6, 17]];
+    const pts = new THREE.CatmullRomCurve3(knots.map(([lat, up, run], i) => at(f0, outward * (lat + (x < 0 ? .5 : 0) * i * .35), up, x * (1 + i * .12) + run))).getPoints(26);
+    plastic.tube(pts, .42, 7);
   });
 }

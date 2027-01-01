@@ -38,8 +38,8 @@ export function buildSignals(network, signals, out, material) {
     metal.beam(at(f, lat - 2, 19.6, 1), at(f, lat + 2, 19.6, 1), 2.6, .25);
     // rounded black target with hooded lenses, facing the approaching train
     plastic.color = rgb(0x141515);
-    plastic.box(f, [-.9, 25, lat], [.5, 9, 4.2]);
-    for (const end of [20.5, 29.5]) plastic.tube([at(f, lat, end, -1.15), at(f, lat, end, -.65)], 2.1, 16);
+    plastic.box(f, [-.5, 25, lat], [.4, 9, 4.2]);
+    for (const end of [20.5, 29.5]) plastic.tube([at(f, lat, end, -.7), at(f, lat, end, -.3)], 2.1, 16);
     plastic.box(f, [-.1, 25, lat], [1.5, 8.4, 2.5]);
     for (const [i, y] of [28.2, 25, 21.8].entries()) {
       const rim = (k, r, along) => { const a = -.25 + k / 8 * (Math.PI + .5); return at(f, lat + Math.cos(a) * r, y + Math.sin(a) * r, along); };
@@ -50,7 +50,7 @@ export function buildSignals(network, signals, out, material) {
   }
   const disc = new THREE.CircleGeometry(.86, 14), mesh = new THREE.InstancedMesh(disc, material, Math.max(1, lampPlaces.length));
   mesh.count = lampPlaces.length;
-  const colors = { green: new THREE.Color(.1, 2.6, 1.5), yellow: new THREE.Color(3.2, 1.7, .12), red: new THREE.Color(3.4, .12, .06) }, off = { green: new THREE.Color(.012, .04, .03), yellow: new THREE.Color(.045, .03, .008), red: new THREE.Color(.05, .01, .008) };
+  const colors = { green: new THREE.Color(.03, 1.25, .5), yellow: new THREE.Color(1.9, .85, .03), red: new THREE.Color(1.9, .04, .02) }, off = { green: new THREE.Color(.012, .04, .03), yellow: new THREE.Color(.045, .03, .008), red: new THREE.Color(.05, .01, .008) };
   lampPlaces.forEach(({ p, n }, i) => mesh.setMatrixAt(i, new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(v3(0, 0, 1), n), v3(1, 1, 1))));
   const refresh = () => { lampPlaces.forEach(({ signal, aspect }, i) => mesh.setColorAt(i, (signal.aspect === aspect ? colors : off)[aspect])); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; };
   refresh();
