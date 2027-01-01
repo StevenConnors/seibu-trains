@@ -90,6 +90,63 @@ LAYOUTS["one-tatami"] = {
   ],
 };
 
+// Six tatami: an express double loop round the edge, a commuter double loop with the
+// station inside it, an elevated loop over the commuter line, and a ten-road yard.
+// The yard ladder runs at 15 degrees, so No. 6 turnouts set the roads 48 mm apart.
+const quarter = (curve, easement) => [easement, curve, { p: easement, at: "out", exit: "in", mirror: true }];
+const express90 = quarter("20-185", "20-186"), main90 = quarter("20-181", "20-182"), viaduct90 = quarter("20-544", "20-545");
+const ROADS = [8, 7, 7, 6, 5, 5, 4, 3, 2, 2];
+const grand = LAYOUTS["six-tatami"] = {
+  name: { en: "Six tatami", ja: "六畳レイアウト" },
+  board: { width: 3640, depth: 2730 },
+  chains: [
+    {
+      id: "express", start: { x: -1302, y: -1300.5, h: 0, z: 0 },
+      pieces: [...many(10, "20-004"), "20-023", ...express90, ...many(6, "20-004"), "20-012", ...express90, { p: "20-023", tag: "beforeYard" }],
+    },
+    { id: "yard-outer", start: { from: "beforeYard.out", dy: -16.5 }, pieces: ["20-010", "20-040"] },
+    { id: "yard-lead", start: { from: "beforeYard.out", dy: 16.5 }, pieces: [{ p: "20-202", tag: "y0", exit: "through" }, "20-040"] },
+    {
+      id: "express-back", start: { from: "beforeYard.out", dx: 248 },
+      pieces: [...many(9, "20-004"), ...express90, ...many(6, "20-004"), "20-012", ...express90],
+    },
+    {
+      id: "ladder", start: { from: "y0.diverge" },
+      pieces: [...ROADS.slice(1).map((_, i) => ({ p: "20-203", tag: `y${i + 1}`, exit: "through" })), { p: "20-150", mirror: true, tag: `y${ROADS.length}` }],
+    },
+    ...ROADS.map((count, i) => ({
+      id: `yard-${i + 1}`, start: { from: `y${i + 1}.${i === ROADS.length - 1 ? "out" : "diverge"}` },
+      pieces: [...many(count, "20-000"), "20-046"],
+    })),
+    { id: "commuter", start: { x: -1178, y: -900, h: 0, z: 0 }, pieces: [...many(2, "20-004"), { p: "20-051", tag: "gapA" }] },
+    { id: "platform-up", start: { from: "gapA.out", dy: 49.5 }, pieces: many(3, "20-875") },
+    { id: "platform-down", start: { from: "gapA.out", dy: -16.5 }, pieces: many(3, "20-875") },
+    {
+      id: "commuter-back", start: { from: "gapA.out", dx: 744 },
+      pieces: [
+        { p: "20-052", at: "out", exit: "in" }, ...many(2, "20-004"), ...main90, "20-004", ...main90,
+        ...many(4, "20-004"), "20-023", ...many(5, "20-004"), ...main90, "20-004", ...main90,
+      ],
+    },
+    {
+      id: "viaduct", start: { x: -930, y: -502.5, h: 0, z: 50 },
+      pieces: [...many(7, "20-401"), "20-422", ...viaduct90, "20-422", "20-437", ...viaduct90, ...many(7, "20-401"), "20-422", ...viaduct90, "20-437", "20-422", ...viaduct90],
+    },
+  ],
+  stations: [{ id: "musashino", name: { en: "Musashino", ja: "武蔵野" }, type: "island", chain: "platform-up", center: { x: 0, y: -883.5, h: 0 }, length: 744, trackGap: 66 }],
+  yards: [],
+};
+const run = (id, model, chain, piece, route, speed, options = {}) => ({ id, model, at: { chain, piece, route }, direction: route === "right" || chain === "platform-down" ? -1 : 1, speed, ...options });
+const stored = (road, model) => ({ id: `y${road}`, model, at: { chain: `yard-${road}`, piece: ROADS[road - 1], route: "main" }, direction: 1, speed: 0, parked: true });
+grand.trains = [
+  run("e1", "001", "express", 3, "left", .62), run("e2", "10000", "express-back", 5, "left", .6),
+  run("e3", "40000", "express", 7, "right", .58), run("e4", "20000", "express-back", 3, "right", .56),
+  run("c1", "2000", "platform-up", 2, "main", .46, { stops: ["musashino"] }), run("c2", "30000", "commuter-back", 12, "left", .45, { stops: ["musashino"] }),
+  run("c3", "9000", "platform-down", 0, "main", .46, { stops: ["musashino"] }), run("c4", "101", "commuter-back", 13, "right", .44, { stops: ["musashino"] }),
+  run("v1", "6000", "viaduct", 3, "left", .5), run("v2", "4000", "viaduct", 17, "right", .48),
+  stored(1, "001"), stored(2, "2000"), stored(3, "101"), stored(4, "40000"), stored(6, "9000"), stored(7, "30000"), stored(8, "6000"), stored(9, "10000"),
+];
+
 // Station, buildings, vehicles and figures, as Kato item numbers and packs to buy.
 // Building counts match itemsUsed() in scenery/structures/index.js.
 const list = text => text.trim().split(/\s+/).map(entry => {
@@ -107,3 +164,4 @@ LAYOUTS["one-tatami"].structures = list(`
   23-402A 23-402D 23-403A*5 23-403D*2 23-404A*5 23-405A*2 23-405D*2
   23-505 24-212
 `);
+grand.structures = main.structures;
