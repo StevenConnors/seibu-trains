@@ -1,0 +1,249 @@
+import * as THREE from "three";
+import { ROOM, WINDOW, LANTERN, DESK_LAMP, clamp, smooth } from "./space.js";
+import { skyAt, LAMP_KEY } from "./sky.js";
+
+const DEPTH_RANGE = 5200, LIGHT_DISTANCE = 2600, WIDE = 2350;
+
+// Two directional lights share one sun. Light 0 carries the colour and a shadow map fitted
+// to the subject; light 1 adds no light, only a fixed map of the whole room, and its colour
+// slots carry (is the sun, tan of the source's angular radius, filter taps). Replacing the stock chunk
+// lets every material in the scene, whoever made it, use both plus the window's own shadow.
+function patchChunks() {
+  const chunk = THREE.ShaderChunk;
+  if (chunk.stageSun) return;
+  chunk.stageSun = "1";
+  const f = n => Number(n).toFixed(4);
+  chunk.shadowmap_pars_fragment += /* glsl */`
+#if NUM_DIR_LIGHTS == 2
+float stageBar( float x, float half_, float w ) { return smoothstep( half_ + w, half_ - w, abs( x ) ) * min( 1.0, half_ / w ); }
+float stageWindow( vec3 p, vec3 toSun, float spread ) {
+  if ( toSun.x > -0.01 ) return 0.0;
+  float t = ( ${f(ROOM.x0)} - p.x ) / toSun.x;
+  if ( t < 0.0 ) return 1.0;
+  vec3 q = p + toSun * t;
+  float w = t * spread + 1.5;
+  float open = smoothstep( ${f(WINDOW.z0)} - w, ${f(WINDOW.z0)} + w, q.z ) * smoothstep( ${f(WINDOW.z1)} + w, ${f(WINDOW.z1)} - w, q.z )
+    * smoothstep( ${f(WINDOW.y0)} - w, ${f(WINDOW.y0)} + w, q.y ) * smoothstep( ${f(WINDOW.y1)} + w, ${f(WINDOW.y1)} - w, q.y );
+  float pane = ${f((WINDOW.z1 - WINDOW.z0) / WINDOW.panes)};
+  float m = mod( q.z - ${f(WINDOW.z0)} + pane * 0.5, pane ) - pane * 0.5;
+  open *= 1.0 - stageBar( m, ${f(WINDOW.mullion)}, w );
+  open *= 1.0 - stageBar( q.y - ${f(WINDOW.rail)}, ${f(WINDOW.railHalf)}, w );
+  return open;
+}
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2
+// Percentage-closer soft shadows: the penumbra grows with the height of the caster.
+float stagePcss( sampler2D map, vec4 coord, vec2 mapSize, float bias, float range, float extent, float spread, float slope, int taps ) {
+  vec3 c = coord.xyz;
+  if ( c.z > 1.0 || any( lessThan( c.xy, vec2( 0.0 ) ) ) || any( greaterThan( c.xy, vec2( 1.0 ) ) ) ) return 1.0;
+  float texel = extent / mapSize.x;
+  float noise = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.2831853;
+  float search = clamp( 90.0 * spread, texel * 2.0, texel * 14.0 );
+  float blockers = 0.0, depth = 0.0;
+  for ( int i = 0; i < taps / 2; i ++ ) {
+    float r = sqrt( ( float( i ) + 0.5 ) / float( taps / 2 ) ), a = float( i ) * 2.3999632 + noise;
+    float d = unpackRGBAToDepth( texture2D( map, c.xy + vec2( cos( a ), sin( a ) ) * r * search / extent ) );
+    if ( d < c.z + bias - r * search * slope / range ) { blockers += 1.0; depth += d; }
+  }
+  if ( blockers < 0.5 ) return 1.0;
+  float radius = clamp( ( c.z - depth / blockers ) * range * spread, texel * 0.8, texel * 14.0 );
+  float lit = 0.0;
+  for ( int i = 0; i < taps; i ++ ) {
+    float r = sqrt( ( float( i ) + 0.5 ) / float( taps ) ), a = float( i ) * 2.3999632 + noise;
+    float d = unpackRGBAToDepth( texture2D( map, c.xy + vec2( cos( a ), sin( a ) ) * r * radius / extent ) );
+    lit += step( c.z + bias - r * radius * slope / range, d );
+  }
+  return lit / float( taps );
+}
+float stageShadow( float spread, float slope, int taps ) {
+  vec2 e = abs( vDirectionalShadowCoord[ 0 ].xy - 0.5 ) * 2.0;
+  float far = smoothstep( 0.84, 0.97, max( e.x, e.y ) );
+  float near0 = directionalLightShadows[ 0 ].shadowRadius, near1 = directionalLightShadows[ 1 ].shadowRadius;
+  float s = 0.0;
+  if ( far < 1.0 ) s += ( 1.0 - far ) * stagePcss( directionalShadowMap[ 0 ], vDirectionalShadowCoord[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowBias, ${DEPTH_RANGE}.0, near0, spread, slope, taps );
+  if ( far > 0.0 ) s += far * stagePcss( directionalShadowMap[ 1 ], vDirectionalShadowCoord[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowBias, ${DEPTH_RANGE}.0, near1, spread, slope, taps );
+  return s;
+}
+#endif
+#endif
+`;
+  const source = chunk.lights_fragment_begin;
+  const start = source.indexOf("#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )");
+  const end = source.indexOf("#if ( NUM_RECT_AREA_LIGHTS > 0 )");
+  if (start < 0 || end < 0) throw new Error("three.js lights chunk changed");
+  chunk.lights_fragment_begin = `${source.slice(0, start)}
+#if NUM_DIR_LIGHTS == 2 && defined( RE_Direct )
+{
+  getDirectionalLightInfo( directionalLights[ 0 ], directLight );
+  float stageSpread = directionalLights[ 1 ].color.g;
+  float stageFacing = dot( geometryNormal, directLight.direction );
+  if ( directionalLights[ 1 ].color.r > 0.5 ) {
+    vec3 stageWorld = ( vec4( geometryPosition - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz;
+    vec3 stageToSun = ( vec4( directLight.direction, 0.0 ) * viewMatrix ).xyz;
+    directLight.color *= stageWindow( stageWorld, stageToSun, stageSpread );
+  }
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2
+  if ( receiveShadow && stageFacing > 0.0 && directLight.color.r > 0.0001 ) {
+    float stageSlope = min( sqrt( 1.0 - stageFacing * stageFacing ) / max( stageFacing, 0.05 ), 4.0 );
+    directLight.color *= stageShadow( stageSpread, stageSlope, int( directionalLights[ 1 ].color.b + 0.5 ) );
+  }
+  #endif
+  RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+}
+#else
+${source.slice(start, end)}
+#endif
+${source.slice(end)}`;
+}
+
+// The room's ambient light is a sum of four fixed light fields (window sky, sun bounce,
+// lamps, shoji), each prefiltered once and then mixed by colour as the day goes on.
+function bakeBasis(renderer) {
+  const generator = new THREE.PMREMGenerator(renderer);
+  const { x0, x1, z0, z1, floor, ceiling } = ROOM;
+  const bake = ({ walls, top, base, board, lights }) => {
+    const scene = new THREE.Scene(), root = new THREE.Group(), made = [];
+    root.position.y = -60; scene.add(root);
+    const basic = (rgb, side = THREE.DoubleSide) => { const m = new THREE.MeshBasicMaterial({ side, toneMapped: false }); m.color.setRGB(...rgb); made.push(m); return m; };
+    const add = (w, h, x, y, z, rx, ry, rgb) => {
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic(rgb)); made.push(mesh.geometry);
+      mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0); root.add(mesh); return mesh;
+    };
+    const w = x1 - x0, d = z1 - z0, h = ceiling - floor, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, my = (floor + ceiling) / 2;
+    add(w, d, mx, floor, mz, Math.PI / 2, 0, base); add(w, d, mx, ceiling, mz, Math.PI / 2, 0, top);
+    add(d, h, x0, my, mz, 0, Math.PI / 2, walls); add(d, h, x1, my, mz, 0, Math.PI / 2, walls);
+    add(w, h, mx, my, z0, 0, 0, walls); add(w, h, mx, my, z1, 0, 0, walls);
+    add(950, 1500, 1150, 320, z0 + 300, 0, 0, walls.map(v => v * .45)); // bookshelf
+    add(2400, 1500, 0, -30, 0, Math.PI / 2, 0, board);
+    lights(add, root, basic);
+    const target = generator.fromScene(scene, 0, 10, 9000);
+    made.forEach(item => item.dispose());
+    return target;
+  };
+  const windowPanes = (add, top, bottom) => {
+    const pane = (WINDOW.z1 - WINDOW.z0) / WINDOW.panes, split = 380;
+    for (let i = 0; i < WINDOW.panes; i++) {
+      const z = WINDOW.z0 + pane * (i + .5);
+      add(pane - 50, WINDOW.y1 - split, x0 + 12, (WINDOW.y1 + split) / 2, z, 0, Math.PI / 2, top);
+      add(pane - 50, split - WINDOW.y0, x0 + 12, (split + WINDOW.y0) / 2, z, 0, Math.PI / 2, bottom);
+    }
+  };
+  const grey = v => [v, v * .985, v * .96];
+  const fields = [
+    bake({ walls: grey(.062), top: grey(.085), base: [.05, .045, .032], board: [.05, .05, .04], lights: add => windowPanes(add, [1, 1, 1], [.5, .5, .5]) }),
+    bake({ walls: grey(.10), top: grey(.17), base: [.2, .17, .1], board: [.22, .2, .15], lights: add => { add(1100, 2600, -1600, floor + 5, 300, Math.PI / 2, 0, [.8, .68, .44]); add(1500, 2200, -1200, ceiling - 5, 300, Math.PI / 2, 0, [.3, .28, .25]); } }),
+    bake({
+      walls: [.020, .0135, .0075], top: [.030, .020, .011], base: [.016, .0105, .005], board: [.010, .008, .005],
+      lights(add, root, basic) {
+        for (const [spot, r, v] of [[LANTERN, LANTERN.r, 1.5], [DESK_LAMP, 60, 3]]) {
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12), basic([v, v * .66, v * .34]));
+          ball.position.set(spot.x, spot.y + 200, spot.z); root.add(ball);
+        }
+        add(900, 1300, 2000, 700, z0 + 8, 0, 0, [.12, .075, .035]);
+      },
+    }),
+    bake({ walls: grey(.05), top: grey(.07), base: [.05, .045, .03], board: [.04, .04, .03], lights: add => add(2060, 1640, -650, 400, z0 + 10, 0, 0, [1, 1, 1]) }),
+  ];
+  generator.dispose();
+  return fields;
+}
+
+export function createLighting(ctx) {
+  patchChunks();
+  const { scene, renderer, camera } = ctx;
+  const group = new THREE.Group();
+  const near = new THREE.DirectionalLight(0xffffff, 1), wide = new THREE.DirectionalLight(0xffffff, 1);
+  for (const light of [near, wide]) {
+    light.castShadow = true;
+    light.shadow.camera.near = 1; light.shadow.camera.far = DEPTH_RANGE;
+    light.shadow.autoUpdate = false;
+    group.add(light, light.target);
+  }
+  const glow = new THREE.PointLight(0xffa85a, 0, 3600, 2);
+  glow.position.set(LANTERN.x - 40, LANTERN.y + 30, LANTERN.z + 60);
+  group.add(glow);
+
+  const fields = bakeBasis(renderer);
+  const { width, height } = fields[0];
+  const env = new THREE.WebGLRenderTarget(width, height, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, generateMipmaps: false, type: THREE.HalfFloatType, format: THREE.RGBAFormat, colorSpace: THREE.LinearSRGBColorSpace, depthBuffer: false });
+  env.texture.mapping = THREE.CubeUVReflectionMapping;
+  const mix = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, toneMapped: false,
+    uniforms: { t: { value: fields.map(field => field.texture) }, w: { value: fields.map(() => new THREE.Vector3()) } },
+    vertexShader: "varying vec2 u; void main() { u = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }",
+    fragmentShader: "uniform sampler2D t[4]; uniform vec3 w[4]; varying vec2 u; void main() { gl_FragColor = vec4( texture2D( t[0], u ).rgb * w[0] + texture2D( t[1], u ).rgb * w[1] + texture2D( t[2], u ).rgb * w[2] + texture2D( t[3], u ).rgb * w[3], 1.0 ); }",
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mix); quad.frustumCulled = false;
+  const quadScene = new THREE.Scene(); quadScene.add(quad);
+  const quadCamera = new THREE.OrthographicCamera();
+  scene.environment = env.texture;
+
+  const direction = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), centre = new THREE.Vector3(), forward = new THREE.Vector3();
+  const lighting = { group, state: null, wideEvery: 1 };
+  let frame = 0, lastHour = null, mapSize = 0;
+
+  function place(light, target, radius) {
+    // Move in whole texels so shadow edges hold still while the camera travels.
+    right.set(0, 1, 0).cross(direction).normalize(); up.copy(direction).cross(right);
+    const texel = radius * 2 / mapSize, d = target.dot(direction);
+    const a = Math.round(target.dot(right) / texel) * texel, b = Math.round(target.dot(up) / texel) * texel;
+    light.target.position.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up, b).addScaledVector(direction, d);
+    light.position.copy(light.target.position).addScaledVector(direction, LIGHT_DISTANCE);
+    light.target.updateMatrixWorld(); light.updateMatrixWorld();
+    const view = light.shadow.camera;
+    if (view.right !== radius) { view.left = view.bottom = -radius; view.right = view.top = radius; view.updateProjectionMatrix(); }
+    light.shadow.normalBias = texel * .9;
+    light.shadow.bias = -(.12 + texel * .6) / DEPTH_RANGE;
+    light.shadow.radius = radius * 2; // read as the map's extent in mm by stagePcss
+  }
+
+  lighting.setQuality = ({ shadowSize, taps, wideEvery }) => {
+    lighting.wideEvery = wideEvery;
+    wide.color.b = taps;
+    if (shadowSize !== mapSize) {
+      mapSize = shadowSize;
+      for (const light of [near, wide]) { light.shadow.mapSize.set(mapSize, mapSize); light.shadow.map?.dispose(); light.shadow.map = null; }
+    }
+    frame = 0;
+  };
+
+  lighting.setHour = hour => {
+    if (hour === lastHour) return;
+    lastHour = hour;
+    const sky = lighting.state = skyAt(hour);
+    const el = sky.el * Math.PI / 180, az = sky.az * Math.PI / 180;
+    if (sky.isSun) direction.set(-Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az));
+    else direction.set(LANTERN.x, 1500, LANTERN.z - 200).normalize();
+    const lampKey = sky.isSun ? 0 : smooth(0, .8, sky.lamp - .34) * LAMP_KEY;
+    near.color.setRGB(...sky.sun); near.intensity = sky.isSun ? sky.sunI : lampKey;
+    if (!sky.isSun) near.color.setRGB(1, .62, .32);
+    wide.color.r = sky.isSun ? 1 : 0; wide.color.g = sky.isSun ? .0048 : .035;
+    glow.intensity = 90000 * sky.lamp;
+    const weights = mix.uniforms.w.value;
+    weights[0].set(...sky.sky); weights[1].set(...sky.bounce).multiplyScalar(sky.bounceI);
+    weights[2].setScalar(sky.lamp); weights[3].set(...sky.shoji);
+    const old = renderer.getRenderTarget();
+    renderer.setRenderTarget(env); renderer.render(quadScene, quadCamera); renderer.setRenderTarget(old);
+    wide.shadow.needsUpdate = true;
+  };
+
+  // `focus` is what the camera looks at; the near map covers it and the ground in between.
+  lighting.frame = focus => {
+    camera.getWorldDirection(forward);
+    const distance = camera.position.distanceTo(focus);
+    const lens = Math.tan(camera.fov * Math.PI / 360) * Math.max(camera.aspect, 1);
+    const wanted = clamp(distance * lens * 1.5 + 60, 150, 1500);
+    const radius = 150 * 2 ** (Math.ceil(Math.log2(wanted / 150) * 2) / 2);
+    centre.copy(camera.position).addScaledVector(forward, Math.max(distance * .9, radius * .8));
+    centre.y = clamp(centre.y, -7, 80);
+    place(near, centre, radius); near.shadow.needsUpdate = true;
+    centre.set(0, 0, 0); place(wide, centre, WIDE);
+    if (frame++ % lighting.wideEvery === 0) wide.shadow.needsUpdate = true;
+  };
+
+  lighting.dispose = () => {
+    fields.forEach(field => field.dispose()); env.dispose(); mix.dispose(); quad.geometry.dispose();
+    near.dispose(); wide.dispose(); glow.dispose();
+    if (scene.environment === env.texture) scene.environment = null;
+  };
+  return lighting;
+}
