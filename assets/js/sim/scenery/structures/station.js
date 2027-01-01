@@ -81,7 +81,7 @@ function canopy(k) {
       k.box(x0, R, -C - .5, w, 1.7, 2 * C + 1, { color: 0xa5a9a6, rough: .6, grime: .9, pattern: P.plain, top: { pattern: P.membrane }, under: true });
       for (let x = x0 + 9; x < x1 - 12; x += 46) k.box(x, R + 1.7, -3, 11, 1.1, 6, { color: 0x9fa5a5, rough: .35 });
     }
-    for (const [x, t] of [[x0, -90], [x1, 90]]) { k.push(x, 0, 0, t); k.poly([[-W, E - .9, 0], [W, E - .9, 0], [C, R + 1.7, 0], [-C, R + 1.7, 0]], { color: 0xe4e4de, rough: .4, grime: .5 }); k.poly([[-C, R + 1.7, -.3], [C, R + 1.7, -.3], [W, E - .9, -.3], [-W, E - .9, -.3]], STEEL); k.pop(); }
+    for (const [x, t] of [[x0, -90], [x1, 90]]) { if (Math.abs(x) === 142 || x === 112) continue; k.push(x, 0, 0, t); k.poly([[-W, E - .9, 0], [W, E - .9, 0], [C, R + 1.7, 0], [-C, R + 1.7, 0]], { color: 0xe4e4de, rough: .4, grime: .5 }); k.poly([[-C, R + 1.7, -.3], [C, R + 1.7, -.3], [W, E - .9, -.3], [-W, E - .9, -.3]], STEEL); k.pop(); }
   };
   run(X0, -142, false); run(-142, BOX.x0 + 1, true); run(BOX.x1 - 1, 112, true); run(112, X1, false);
   // H-section columns with haunched cross beams

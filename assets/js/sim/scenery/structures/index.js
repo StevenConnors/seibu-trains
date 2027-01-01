@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GROUND } from "../sites.js";
 import { buildPlaza, buildNorthPlaza } from "./plaza.js";
-import { Kit, random } from "./kit.js";
+import { Kit, P, random } from "./kit.js";
 import { createMaterials } from "./materials.js";
 import { createAtlas } from "./signs.js";
 import { buildPlatform, buildStation } from "./station.js";
@@ -10,8 +10,7 @@ export { INSPIRATION } from "./inspiration.js";
 
 // Plan rectangles { x, y, w, d, h, height, kind, item }: centre, size along the
 // rectangle's own axes, heading in degrees, height above ground. kind is
-// "building", "platform", "plaza" or "north-plaza"; people may stand on the last
-// three. Synchronous and cached per layout.
+// "building", "platform", "plaza", "north-plaza" or "alley"; people may stand on all but the first. Synchronous and cached per layout.
 export const footprints = layout => planFootprints(layout);
 
 // Kato items represented, with how many of each the scene contains.
@@ -44,12 +43,16 @@ export async function createStructures(ctx, network, site) {
     k.push(c.x, 0, -c.y, c.h); buildPlatform(k, length); buildStation(k); k.pop();
     buildPlaza(k, plan.paving[0]); buildNorthPlaza(k, plan.paving[1]);
   }
+  const lanes = chunk("front-w");
+  for (const p of plan.paving) if (p.kind === "alley") lanes.box(p.x - p.w / 2, GROUND, -p.y - p.d / 2, p.w, .7, p.d, { color: 0x6b6c6b, pattern: P.asphalt, rough: .95, grime: .7, top: { glow: .06 } });
   let triangles = 0;
   for (const [id, k] of chunks) for (const mesh of k.meshes(materials, id)) { triangles += mesh.geometry.index.count / 3; group.add(mesh); }
-  group.userData.stats = { meshes: group.children.length, triangles, atlas: atlas.used };
+  const coarse = new THREE.BufferGeometry(); coarse.setAttribute("position", new THREE.Float32BufferAttribute([...chunks.values()].flatMap(k => k.shadow), 3));
+  const caster = new THREE.Mesh(coarse, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); caster.name = "structures-shadow"; caster.castShadow = true; caster.matrixAutoUpdate = false; group.add(caster);
+  group.userData.stats = { shadowTriangles: coarse.attributes.position.count / 3, meshes: group.children.length, triangles, atlas: atlas.used };
   return {
     group,
     update(dt, state) { materials.update(state.hour ?? 14, ctx.scene.environment); },
-    dispose() { for (const mesh of group.children) mesh.geometry.dispose(); materials.dispose(); },
+    dispose() { for (const mesh of group.children) mesh.geometry.dispose(); caster.material.dispose(); materials.dispose(); },
   };
 }
