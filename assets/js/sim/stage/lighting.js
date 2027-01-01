@@ -8,12 +8,13 @@ const DEPTH_RANGE = 5200, LIGHT_DISTANCE = 2600, WIDE = 2350;
 // to the subject; light 1 adds no light, only a fixed map of the whole room, and its colour
 // slots carry (is the sun, tan of the source's angular radius, filter taps). Replacing the stock chunk
 // lets every material in the scene, whoever made it, use both plus the window's own shadow.
-function patchChunks() {
+function patchChunks(film) {
   const chunk = THREE.ShaderChunk;
   if (chunk.stageSun) return;
   chunk.stageSun = "1";
   const f = n => Number(n).toFixed(4);
   chunk.shadowmap_pars_fragment += /* glsl */`
+${film ? "#define STAGE_FILM" : ""}
 #if NUM_DIR_LIGHTS == 2
 float stageBar( float x, float half_, float w ) { return smoothstep( half_ + w, half_ - w, abs( x ) ) * min( 1.0, half_ / w ); }
 float stageWindow( vec3 p, vec3 toSun, float spread ) {
@@ -55,6 +56,33 @@ float stagePcss( sampler2D map, vec4 coord, vec2 mapSize, float bias, float rang
   }
   return lit / float( taps );
 }
+#ifdef STAGE_FILM
+// One filter for both maps and a fixed number of taps, with nothing wasted on paths not taken.
+float stageShadow( float spread, float slope, int taps ) {
+  vec2 e = abs( vDirectionalShadowCoord[ 0 ].xy - 0.5 ) * 2.0;
+  float noise = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+  bool far = max( e.x, e.y ) > 0.86 + 0.1 * noise;
+  vec3 c = far ? vDirectionalShadowCoord[ 1 ].xyz : vDirectionalShadowCoord[ 0 ].xyz;
+  float extent = far ? directionalLightShadows[ 1 ].shadowRadius : directionalLightShadows[ 0 ].shadowRadius;
+  float bias = far ? directionalLightShadows[ 1 ].shadowBias : directionalLightShadows[ 0 ].shadowBias;
+  float texel = extent / directionalLightShadows[ 0 ].shadowMapSize.x, tilt = slope / ${DEPTH_RANGE}.0;
+  float search = clamp( 90.0 * spread, texel * 3.2, texel * 16.0 ), blockers = 0.0, depth = 0.0, lit = 0.0;
+  noise *= 6.2831853;
+  for ( int i = 0; i < 4; i ++ ) {
+    float r = sqrt( ( float( i ) + 0.5 ) / 4.0 ) * search, a = float( i ) * 2.3999632 + noise;
+    vec2 uv = c.xy + vec2( cos( a ), sin( a ) ) * r / extent;
+    float d = unpackRGBAToDepth( far ? texture2D( directionalShadowMap[ 1 ], uv ) : texture2D( directionalShadowMap[ 0 ], uv ) ), hit = step( d, c.z + bias - r * tilt );
+    blockers += hit; depth += d * hit;
+  }
+  float radius = clamp( ( c.z - depth / max( blockers, 1.0 ) ) * ${DEPTH_RANGE}.0 * spread, texel * 2.2, texel * 16.0 );
+  for ( int i = 0; i < 9; i ++ ) {
+    float r = sqrt( ( float( i ) + 0.5 ) / 9.0 ) * radius, a = float( i ) * 2.3999632 + noise;
+    vec2 uv = c.xy + vec2( cos( a ), sin( a ) ) * r / extent;
+    lit += step( c.z + bias - r * tilt, unpackRGBAToDepth( far ? texture2D( directionalShadowMap[ 1 ], uv ) : texture2D( directionalShadowMap[ 0 ], uv ) ) );
+  }
+  return blockers < 0.5 || c.z > 1.0 ? 1.0 : lit / 9.0;
+}
+#else
 float stageShadow( float spread, float slope, int taps ) {
   vec2 e = abs( vDirectionalShadowCoord[ 0 ].xy - 0.5 ) * 2.0;
   float far = smoothstep( 0.84, 0.97, max( e.x, e.y ) );
@@ -64,6 +92,7 @@ float stageShadow( float spread, float slope, int taps ) {
   if ( far > 0.0 ) s += far * stagePcss( directionalShadowMap[ 1 ], vDirectionalShadowCoord[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowBias, ${DEPTH_RANGE}.0, near1, spread, slope, taps );
   return s;
 }
+#endif
 #endif
 #endif
 `;
@@ -85,7 +114,8 @@ vec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float
   r = inverseTransformDirection( normalize( mix( r, normal, roughness * roughness ) ), viewMatrix );
   float soft = smoothstep( 0.58, 0.72, roughness );
   vec3 c = soft > 0.0 ? stageHarmonics( r ) * RECIPROCAL_PI * soft : vec3( 0.0 );
-  if ( soft < 1.0 ) c += textureCubeUV( envMap, r, roughness ).rgb * ( 1.0 - soft );
+  ${film ? "c += bilinearCubeUV( envMap, r, clamp( floor( roughnessToMip( roughness ) + 0.5 ), cubeUV_m0, CUBEUV_MAX_MIP ) ) * ( 1.0 - soft );"
+    : "if ( soft < 1.0 ) c += textureCubeUV( envMap, r, roughness ).rgb * ( 1.0 - soft );"}
   return c * envMapIntensity;
   #else
   return vec3( 0.0 );
@@ -255,7 +285,7 @@ function createShadowCache(renderer, scene, lights) {
 }
 
 export function createLighting(ctx) {
-  patchChunks();
+  patchChunks(ctx.capture ? ctx.quality !== "ultra" : ctx.quality === "film");
   const { scene, renderer, camera } = ctx;
   const group = new THREE.Group();
   const near = new THREE.DirectionalLight(0xffffff, 1), wide = new THREE.DirectionalLight(0xffffff, 1);

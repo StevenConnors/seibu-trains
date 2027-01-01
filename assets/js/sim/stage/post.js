@@ -260,28 +260,6 @@ export function createPost({ renderer, scene, camera }) {
     targets = {}; levels = []; materials = {};
   }
 
-  // Shading dwarfs everything else on a software renderer: lay down the depth of the solid
-  // meshes first, so that only the surface that will be seen is shaded. A first, invisible
-  // mesh gives the moment to do it inside the scene's own render.
-  const solid = [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide].map(side => new THREE.MeshBasicMaterial({ side, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
-  const starter = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(9), 3)), solid[0]);
-  starter.renderOrder = -1e9; starter.frustumCulled = false; starter.name = "stage-prepass";
-  const frustum = new THREE.Frustum(), clip = new THREE.Matrix4();
-  starter.onBeforeRender = () => {
-    if (!options?.prepass) return;
-    frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    scene.traverseVisible(item => {
-      const { material } = item;
-      if (!item.isMesh || Array.isArray(material) || !material.isMeshStandardMaterial || material.transparent || material.alphaTest || material.alphaToCoverage || !material.depthWrite) return;
-      // Extra defines mean a module bends the shape in its own vertex shader.
-      if (Object.keys(material.defines ?? {}).some(key => key !== "STANDARD" && key !== "PHYSICAL")) return;
-      if (item.frustumCulled && !frustum.intersectsObject(item)) return;
-      item.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, item.matrixWorld);
-      renderer.renderBufferDirect(camera, null, item.geometry, solid[material.side], item, null);
-    });
-  };
-  scene.add(starter);
-
   const post = {
     setQuality(next) { options = next; post.resize(); },
     resize() {
@@ -359,7 +337,7 @@ export function createPost({ renderer, scene, camera }) {
       pass(materials.grade, targets.ldr ?? null);
       if (materials.fxaa) pass(materials.fxaa, null);
     },
-    dispose() { release(); solid.forEach(item => item.dispose()); starter.geometry.dispose(); scene.remove(starter); geometry.dispose(); },
+    dispose() { release(); geometry.dispose(); },
   };
   return post;
 }

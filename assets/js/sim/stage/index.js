@@ -5,13 +5,15 @@ import { createPost } from "./post.js";
 import { createCameras } from "./cameras.js";
 import { smooth } from "./space.js";
 
-// `film` is what capture uses: close to `ultra`, far cheaper on a software renderer.
+// `film` is what capture uses: close to `ultra`, far cheaper on a software renderer, where
+// every rasterised fragment pays for the whole shader, branches not taken included. Its short
+// lighting code is chosen at load (?capture, or ?quality=film), not by setQuality().
 export const QUALITY = {
   low: { post: false, pixelRatio: 1, shadowSize: 1024, taps: 4, wideEvery: 6 },
   medium: { post: true, pixelRatio: 1, shadowSize: 1536, taps: 6, wideEvery: 4, samples: 2, aoSlices: 1, aoSteps: 4, dofTaps: 16, bloomLevels: 4, fxaa: true },
   high: { post: true, pixelRatio: 1.5, shadowSize: 2048, taps: 10, wideEvery: 2, samples: 4, aoSlices: 2, aoSteps: 5, dofTaps: 32, bloomLevels: 5, fxaa: true },
-  film: { post: true, prepass: true, pixelRatio: 1, shadowSize: 3072, taps: 12, wideEvery: 1, samples: 2, aoSlices: 2, aoSteps: 5, dofTaps: 48, bloomLevels: 6, fxaa: true },
-  ultra: { post: true, prepass: true, pixelRatio: 2, shadowSize: 4096, taps: 28, wideEvery: 1, samples: 4, aoFull: true, aoSlices: 3, aoSteps: 7, dofTaps: 96, bloomLevels: 6, fxaa: true },
+  film: { post: true, pixelRatio: 1, shadowSize: 3072, taps: 12, wideEvery: 1, samples: 2, aoSlices: 2, aoSteps: 5, dofTaps: 48, bloomLevels: 6, fxaa: true },
+  ultra: { post: true, pixelRatio: 2, shadowSize: 4096, taps: 28, wideEvery: 1, samples: 4, aoFull: true, aoSlices: 3, aoSteps: 7, dofTaps: 96, bloomLevels: 6, fxaa: true },
 };
 
 // Renderer settings, the apartment, light through the day, post-processing and cameras.
@@ -26,6 +28,8 @@ export async function createStage(ctx) {
   scene.background = new THREE.Color(0x0b0a09);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;
   renderer.info.autoReset = false;
+  // Anisotropic filtering is the largest texture cost in software: a quarter of the frame.
+  if (capture && ctx.quality !== "ultra") renderer.capabilities.getMaxAnisotropy = () => 1;
   const lighting = createLighting(ctx), room = createRoom(), post = createPost(ctx), cameras = createCameras(ctx);
   const group = new THREE.Group(); group.name = "stage"; group.add(room.group, lighting.group); scene.add(group);
 
