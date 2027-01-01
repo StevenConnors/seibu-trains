@@ -142,14 +142,14 @@ float streak=tNoise(vec2(vW.x+vW.z,vW.x-vW.z)*vec2(.35,.5)); diffuseColor.rgb*=.
 
   const skin = canvasTexture(sleeperSkin(), true, 1);
   const sleeper = own(new THREE.MeshStandardMaterial({ map: skin, vertexColors: true, roughness: .86 }));
-  const solid = own(new THREE.MeshStandardMaterial({ map: concreteMap, normalMap: concreteNormal, normalScale: new THREE.Vector2(.6, .6), vertexColors: true, roughness: .9 }));
+  const solid = own(new THREE.MeshStandardMaterial({ map: concreteMap, normalMap: concreteNormal, normalScale: new THREE.Vector2(.6, .6), vertexColors: true, roughness: .92 }));
   const silver = own(new THREE.MeshStandardMaterial({ normalMap: concreteNormal, normalScale: new THREE.Vector2(.14, .14), vertexColors: true, metalness: .5, roughness: .4 }));
   const plastic = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .58 }));
   const metal = own(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .5 }));
 
   const stoneChip = own(new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: .95, flatShading: true }));
 
-  const wire = own(new THREE.MeshBasicMaterial({ color: 0x2b2d2c, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  const wire = own(new THREE.MeshBasicMaterial({ color: 0x2b2d2c, transparent: true, side: THREE.DoubleSide }));
   wire.onBeforeCompile = shader => {
     shader.uniforms.uHeight = uniforms.uHeight;
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aRun; varying float vAlpha; uniform float uHeight;")
