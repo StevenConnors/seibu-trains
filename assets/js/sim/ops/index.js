@@ -113,6 +113,13 @@ export function createOperations(ctx, network) {
     },
     cancelTask(train) { train.task = null; },
 
+    // Where a train stands, as a partial spec for add().
+    position(train) {
+      const { edge, direction } = train.path.steps.at(-1);
+      const local = train.path.front - train.path.steps.slice(0, -1).reduce((sum, step) => sum + step.edge.length, 0);
+      return { at: { chain: edge.piece.chain, piece: network.chains[edge.piece.chain].indexOf(edge.piece), route: edge.route, s: direction > 0 ? local : edge.length - local }, direction };
+    },
+
     // A free place for a train of this length, as a partial spec; null when full.
     findSlot(length, { parked } = {}) {
       const tries = [];
@@ -370,7 +377,7 @@ export function createOperations(ctx, network) {
   // the turnouts. Null when it does not fit.
   function layTrain(edge, direction, length, parked, s = edge.length / 2) {
     const path = new RailPath(network, edge, s, direction, switches);
-    if (edge.piece.def.bumper) path.front = Math.max(2, edge.length - BUFFER_GAP);
+    if (edge.piece.def.bumper && parked) path.front = Math.max(2, edge.length - BUFFER_GAP);
     path.move(0, length);
     const room = () => path.steps.reduce((sum, step) => sum + step.edge.length, 0) - path.front;
     for (let i = 0; parked && i < 400 && path.steps.some(step => blockOf.get(step.edge).noStop); i++) {

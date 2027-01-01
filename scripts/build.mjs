@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -43,6 +43,11 @@ function copyTree(source, destination) {
 
 copyTree(join(root, "assets"), join(dist, "assets"));
 copyTree(join(root, "public"), dist);
+const partsCatalog = join(root, "content/kato.json");
+if (existsSync(partsCatalog)) {
+  mkdirSync(join(dist, "assets/data"), { recursive: true });
+  cpSync(partsCatalog, join(dist, "assets/data/kato.json"));
+}
 
 const templates = {
   home: readFileSync(join(root, "templates/home.html"), "utf8"),
@@ -53,6 +58,10 @@ writeFileSync(join(dist, "poster-render.html"), readFileSync(join(root, "templat
 const copy = {
   en: {
     alt: "JA",
+    simulatorLink: "Simulator",
+    simulatorKicker: "N GAUGE / 1:150",
+    simulatorTitle: "Run them on a layout",
+    simulatorText: "Drive the fleet around a model railway built from real Kato track, with the parts list to build it yourself.",
     morning: "Morning",
     night: "Night",
     homeTitle: "Seibu trains — A visual railway encyclopedia",
@@ -99,6 +108,10 @@ const copy = {
   },
   ja: {
     alt: "EN",
+    simulatorLink: "Nゲージ",
+    simulatorKicker: "Nゲージ / 1:150",
+    simulatorTitle: "レイアウトで走らせる",
+    simulatorText: "実在のKATO線路で組んだ鉄道模型の上で、車両を運転できます。実際に組むための部品表も付いています。",
     morning: "朝",
     night: "夜",
     homeTitle: "西武鉄道図鑑 — Seibu trains",
@@ -267,6 +280,11 @@ function buildHome(lang) {
     OG_ALT: escapeHTML(text.arcCaption),
     ALTERNATES: alternates(enPath, jaPath),
     HOME_URL: homePath(lang),
+    SIMULATOR_URL: lang === "ja" ? "/ja/simulator/" : "/simulator/",
+    SIMULATOR_LINK: text.simulatorLink,
+    SIMULATOR_KICKER: text.simulatorKicker,
+    SIMULATOR_TITLE: text.simulatorTitle,
+    SIMULATOR_TEXT: text.simulatorText,
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
     ALT_LANG: lang === "en" ? "ja" : "en",
     ALT_LANG_LABEL: text.alt,
@@ -450,6 +468,7 @@ function buildSimulator(lang) {
     TITLE: simulatorCopy[lang].title,
     DESCRIPTION: simulatorCopy[lang].description,
     CANONICAL: `${origin}${path}`,
+    HOME_URL: homePath(lang),
     ALTERNATES: alternates(enPath, jaPath),
   });
   const output = join(dist, path.slice(1), "index.html");
