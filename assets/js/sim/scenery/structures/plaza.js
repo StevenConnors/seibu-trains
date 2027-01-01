@@ -7,9 +7,9 @@ const PAVE = { color: 0xbab4a6, pattern: P.paving, rough: .85, grime: .6 }, ROAD
 function lamp(k, x, z) { k.tube(x, 0, z, .55, 30, metal(0x4b5557), 8); k.tube(x, 0, z, 1.1, 2, metal(0x4b5557), 8); for (const s of [-1, 1]) { k.bar([x, 29, z], [x + s * 5, 30.5, z], .5, metal(0x4b5557)); k.box(x + s * 5 - 2, 30, z - .9, 4, .8, 1.8, { color: 0xffffff, rough: .3, glow: 1.8, under: true }); } }
 function shelter(k, x, z, w, key) {
   for (const q of [x + 2, x + w - 2.8]) k.box(q, 0, z, .8, 15, .8, metal(0x6c787b));
-  k.box(x, 15, z - 3, w, .9, 9, { color: 0xa8b2b1, rough: .4, grime: .5, pattern: P.rib, under: true, glow: .6 }); k.clear([x + 2, 2, z + .2], [w - 4, 0, 0], [0, 10, 0], 0xbcd2d2, 55);
+  k.box(x, 15, z - 3, w, .9, 9, { color: 0xa8b2b1, rough: .4, grime: .5, pattern: P.rib, under: true, glow: .35, top: { glow: 0 } }); k.clear([x + 2, 2, z + .2], [w - 4, 0, 0], [0, 10, 0], 0xbcd2d2, 55);
   for (let q = x + 5; q < x + w - 8; q += 9) k.box(q, 0, z + 1.6, 7, 2.8, 2.2, { color: 0x8a6a48, pattern: P.wood, rough: .8, glow: .6 });
-  k.box(x + w / 2 - 6, 14.5, z + 1, 12, .5, 1, { color: 0xffffff, glow: 1.9, under: true }); k.signBox(key, x + 1, 15.9, z + 5.4, 10, 3.1, .6, 1);
+  k.box(x + w / 2 - 6, 14.5, z + 1, 12, .5, 1, { color: 0xffffff, glow: 1.9, under: true }); k.signBox(`${key}Sign`, x + 1, 15.9, z + 5.4, 10, 3.1, .6, 1);
 }
 function planter(k, r, x, z, w, d) {
   k.box(x, 0, z, w, 2.6, d, { color: 0xb29a80, pattern: P.brick, rough: .8, grime: .6 }); 
