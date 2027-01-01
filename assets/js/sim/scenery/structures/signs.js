@@ -85,6 +85,7 @@ export function createAtlas() {
   add("bus", 420, 130, (g, w, h) => { g.clearRect(0, 0, w, h); text(g, "バ ス", w / 2, h / 2, 90, "#e6e3d6", { weight: 800 }); });
   add("taxi", 420, 130, (g, w, h) => { g.clearRect(0, 0, w, h); text(g, "TAXI", w / 2, h / 2, 90, "#e6e3d6", { weight: 800 }); });
   add("crew", 420, 56, (g, w, h) => { fill(g, "#eceae2", 0, 0, w, h); text(g, "武蔵野車両管理所", w / 2, h / 2, 36, "#1e3357"); });
+  add("post", 420, 56, (g, w, h) => { fill(g, "#c8281e", 0, 0, w, h); text(g, "〒 武蔵野緑町郵便局", w / 2, h / 2, 36, "#fff"); });
   add("bikes", 300, 56, (g, w, h) => { fill(g, "#246b4a", 0, 0, w, h); text(g, "駅前駐輪場", w / 2, h / 2, 36, "#fff"); });
   function vending([body, accent]) {
     return (g, w, h) => {

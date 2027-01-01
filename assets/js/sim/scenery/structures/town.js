@@ -26,8 +26,8 @@ const ROWS = {
   ],
 };
 // Back lanes, [x0, y0, x1, y1].
-const ALLEYS = { "three-tatami": [[-896, 25, 396, 40.5], [-604, -899, 396, -887.5], [-1330, -899, -676, -887.5]], "one-tatami": [[-560, 136, 560, 150.5]] };
-const MAKE = { ...CATALOG, parkingS: () => CATALOG.parking({ w: 64, d: 62 }), bikesD: () => CATALOG.bikes({ w: 110, d: 34 }), postal: () => CATALOG.koban() };
+const ALLEYS = { "three-tatami": [[-896, 25, 396, 40.5], [-604, -899, 396, -887.5], [-1330, -899, -676, -887.5]], "one-tatami": [[-560, 143, 560, 150.5]] };
+const MAKE = { ...CATALOG, parkingS: () => CATALOG.parking({ w: 64, d: 62 }), bikesD: () => CATALOG.bikes({ w: 110, d: 34 }), postal: CATALOG.postOffice };
 const cache = new WeakMap();
 
 const overlap = (a, b, m = 0) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + m && Math.abs(a.y - b.y) < (a.d + b.d) / 2 + m;

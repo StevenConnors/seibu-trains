@@ -84,7 +84,8 @@ export function block({ item, w, d, floors, style, color, pattern = P.plain, fra
       if (escape) { for (const o of B) if (o.x < 23 && o.y > gh) { o.x = 22.5 + (o.x < 6 ? 0 : 7); o.w = Math.min(o.w, 6); } for (let f = 1; f < floors; f++) B.push({ x: 4, y: at(f), w: 6, h: 13, fill: "panel", panel: { color: 0x66757a } }); }
       B.push({ x: 3, y: .2, w: 6, h: 13, fill: "panel", panel: { color: 0x717c80 } });
       if (style === "shopping") R.push(...row(d, 2, 3, 1, 16, i => ({ glass: G.shop, seed: r(), mull: 3, trans: .8, sill: false }), 3));
-      k.walls(x, 0, z, w, H, d, s, { front: F, left: L, right: R, back: B, backStyle: { pattern: pattern === P.tile || pattern === P.brick ? P.plain : pattern, color: style === "office" ? 0xb9ab9a : color } });
+      const sn = Math.max(2, Math.round(d / 19)), posters = [-1, 1].map(e => style !== "office" && floors > 4 && !(style === "shopping" && e > 0) && r.chance(e > 0 ? .8 : .6)), under = o => o.y < H - 19;
+      k.walls(x, 0, z, w, H, d, s, { front: F, left: posters[0] ? L.filter(under) : L, right: posters[1] ? R.filter(under) : R, back: B, backStyle: { pattern: pattern === P.tile || pattern === P.brick ? P.plain : pattern, color: style === "office" ? 0xb9ab9a : color } });
       if (style === "business") for (let f = 1; f < floors; f++) { k.box(x - .5, at(f) + .6, z - .2, w + 1, 3, 1.3, { ...s, color: 0xd8d2c2, under: true }); }
       if (style === "office") { for (let i = 0; i <= n; i++) k.box(x + 1.1 + i * (w - 4) / n, gh, z - .1, 1.6, H - gh - 3, 1, s); k.box(x - .8, H - 3.4, z - .1, w + 1.6, 2.6, 1.6, { color: 0xcfc6b4, rough: .7, under: true }); k.box(x - .5, gh - 2.6, z - .1, w + 1, 2, 1.2, { color: 0xcfc6b4, rough: .7, under: true }); }
       if (style === "fashion") { for (const q of [x, x + w - 3.4]) k.box(q, 0, z - .1, 3.4, H + 5, 1.8, { color: 0xded3bd, pattern: P.tile, rough: .5, grime: .5 }); k.box(x, H - 2, z - .1, w, 6, 1.6, { color: 0xded3bd, pattern: P.tile, rough: .5, grime: .5, under: true }); k.box(x + w * .5 - 3, gh + 2, z, 6, H - gh - 6, 2.2, { color: 0xb9654a, rough: .5, grime: .3, under: true }); }
@@ -98,18 +99,19 @@ export function block({ item, w, d, floors, style, color, pattern = P.plain, fra
       rooftop(k, r, x, roof, z, w, d, { sign });
       for (let f = 1; f < floors; f++) if (r.chance(.75)) condenser(k, x - 1.4, at(f) + 1, z - d * .6 - r.range(0, 9), -90);
       for (const [X, t] of [[x, -90], [x + w, 90]]) {
+        if (style === "shopping" && X > x) continue;
         k.push(X, 0, z - d / 2, t); // side wall: local x runs along the depth
         const a = -d / 2;
         for (let f = 1; f < floors; f++) for (const q of [.3, .78]) { const p = a + d * q, y = at(f) + 15.6; k.box(p, y, 0, 1.9, 1.9, .9, { color: 0xbfc3c0, rough: .35, grime: .5 }); if (r.chance(.3)) k.bar([p + 1, y - 9, .5], [p + 1, y, .5], .55, metal(0xb9bdb9)); }
-        for (const q of [.12, .5]) { k.bar([a + d * q, 1, .5], [a + d * q, H - 2, .5], .6, { color: r.pick([0xc9c6bb, 0x9ea4a2]), rough: .55, grime: .5 }); for (let y = 8; y < H - 4; y += 16) k.box(a + d * q - .7, y, 0, 1.4, .6, .9, metal(0x8d9290)); }
+        for (const q of [1 / sn, (sn - 1) / sn - .02]) { k.bar([a + d * q, 1, .5], [a + d * q, H - 2, .5], .6, { color: r.pick([0xc9c6bb, 0x9ea4a2]), rough: .55, grime: .5 }); for (let y = 8; y < H - 4; y += 16) k.box(a + d * q - .7, y, 0, 1.4, .6, .9, metal(0x8d9290)); }
         k.box(a + d * .56, 2, 0, 5, 7, 1.4, { color: 0xb6bab4, rough: .5, grime: .6 }); k.box(a + d * .56 + 6.4, 3, 0, 2.6, 4, 1.1, { color: 0x8d9795, rough: .5 });
-        if (style !== "office" && floors > 4 && (r.chance(.6) || X > x)) { const bw = 20, y = H - 15; k.signBox(`billboard${r.int(0, 1)}`, a + d * .5 - bw / 2 + 2, y, .1, bw, 10.5, .8, .5, 0xa9aca8); }
+        if (posters[X > x ? 1 : 0]) { const bw = 20, y = H - 15; k.signBox(`billboard${r.int(0, 1)}`, a + d * .5 - bw / 2 + 2, y, .1, bw, 10.5, .8, .5, 0xa9aca8); }
         k.pop();
       }
       if (floors < 5) { k.box(x + w * .55, gh + 3, z - d - 1.6, 1.2, H - gh, 1.2, { color: 0xb9bdb9, rough: .4, grime: .6 }); for (let i = 0; i < 2; i++) k.box(x + 12 + i * 8, 9, z - d - 2, 5, 3.6, 2, { color: 0xc3c5bf, rough: .4, grime: .7 }); }
       k.bar([x - .5, 0, z - 3], [x - .5, H - 3, z - 3], .6, { color: 0xc4c2b8, rough: .6 }); k.bar([x + w - 3, 0, z - d - .5], [x + w - 3, H - 3, z - d - .5], .6, { color: 0xc4c2b8, rough: .6 });
       if (escape) { k.push(x + w - 1, gh - fh, z - d, 90); fireStair(k, 0, 0, floors - 1, fh, 6.4, 19, fh - gh); k.pop(); }
-      else { k.box(x + w * .5, gh, z - d - 2.6, 3.4, H - gh + 3, 2.6, { color: 0xb5b9b6, rough: .45, grime: .7 }); for (let q = gh + 12; q < H; q += 20) k.box(x + w * .5 - .4, q, z - d - 2.9, 4.2, .8, 3, metal(0x8a8f8d)); }
+      else { const m = Math.max(2, n - 1), duct = x + w - 4 - (w - 8 - 5 * (m - 1)) / m - 4.2; k.box(duct, gh, z - d - 2.6, 3.4, H - gh + 3, 2.6, { color: 0xb5b9b6, rough: .45, grime: .7 }); for (let q = gh + 12; q < H; q += 20) k.box(duct - .4, q, z - d - 2.9, 4.2, .8, 3, metal(0x8a8f8d)); }
       for (let i = 0; i < Math.floor((w - 24) / 9); i++) condenser(k, x + 6 + i * 9, 0, z - d - 1.4, 180);
     },
   };
@@ -204,7 +206,7 @@ export function konbini({ w = 104, d = 110 } = {}) {
       k.box(x, 0, z, bw, .5, 5, { ...PAVE, glow: .9 });
       const s = { color: 0xe7e5dd, pattern: P.siding, rough: .5, grime: .5 };
       k.walls(x, 0, z, bw, H, bd, s, { front: row(bw, 6, .6, .9, 14.6, i => ({ glass: G.shop, seed: .1 + i * .11, mull: i === 3 ? 2 : 1, trans: .82, frame: 0xc4c9c8, depth: 1, sill: false }), 2), right: [{ x: 6, y: 1, w: 17, h: 14, glass: G.shop, seed: .55, mull: 2, trans: .8, sill: false }], back: [{ x: 8, y: .2, w: 7, h: 13, fill: "panel", panel: { color: 0x8a9192 } }] });
-      k.box(x - .6, 16.6, z - .2, bw + 1.2, 7.4, 2, { color: 0xf1f1ec, rough: .35, under: true });
+      k.box(x - .6, 16.6, z - .2, bw + 1.2, 7.4, 2, { color: 0xf1f1ec, rough: .35, glow: .55, under: true });
       for (const [q, c] of [[16.9, 0xef8b1c], [22, 0x1f8f77]]) k.box(x - .7, q, z + 1.5, bw + 1.4, 1.5, .5, { color: c, rough: .3, glow: 1 });
       k.decal("konbini", [x + bw / 2 - 26, 17.5, z + 2.05], [52, 0, 0], [0, 5.75, 0], 1.15);
       for (let i = 0; i < 5; i++) k.box(x + 6 + i * bw / 5, 16.1, z + .4, 8, .5, .9, { color: 0xffffff, glow: 2, under: true });
@@ -322,6 +324,16 @@ export function koban() {
     k.flatRoof(-15, 25.5, -7, 30, 23, { parapet: 1.6 }); for (const q of [-15, 13]) k.box(q, 0, -4.8, .8, 17.4, .8, metal(0x8c9294));
   } };
 }
+export function postOffice() {
+  const w = 82, d = 66;
+  return { w, d, h: 36, item: "23-454", build(k, r) {
+    plate(k, w, d, 12); const bw = 74, bd = 48, z = -12, H = 25, s = { color: 0xdcd5c4, pattern: P.tile, rough: .5, grime: .5 };
+    k.walls(-37, 0, z, bw, H, bd, s, { front: [{ x: 5, y: 4, w: 22, h: 11.5, glass: G.office, seed: .08, mull: 3 }, { x: 31, y: .3, w: 13, h: 15, glass: G.station, seed: .3, mull: 2, trans: .8, sill: false }, { x: 49, y: 4, w: 20, h: 11.5, glass: G.office, seed: .09, mull: 3 }], left: row(bd, 2, 14, 6, 9, () => ({ glass: G.office, seed: .08, mull: 2 }), 7), right: row(bd, 2, 14, 6, 9, () => ({ glass: G.office, seed: .1, mull: 2 }), 7), back: [{ x: 9, y: .3, w: 16, h: 15, fill: "panel", panel: { color: 0xa9afac, pattern: P.grille, rough: .5 } }, { x: 50, y: 7, w: 10, h: 7, glass: G.frosted, seed: .4, mull: 2 }] });
+    k.signBox("post", -19, 18, z + .1, 38, 5.1, .7, 1); k.box(-8, 16.2, z, 16, .8, 6, { color: 0x9aa09e, rough: .4, under: true }); for (const q of [-7.4, 6.6]) k.box(q, 0, z + 5, .8, 16.2, .8, metal(0x8c9294));
+    k.tube(-16, 0, -5, 1.9, 8.6, { color: 0xb8221a, rough: .3, grime: .2 }, 12); k.tube(-16, 8.6, -5, 2.2, .8, { color: 0xb8221a, rough: .3, grime: .2 }, 12);
+    const y = k.flatRoof(-37, H + .5, z, bw, bd, { parapet: 2 }); for (let i = 0; i < 4; i++) condenser(k, -24 + i * 9, y, z - 30, 180, 1.3);
+  } };
+}
 export function parking({ w = 78, d = 70 } = {}) {
   return { w, d, h: 30, item: null, build(k, r) {
     plate(k, w, d, 6, { color: 0x626465, pattern: P.asphalt, rough: .95, grime: .5, glow: .12 }, { color: 0x626465, pattern: P.asphalt, rough: .95, grime: .5 }, .2);
@@ -387,7 +399,7 @@ export const CATALOG = {
   mansionS: () => mansion({ w: 114, floors: 5, color: 0xb98f6f }),
   shopsRed: () => shops({ item: "23-408A" }), shopsBlue: () => shops({ item: "23-408B", units: 4, first: 4, color: 0x2f5f92 }),
   shops2: () => shops({ item: "23-408A", units: 3, floors: 2, first: 8, color: 0x8b8f8c }), shops2b: () => shops({ item: "23-408B", units: 2, floors: 2, first: 3, color: 0x8b8f8c, u: 32 }),
-  konbini, restaurant, koban, parking, bikes, signalTower, crewOffice, workshop,
+  konbini, restaurant, koban, postOffice, parking, bikes, signalTower, crewOffice, workshop,
   aptBlue: () => apartment({}), aptNavy: () => apartment({ item: "23-402D", color: 0xe0dccf, roof: 0x2f3b50 }),
   beige: () => house({ item: "23-403A" }), beigeM: () => house({ item: "23-403A", mirror: -1, color: 0xe2dccb, roof: 0x6b4a3a }), charcoal: () => house({ item: "23-403D", color: 0x80807b, roof: 0x33363a, solar: true }),
   brown: () => house({ item: "23-404A", color: 0xb58e68, roof: 0x5a3f33, w: 80, mirror: -1 }), blueroof: () => house({ item: "23-404A", color: 0xdfdccf, roof: 0x3c5a74, w: 78 }),

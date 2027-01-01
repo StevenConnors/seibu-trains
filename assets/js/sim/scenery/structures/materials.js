@@ -115,7 +115,7 @@ function patch(material, uniforms, { color, glass }) {
         .replace("#include <normal_fragment_maps>", `{vec2 dx=dFdx(vMm),dy=dFdy(vMm);float h0=pat.x;
           vec2 dH=vec2(surfacePattern(vMm+dx,pk).x-h0,surfacePattern(vMm+dy,pk).x-h0)*pFade;
           normal=bumped(-vViewPosition,normal,dH,faceDirection);}`)
-        .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance+=base*vec3(1.,.9,.74)*uNight*(vSurf.w*.62+.05*wallness*exp(-max(vWorldP.y+7.,0.)*.05));`);
+        .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance+=base*vec3(1.,.87,.68)*uNight*(vSurf.w*.62+.05*wallness*exp(-max(vWorldP.y+7.,0.)*.05));`);
     }
     shader.fragmentShader = f;
   };
@@ -132,7 +132,7 @@ export function createMaterials(atlas) {
     shader.uniforms.uNight = uniforms.uNight;
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aData; varying float vGlow;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvGlow=aData.x;");
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGlow; uniform float uNight;")
-      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=diffuseColor.rgb*vGlow*mix(.05,.85,uNight);");
+      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=diffuseColor.rgb*vGlow*mix(.05,.6,uNight);");
   };
   const clear = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: .08, side: THREE.DoubleSide, depthWrite: false });
   const ramp = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
