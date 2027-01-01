@@ -1,8 +1,8 @@
 import { viaductPiers } from "../core/bom.js";
 import { at, edgeFrame, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
-import { BASE, HALF_TIE, RAIL, railAlong, shifted, tieCount, tieKind } from "./permanent-way.js";
+import { HALF_TIE, RAIL, railAlong, shifted, tieCount, tieKind } from "./permanent-way.js";
 
-const GREY = rgb(0xb9b9b1), PLINTH = rgb(0xaaa9a1), DIRTY = rgb(0x8f8f87), PIER = rgb(0xb0b0a8);
+const GREY = rgb(0xa09f97), PLINTH = rgb(0x96948b), DIRTY = rgb(0x7f7e75), PIER = rgb(0x99978e);
 export const wallOf = def => def.tracks === 2 ? 22 : 16;
 export const SOFFIT = -13; // underside of the girders
 const UP = v3(0, 1, 0);
@@ -67,10 +67,10 @@ export function buildViaduct(piece, out) {
 }
 
 // 248 mm parallel-chord Warren through truss with open timber deck.
-const COLOURS = { silver: 0xc3c7c9, green: 0x5c8a70, "light blue": 0x86b4cc, black: 0x2a2c2e, red: 0x9c3128, gray: 0x85898b };
+const COLOURS = { silver: 0xa9aeb1, green: 0x5c8a70, "light blue": 0x86b4cc, black: 0x2a2c2e, red: 0x9c3128, gray: 0x85898b };
 export const TRUSS_HALF = 31, TRUSS_TOP = 47;
 export function buildTruss(piece, out) {
-  const { silver, rail, metal } = out, L = piece.def.length, f = pieceFrame(piece, 0), W = piece.def.tracks === 2 ? TRUSS_HALF : 15.5, SILVER = rgb(COLOURS[piece.def.colour] ?? 0xc3c7c9), SHADE = SILVER.map(c => c * .76), low = -5, high = TRUSS_TOP;
+  const { silver, rail, metal } = out, L = piece.def.length, f = pieceFrame(piece, 0), W = piece.def.tracks === 2 ? TRUSS_HALF : 15.5, SILVER = rgb(COLOURS[piece.def.colour] ?? 0xa9aeb1), SHADE = SILVER.map(c => c * .76), low = -5, high = TRUSS_TOP;
   const P = (x, lat, y) => at(f, lat, y, x), bottom = Array.from({ length: 7 }, (_, i) => 4 + i * (L - 8) / 6), pitch = (L - 8) / 6, top = Array.from({ length: 6 }, (_, i) => 4 + (i + .5) * pitch);
   silver.color = SILVER;
   for (const s of [-1, 1]) {

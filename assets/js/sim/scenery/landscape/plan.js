@@ -24,10 +24,10 @@ const PLANS = {
       { rect: [872, -345, 1030, -196], kind: "gold" }, { rect: [1036, -345, 1190, -196], kind: "stubble" },
       { rect: [872, -188, 1010, -40], kind: "flooded" }, { rect: [1016, -188, 1190, -40], kind: "veg" },
       { rect: [664, -838, 820, -692], kind: "stubble" }, { rect: [826, -838, 980, -692], kind: "veg" }, { rect: [986, -838, 1140, -692], kind: "gold" },
-      { rect: [664, -612, 850, -440], kind: "flooded" }, { rect: [856, -612, 1040, -440], kind: "gold" }, { rect: [1046, -612, 1238, -440], kind: "veg" },
+      { rect: [664, -612, 850, -440], kind: "stubble" }, { rect: [856, -612, 1040, -440], kind: "gold" }, { rect: [1046, -612, 1238, -440], kind: "veg" },
       { rect: [534, -336, 590, -148], kind: "veg" }, { rect: [660, -336, 864, -244], kind: "stubble" }, { rect: [660, -238, 864, -150], kind: "gold" },
       { rect: [-1120, 440, -900, 530], kind: "gold" }, { rect: [-892, 440, -690, 530], kind: "veg" }, { rect: [-682, 440, -470, 530], kind: "stubble" },
-      { rect: [-460, 440, -250, 530], kind: "flooded" }, { rect: [-242, 440, -50, 530], kind: "veg" },
+      { rect: [-460, 440, -250, 530], kind: "gold" }, { rect: [-242, 440, -50, 530], kind: "veg" },
       { rect: [545, 440, 770, 528], kind: "gold" }, { rect: [778, 440, 1000, 528], kind: "veg" }, { rect: [1006, 440, 1236, 528], kind: "stubble" },
     ],
     carpark: { rect: [236, -616, 396, -462], drive: [303, -640, 327, -610], heading: 90 },
@@ -80,9 +80,11 @@ export function planLandscape(network, site, layoutId, footprints) {
     return d;
   };
   const built = Object.entries(site.zones).filter(([, zone]) => zone.owner === "structures");
-  plan.building = (x, y) => {
+  const open = kind => kind === "platform" || kind?.endsWith("plaza");
+  plan.building = (x, y, walking = false) => {
     let d = 1e3;
     for (const f of footprints) {
+      if (walking && open(f.kind)) continue;
       const a = (f.h ?? 0) * RAD, dx = x - f.x, dy = y - f.y, u = Math.cos(a) * dx + Math.sin(a) * dy, v = Math.cos(a) * dy - Math.sin(a) * dx;
       d = Math.min(d, rectDistance(u, v, [-f.w / 2, -f.d / 2, f.w / 2, f.d / 2]));
     }
@@ -98,7 +100,8 @@ export function planLandscape(network, site, layoutId, footprints) {
   plan.field = (x, y) => { let best = null, d = 1e3; for (const field of plan.fields) { const s = field.sdf(x, y); if (s < d) { d = s; best = field; } } return [d, best]; };
   for (const pond of plan.ponds) pond.sdf = (x, y) => {
     const dx = (x - pond.x) / pond.rx, dy = (y - pond.y) / pond.ry, a = Math.atan2(dy, dx);
-    return (Math.hypot(dx, dy) - (.86 + .2 * noise(3 + Math.cos(a) * 1.7, 3 + Math.sin(a) * 1.7, 5))) * Math.min(pond.rx, pond.ry);
+    const edge = (Math.hypot(dx, dy) - (.86 + .2 * noise(3 + Math.cos(a) * 1.7, 3 + Math.sin(a) * 1.7, 5))) * Math.min(pond.rx, pond.ry);
+    return Math.max(edge, 46 - plan.track(x, y));
   };
   plan.pond = (x, y) => plan.ponds.reduce((d, pond) => Math.min(d, pond.sdf(x, y)), 1e3);
 

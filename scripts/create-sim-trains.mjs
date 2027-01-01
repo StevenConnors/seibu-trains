@@ -22,12 +22,14 @@ const GAP = .75; // metres between car bodies: 5 mm, so R282 mm corners clear
 const SHIFT = 4.5 / 1000 * 150 - .5335; // moves wheels from 1067 mm to 9 mm gauge
 export const KIND = { plain: 0, head: 1, tail: 2, interior: 3, cove: 4, sign: 5, wheel: 6, window: 7, under: 8, both: 9 };
 const LAMP = /^(head|headOff|dormantHead|inactiveHead|inactive|bulb|marker|tail|tailOff|tailLens|tailDiode|backlight|rubylens|lens|lamp|markerGlass)$/;
+const FOLDED = { 7000: -1, 30000: -1, 40000: -1 };
+const PAINTED = /apron|skirt|silver|nose|white|pearl|paint|shell|brushed|stainless|cabMask|wrap/i; // skirts stay clean, running gear gets dusty
 const SIGN = /^(destination|display|sideSign|information)$/;
 // Errors in metres at full size. Near is for a lens a few centimetres away.
 const LEVELS = {
-  near: { exterior: .005, interior: .03, under: .01, bogie: .006, wheel: .0018, budget: 24000, bogieBudget: 4200 },
-  mid: { exterior: .016, interior: .09, under: .035, bogie: .02, wheel: .008, budget: 8500, bogieBudget: 1100 },
-  far: { exterior: .04, interior: Infinity, under: .08, bogie: .07, wheel: .03, budget: 2600, bogieBudget: 300 },
+  near: { exterior: .005, rooftop: .004, interior: .03, under: .01, bogie: .006, wheel: .0018, budget: 22500, bogieBudget: 4800 },
+  mid: { exterior: .016, rooftop: .01, interior: .09, under: .035, bogie: .02, wheel: .02, budget: 8000, bogieBudget: 1100 },
+  far: { exterior: .04, rooftop: .022, interior: Infinity, under: .08, bogie: .07, wheel: .12, budget: 2600, bogieBudget: 300 },
 };
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
@@ -144,7 +146,7 @@ async function buildAtlas(textures) {
   };
 }
 
-function simplify(soup, error) {
+function simplify(soup, error, prune = true) {
   if (!Number.isFinite(error) || !soup.index.length) return empty();
   // Weld first: identical vertices only, so colour and texture seams stay.
   const seen = new Map(), map = [], welded = empty();
@@ -160,7 +162,7 @@ function simplify(soup, error) {
   const count = welded.position.length / 3, attributes = new Float32Array(count * 5);
   for (let i = 0; i < count; i++) { for (let k = 0; k < 3; k++) attributes[i * 5 + k] = welded.normal[i * 3 + k]; attributes[i * 5 + 3] = welded.uv[i * 2]; attributes[i * 5 + 4] = welded.uv[i * 2 + 1]; }
   const weight = Math.min(.5, error * 12);
-  const [result] = MeshoptSimplifier.simplifyWithAttributes(index, Float32Array.from(welded.position), 3, attributes, 5, [weight * .35, weight * .35, weight * .35, 1, 1], null, 0, error, ["ErrorAbsolute", "Prune"]);
+  const [result] = MeshoptSimplifier.simplifyWithAttributes(index, Float32Array.from(welded.position), 3, attributes, 5, [weight * .35, weight * .35, weight * .35, 1, 1], null, 0, error, prune ? ["ErrorAbsolute", "Prune"] : ["ErrorAbsolute"]);
   welded.index = Array.from(result);
   return compact(welded);
 }
@@ -175,7 +177,7 @@ function compact(soup) {
 // Loosens the error until the parts fit the budget.
 function reduce(parts, errors, budget) {
   for (let scale = 1; ; scale *= 1.4) {
-    const made = parts.map(({ soup, zone }) => simplify(soup, errors[zone] * scale));
+    const made = parts.map(({ soup, zone }) => simplify(soup, errors[zone] * (zone === "wheel" ? 1 : scale), zone !== "rooftop"));
     if (made.reduce((sum, soup) => sum + soup.index.length / 3, 0) <= budget || scale > 12) return join(made);
   }
 }
@@ -191,6 +193,7 @@ async function convert(id) {
   let headColor = null;
 
   const read = (node, car, inGangway) => {
+    if (id in FOLDED && node.getName() === "Pantograph") { raise(node, car); return; }
     const gangway = inGangway || /^(Gangway|Bellows)/.test(node.getName());
     for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
       const material = primitive.getMaterial(), name = material.getName(), texture = material.getBaseColorTexture();
@@ -205,6 +208,15 @@ async function convert(id) {
       (gangway ? car.gangway : car.parts).push({ name, material, texture, soup });
     }
     for (const child of node.listChildren()) read(child, car, gangway);
+  };
+  // Sets modelled with pantographs down borrow the 9000's raised single arm, seated on the same insulators.
+  const donor = id in FOLDED ? (await io.read(resolve(root, "public/models/9000.glb"))).getRoot().listNodes().find(node => node.getName() === "PT7116-B") : null;
+  const raise = (node, car) => {
+    const read = (from, turned) => from.getMesh().listPrimitives().map(primitive => ({ name: primitive.getMaterial().getName(), material: primitive.getMaterial(), texture: null, soup: readPrimitive(from, primitive, turned) }));
+    const old = node ? bounds(join(read(node, turn).map(({ soup }) => soup))) : bounds(join(car.folded.map(({ soup }) => soup))), made = read(donor, FOLDED[id]), box = bounds(join(made.map(({ soup }) => soup)));
+    const move = [middle(old, 0) - middle(box, 0), old.min[1] - box.min[1], 0];
+    for (const part of made) part.soup = { ...join([part.soup], move), tiled: false };
+    car.parts.push(...made);
   };
   for (const car of cars) read(nodes.find(node => node.getName() === car.name), car, false);
   for (const node of nodes) if (/^Gangway\d+$/.test(node.getName())) read(node, cars.find(car => car.number === Number(node.getName().slice(7))), true);
@@ -223,6 +235,22 @@ async function convert(id) {
   }
 
   cars.sort((a, b) => a.number - b.number);
+  if (id === "7000") for (const car of cars.slice(1, -1)) { // here the lowered pantograph is part of the shell
+    const base = -20 * (car.number - 1);
+    car.folded = [];
+    for (const part of car.parts) {
+      const kept = [];
+      for (const soup of components(part.soup)) {
+        const x = base - middle(soup.box, 0);
+        if (x > 16.2 && x < 19.4 && soup.box.min[1] > 3.72 && soup.box.max[0] - soup.box.min[0] < 3) car.folded.push({ soup }); else kept.push(soup);
+      }
+      part.soup = join(kept);
+    }
+    car.parts = car.parts.filter(part => part.soup.index.length);
+    raise(null, car);
+    const white = car.parts.filter(part => !part.texture);
+    for (const { soup } of white.slice(-5)) for (let i = 0; i < soup.uv.length; i++) soup.uv[i] = atlas.white[i % 2];
+  }
   // Axles come from the tread pieces; they locate bogies even where the source has one mesh.
   for (const car of cars) {
     car.pieces = car.parts.flatMap(part => components(part.soup).map(soup => ({ ...part, soup })));
@@ -237,13 +265,14 @@ async function convert(id) {
     const before = cars[i - 1], after = cars[i + 1];
     car.frontJoint = before && (before.centres[1] + car.centres[0]) / 2;
     car.rearJoint = after && (car.centres[1] + after.centres[0]) / 2;
+    const embedded = after && !car.gangway.length;
     car.groups = { body: [], decal: [], glass: [], bogie: [[], []] };
     for (const piece of car.pieces) {
       const { box } = piece.soup, x = middle(box, 0), length = box.max[0] - box.min[0];
       const bogie = car.centres.findIndex(centre => Math.abs(x - centre) < 1.75 && box.max[1] < 1.03 && box.max[0] < centre + 1.95 && box.min[0] > centre - 1.95);
       if (bogie >= 0 && piece.material.getAlphaMode() === "OPAQUE") { car.groups.bogie[bogie].push(piece); continue; }
       const joint = [car.frontJoint, car.rearJoint].find(value => value !== undefined && Math.abs(x - value) < .36 && length < .9);
-      if (joint !== undefined && !car.gangway.length && joint === car.rearJoint && !before?.gangway.length) { car.gangway.push(piece); continue; }
+      if (embedded && joint === car.rearJoint && joint !== undefined) { car.gangway.push(piece); continue; }
       const mode = piece.material.getAlphaMode();
       car.groups[mode === "BLEND" ? "glass" : mode === "MASK" ? "decal" : "body"].push(piece);
     }
@@ -293,15 +322,18 @@ async function convert(id) {
       const { box } = piece.soup, name = piece.name, x = middle(box, 0);
       const atCab = cabs.some(cab => Math.abs(x - cab) < 2.4), nearCab = cabs.some(cab => Math.abs(x - cab) < 2.3);
       const glass = piece.material.getAlphaMode() === "BLEND";
-      piece.zone = box.max[1] < 1.15 ? "under" : "exterior";
-      let kind = piece.zone === "under" ? KIND.under : KIND.plain, strength = 0;
+      piece.zone = box.max[1] < 1.15 ? "under" : box.min[1] > 3.75 && Math.max(box.max[1] - box.min[1], box.max[0] - box.min[0]) > .9 && !/roof|hvac|silver/i.test(name) && piece.soup.index.length < 9000 ? "rooftop" : "exterior";
+      // Door leaves sit inside the body line but are still the outside of the train.
+      const tall = box.max[1] - box.min[1];
+      const leaf = box.max[0] - box.min[0] < 2.5 && Math.abs(middle(box, 2)) > half - .3 && (tall > 1.4 || (tall < .2 && box.min[1] < 1.35));
+      let kind = piece.zone === "under" && !PAINTED.test(name) ? KIND.under : KIND.plain, strength = 0;
       const end = atCab && !glass && LAMP.test(name) && cabEnds.find(item => item.car === car);
       const at = end && fromCab(box, end), head = at && matches(at, "head"), tail = at && matches(at, "tail");
       if (name === "marker" && atCab) { kind = KIND.head; strength = .25; }
       else if ((head || tail) && at.size < .7) { kind = head && tail ? KIND.both : head ? KIND.head : KIND.tail; strength = 1; }
       else if (SIGN.test(name)) kind = KIND.sign;
       else if (name === "cove") { kind = KIND.cove; piece.zone = "interior"; }
-      else if (!nearCab && box.min[1] > .98 && box.max[1] < 3.62 && Math.max(box.max[2], -box.min[2]) < half - .05 && box.max[0] < car.high - .05 && box.min[0] > car.low + .05) { kind = KIND.interior; piece.zone = "interior"; }
+      else if (!nearCab && !leaf && box.min[1] > .98 && box.max[1] < 3.62 && Math.max(box.max[2], -box.min[2]) < half - .05 && box.max[0] < car.high - .05 && box.min[0] > car.low + .05) { kind = KIND.interior; piece.zone = "interior"; }
       else if (glass && box.max[1] > 1.2 && !nearCab) kind = KIND.window;
       paint(piece.soup, piece.material, kind, strength);
     }

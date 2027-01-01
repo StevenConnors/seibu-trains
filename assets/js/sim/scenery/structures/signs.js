@@ -82,9 +82,12 @@ export function createAtlas() {
   add("clock", 96, 96, (g, w) => { fill(g, "#4c5053", 0, 0, w, w); g.fillStyle = "#fbfbf6"; g.beginPath(); g.arc(48, 48, 43, 0, 7); g.fill(); g.strokeStyle = "#15171a"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.lineWidth = i % 3 ? 2 : 4; g.beginPath(); g.moveTo(48 + Math.sin(a) * 33, 48 - Math.cos(a) * 33); g.lineTo(48 + Math.sin(a) * 40, 48 - Math.cos(a) * 40); g.stroke(); } g.lineWidth = 5; g.beginPath(); g.moveTo(48, 48); g.lineTo(62, 34); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(48, 48); g.lineTo(28, 20); g.stroke(); });
   add("fan", 96, 96, (g, w) => { fill(g, "#cfcfc8", 0, 0, w, w); g.fillStyle = "#33373a"; g.beginPath(); g.arc(48, 48, 41, 0, 7); g.fill(); g.strokeStyle = "#a9aba6"; g.lineWidth = 2.2; for (let r = 7; r < 42; r += 7) { g.beginPath(); g.arc(48, 48, r, 0, 7); g.stroke(); } for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(48, 48); g.lineTo(48 + Math.cos(a) * 41, 48 + Math.sin(a) * 41); g.stroke(); } });
   add("solar", 256, 160, (g, w, h) => { fill(g, "#16233f", 0, 0, w, h); g.strokeStyle = "#8f9aa8"; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.stroke(); } g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.lineWidth = .7; for (let i = 0; i < 32; i++) { g.beginPath(); g.moveTo(i * 8, 0); g.lineTo(i * 8, h); g.stroke(); } });
-  add("bus", 420, 130, (g, w, h) => { fill(g, "#5d5e60", 0, 0, w, h); text(g, "バ ス", w / 2, h / 2, 90, "#e6e3d6", { weight: 800 }); });
-  add("taxi", 420, 130, (g, w, h) => { fill(g, "#5d5e60", 0, 0, w, h); text(g, "TAXI", w / 2, h / 2, 90, "#e6e3d6", { weight: 800 }); });
+  add("bus", 420, 130, (g, w, h) => { g.clearRect(0, 0, w, h); text(g, "バ ス", w / 2, h / 2, 90, "#e6e3d6", { weight: 800 }); });
+  add("taxi", 420, 130, (g, w, h) => { g.clearRect(0, 0, w, h); text(g, "TAXI", w / 2, h / 2, 90, "#e6e3d6", { weight: 800 }); });
+  add("busSign", 200, 62, (g, w, h) => { fill(g, "#1d4f9c", 0, 0, w, h); text(g, "バスのりば", w / 2, h / 2, 34, "#fff"); });
+  add("taxiSign", 200, 62, (g, w, h) => { fill(g, "#2b2f31", 0, 0, w, h); text(g, "タクシー", w / 2, h / 2, 36, "#ffd84a"); });
   add("crew", 420, 56, (g, w, h) => { fill(g, "#eceae2", 0, 0, w, h); text(g, "武蔵野車両管理所", w / 2, h / 2, 36, "#1e3357"); });
+  add("post", 420, 56, (g, w, h) => { fill(g, "#c8281e", 0, 0, w, h); text(g, "〒 武蔵野緑町郵便局", w / 2, h / 2, 36, "#fff"); });
   add("bikes", 300, 56, (g, w, h) => { fill(g, "#246b4a", 0, 0, w, h); text(g, "駅前駐輪場", w / 2, h / 2, 36, "#fff"); });
   function vending([body, accent]) {
     return (g, w, h) => {

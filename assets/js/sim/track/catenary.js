@@ -1,9 +1,9 @@
 import { poseOnEdge } from "../core/network.js";
-import { at, edgeFrame, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
+import { at, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
 import { wallOf } from "./elevated.js";
 
 const CONTACT = 34, CARRY = 39.2, BEAM = 42.5, UP = v3(0, 1, 0);
-const POLE = rgb(0xaaa9a2), STEEL = rgb(0x9da3a5), GLASS = rgb(0xe6e7e2), RUST = rgb(0x6c5547);
+const POLE = rgb(0x918f87), STEEL = rgb(0x9da3a5), GLASS = rgb(0xe6e7e2), RUST = rgb(0x6c5547);
 const angleGap = (a, b) => { const d = Math.abs((a - b) % 180); return Math.min(d, 180 - d); };
 const between = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
 
@@ -38,7 +38,7 @@ export function planMasts(network, site) {
       hits.sort((a, b) => a.lat - b.lat);
       let lo = hits.findIndex(h => h.edge === piece.edges.at(-1)), hi = hits.findIndex(h => h.edge === piece.edges[0]);
       if (lo < 0 || hi < 0) continue; if (lo > hi) [lo, hi] = [hi, lo];
-      const off = elevated ? wallOf(piece.def) + 1.7 : 15.2;
+      const off = elevated ? wallOf(piece.def) + 1.7 : piece.def.angle ? 17.4 : 15.2; // car centres swing in on curves
       const joins = (next, gap) => gap < off + 13.4 || piece.def.tracks < 2 && next.edge.piece.def.tracks < 2 && gap < 70 && !covered(next, piece.z, 118);
       while (lo > 0 && joins(hits[lo - 1], hits[lo].lat - hits[lo - 1].lat)) lo--;
       while (hi < hits.length - 1 && joins(hits[hi + 1], hits[hi + 1].lat - hits[hi].lat)) hi++;

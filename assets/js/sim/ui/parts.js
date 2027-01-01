@@ -45,6 +45,7 @@ export function createPartsPanel(app) {
     node.replaceChildren(...[
       el("p.parts-intro", {}, `${t("partsIntro")}${totals ? "" : ` ${t("unpriced")}`}`),
       totals && el("p.parts-sum", {}, el("b", {}, money(totals.jpy, "JPY")), totals.unpricedJPY.length > 0 && el("small", {}, unpriced(totals.unpricedJPY))),
+      totals?.groups && el("p.sim-note", {}, Object.entries(totals.groups).filter(([, sum]) => sum.jpy).map(([key, sum]) => `${groupName(key)} ${money(sum.jpy, "JPY")}`).join(" · ")),
       el("div.parts-actions", {},
         el("button.sim-button", { type: "button", onclick: () => download(bill, name) }, t("csv")),
         el("button.sim-button", { type: "button", onclick: () => window.print() }, t("print"))),

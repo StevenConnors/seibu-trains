@@ -186,6 +186,8 @@ export function createCameras(ctx) {
     // Portrait phones get a taller lens so the subject keeps its width.
     const tan = Math.tan(next.fov * RAD / 2) * (aspect < 1.5 ? (1.5 / aspect) ** .62 : 1);
     camera.fov = Math.atan(tan) / RAD * 2;
+    // and the subject rides above the control sheet that covers the lower third.
+    if (aspect < .8) camera.rotateX(-Math.atan(tan * .3));
     // Pull the near plane as far out as the surroundings allow, to keep depth precise.
     const { width, depth } = board(), p = next.position;
     const gap = Math.hypot(Math.max(Math.abs(p.x) - width / 2, 0), Math.max(p.y - 125, 0), Math.max(Math.abs(p.z) - depth / 2, 0));

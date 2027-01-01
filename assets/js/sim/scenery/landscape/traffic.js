@@ -59,9 +59,9 @@ export function createTraffic(ctx, plan, network, props) {
 
   let arms = null, gates = [], alarm = 0, closing = 0, flash = 0;
   if (crossing) {
-    const kit = new Kit(), still = new Kit(), L = crossing.half + 2; // one arm covers a lane
+    const kit = new Kit(), still = new Kit(), L = crossing.half + 3.4; // one arm covers a lane
     for (let i = 0; i < 7; i++) kit.tube([i * L / 7, 0, 0], [(i + 1) * L / 7, 0, 0], .34 - i * .018, .33 - i * .018, i % 2 ? 0x17181a : 0xe7b61c, PAINT, 6, i === 6); kit.box(-2.4, 0, 0, 4, 1.5, 1, 0x2b2e30, PAINT); for (let i = 2; i < 7; i += 2) kit.box(i * L / 7, -.1, .42, .6, .6, .25, 0xd02020, [.3, 0, LAMP.crossingA]);
-    gates = [[-1, crossing.south - 23, 1], [1, crossing.south - 23, -1], [-1, crossing.north + 23, 1], [1, crossing.north + 23, -1]].map(([s, y]) => ({ x: crossing.x + s * (crossing.half + 2.5), y, s }));
+    gates = [[-1, crossing.south - 23, 1], [1, crossing.south - 23, -1], [-1, crossing.north + 23, 1], [1, crossing.north + 23, -1]].map(([s, y]) => ({ x: crossing.x + s * (crossing.half + 4.6), y, s }));
     for (const g of gates) {
       const base = GROUND, k = still.at(g.x, g.y, base, g.y < crossing.y ? -90 : 90); k.box(0, 4.6, 0, 2.6, 10, 2.8, 0xd7a91f, PAINT); k.box(0, .2, 0, 4, 1.6, 4, 0x9b978c, MATTE); k.box(0, 8.3, 0, 2.7, .9, 2.9, 0x1a1b1c, PAINT);
       if ((g.y < crossing.y ? -1 : 1) !== g.s) continue; // alarm stands on the driver's left
@@ -103,14 +103,14 @@ export function createTraffic(ctx, plan, network, props) {
           if (o === v || Math.hypot(o.x - v.x, o.y - v.y) > 170) continue;
           const same = o.ux * v.ux + o.uy * v.uy > .5; if (!same && (j > i || v.stuck > 4)) continue;
           if (same && v.stuck > 14 && j > i) continue;
-          for (let d = front + 2; d < front + 75; d += 5) { const [x, y] = poseAt(v.path, v.s + d), dx = x - o.x, dy = y - o.y, along = dx * o.ux + dy * o.uy, across = Math.abs(dy * o.ux - dx * o.uy); if (Math.abs(along) < o.length / 2 + 2 && across < 9) { room = Math.min(room, d - front - 9); break; } }
+          for (let d = front + 2; d < front + 75; d += 5) { const [x, y] = poseAt(v.path, v.s + d), dx = x - o.x, dy = y - o.y, along = dx * o.ux + dy * o.uy, across = Math.abs(dy * o.ux - dx * o.uy); if (along > -o.length / 2 - 2 && along < o.length / 2 + (same ? 2 : 4 + o.speed * .9) && across < 9) { room = Math.min(room, d - front - 9); break; } }
         }
         const [ax, ay] = poseAt(v.path, v.s + front + 14), [bx, by] = poseAt(v.path, v.s + front + 24), bend = Math.abs((bx - ax) * v.uy - (by - ay) * v.ux) / 10;
         const target = Math.min(v.cruise * (1 - .5 * clamp(bend * 1.4)), room < 1e3 ? Math.sqrt(Math.max(0, room - 2) * 2 * 42) : 1e3);
         v.speed = target < v.speed ? Math.max(target, v.speed - 130 * dt) : Math.min(target, v.speed + 26 * dt); v.stuck = v.speed < 2 && !shut ? v.stuck + dt : 0;
         v.s = (v.s + v.speed * dt) % v.path.length; place(v);
       });
-      const night = Math.max(smooth(17.1, 18.3, state.hour), smooth(6.4, 5.4, state.hour)); beams.visible = night > .01; beamMaterial.opacity = night * .5;
+      const night = Math.max(smooth(17.1, 18.3, state.hour), smooth(6.4, 5.4, state.hour)); beams.visible = night > .01; beamMaterial.opacity = night * .16;
       if (beams.visible) { vehicles.forEach((v, i) => beams.setMatrixAt(i, matrix.makeRotationY(Math.atan2(v.uy, v.ux)).setPosition(v.x + v.ux * (v.length / 2 + 24), v.mesh.position.y + .6, -v.y - v.uy * (v.length / 2 + 24)))); beams.instanceMatrix.needsUpdate = true; }
     },
     dispose() { geometries.forEach(g => g.dispose()); beamMaterial.dispose(); beams.dispose(); arms?.dispose(); },

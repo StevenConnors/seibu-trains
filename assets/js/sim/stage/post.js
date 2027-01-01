@@ -71,7 +71,11 @@ void main() {
 const PREPARE = /* glsl */`
 uniform sampler2D tColor, tDepth, tAO; uniform vec2 aoSize; uniform float aoAmount, focus, cocScale, maxCoc;
 void main() {
-  vec3 c = min( texture2D( tColor, vUv ).rgb, vec3( 60.0 ) );
+  vec3 c = texture2D( tColor, vUv ).rgb;
+  // One undefined pixel would spread into a dark disc once blurred.
+  if ( isnan( c.r + c.g + c.b ) ) c = texture2D( tColor, vUv + 2.0 / vec2( textureSize( tColor, 0 ) ) ).rgb;
+  if ( isnan( c.r + c.g + c.b ) ) c = vec3( 0.2 );
+  c = clamp( c, 0.0, 60.0 );
   float z = viewDepth( texture2D( tDepth, vUv ).x );
   float ao = 1.0;
   #ifdef USE_AO

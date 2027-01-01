@@ -28,7 +28,7 @@ vec2 surfacePattern(vec2 p,int k){
   if(k==13){float s=sHash(floor(p*1.7));return vec2(.3*sNoise(p*2.),.7+.5*s);}
   if(k==14){float g=groove(p.x/1.,.06);return vec2(-.07*g,(.84+.26*sHash(vec2(floor(p.x),3.)))*(1.-.35*g));}
   if(k==15){float g=groove(p.y/.55,.24);return vec2(-.2*g,1.-.62*g);}
-  return vec2(.012*sNoise(p*3.),1.);
+  return vec2(.009*sNoise(p*3.)*smoothstep(.55,.8,vSurf.y),1.);
 }
 float patternPitch(int k){return k==1?.34:k==2?1.7:k==3?1.5:k==4?1.65:k==5?3.:k==7?2.:k==8?.5:k==9?1.25:k==10?1.45:k==11?.4:k==12?.3:k==13?.6:k==14?1.:k==15?.55:1.2;}
 vec3 bumped(vec3 pos,vec3 N,vec2 dH,float side){vec3 sx=dFdx(pos),sy=dFdy(pos),a=cross(sy,N),b=cross(N,sx);float det=dot(sx,a)*side;vec3 g=sign(det)*(dH.x*a+dH.y*b);return normalize(abs(det)*N-g);}`;
@@ -43,12 +43,22 @@ base*=mix(pk==15?.72:.95,pat.y,pFade);
 vec2 wp=abs(vWorldN.y)>.6?vWorldP.xz:vec2(vWorldP.x+vWorldP.z,vWorldP.y);
 float soot=sNoise(wp*.055)*.6+sNoise(wp*.21+7.)*.4;
 float up=step(.6,vWorldN.y),wallness=1.-abs(vWorldN.y);
-float streak=sNoise(vec2(wp.x*1.15,wp.y*.045+3.))*sNoise(vec2(wp.x*.33,wp.y*.02));
+float streak=sNoise(vec2(wp.x*.9+2.*sNoise(wp*.03),wp.y*.045+3.))*sNoise(vec2(wp.x*.21,wp.y*.03))*(.55+.75*sNoise(wp*.035+11.));
 float grime=vSurf.z*(wallness*.38*smoothstep(.22,.62,streak)+up*.3*soot+.12*soot);
 base=mix(base,base*vec3(.5,.46,.4)+vec3(.012,.011,.009),grime);
 base*=1.-.34*wallness*exp(-max(vWorldP.y+6.,0.)*.55)*(1.-.4*vSurf.w);
 base*=.965+.07*sNoise(wp*7.);
 diffuseColor.rgb=base;`;
+
+const GOODS = /* glsl */`
+// Stocked shelves: three rows of packets in runs of one colour, shaded under each shelf.
+vec3 goods(vec2 w,float seed,vec3 back){
+  float row=floor(w.y/2.6),f=fract(w.y/2.6),run=floor(w.x/(2.2+1.6*sHash(vec2(row,seed))));
+  float a=sHash(vec2(run+row*17.,seed*31.)),b=sHash(vec2(run*3.+row,seed*17.+4.)),pack=fract(w.x/.62);
+  vec3 c=a<.3?vec3(.5,.13,.08):a<.48?vec3(.62,.47,.16):a<.62?vec3(.13,.29,.2):a<.76?vec3(.13,.22,.36):vec3(.62,.6,.54);
+  c=mix(c,vec3(.6,.57,.5),.25+.3*b)*(.8+.25*sHash(vec2(floor(w.x/.62),row)))*mix(.55,1.,smoothstep(0.,.18,min(pack,1.-pack)));
+  float top=.58+.25*b; c=f>top?back*.22:c; return f<.09?vec3(.6):c*(1.1-.5*f);
+}`;
 
 const GLASS_COLOR = /* glsl */`
 float wSeed=vSurf.x; int wKind=int(vSurf.y+.5); vec2 wSize=vSurf.zw;
@@ -64,10 +74,12 @@ float h1=fract(wSeed*91.7),h2=fract(wSeed*173.3),h3=fract(wSeed*37.9);
 vec3 wallC=mix(vec3(.62,.56,.46),vec3(.7,.7,.66),h1),inside;
 if(tr==ty){ if(rd.y>0.){float lamp=wKind==0?smoothstep(4.5,1.5,length(hit.xz-vec2(room.x*.5,7.))):step(.62,fract(hit.x/7.))*step(.15,fract(hit.z/9.)); inside=wallC*.9+lamp*(wKind==0?1.3:2.2);} else inside=mix(vec3(.2,.14,.09),vec3(.34,.33,.31),step(.5,float(wKind))*.8); }
 else { inside=wallC*mix(1.,.66,hit.z/depth); vec2 w=vec2(tr==tz?hit.x:hit.z,hit.y);
-  if(wKind==2){vec2 c=floor(w*vec2(.9,.62));float row=fract(w.y*.31);vec3 goods=mix(vec3(.75,.2,.12),vec3(.95,.8,.3),sHash(c+wSeed));goods=mix(goods,vec3(.2,.5,.55),step(.7,sHash(c+3.7)));goods=mix(goods,vec3(.9),step(.6,sHash(c+9.1)));inside=w.y<14.?mix(goods*.85,vec3(.32),step(.82,row)):inside;}
+  if(wKind==2)inside=w.y<13.?goods(w,wSeed,inside):inside;
   else if(wKind==1){inside=mix(inside,vec3(.24,.27,.3),step(w.y,7.)*step(.25,sHash(vec2(floor(w.x/5.),wSeed))));}
   else {inside=mix(inside,vec3(.2,.13,.08),step(w.y,9.*h2)*step(.45,sHash(vec2(floor(w.x/6.),wSeed))));}
 }
+if(wKind==2){float tg=10.*rdi.z; vec2 g=q+rd.xy*tg; if(tg<tr&&g.y<8.2&&g.x>1.5&&g.x<room.x-1.5)inside=goods(g,wSeed*3.1,vec3(.55));
+  else if(tr==ty&&rd.y<0.)inside=vec3(.3,.29,.27)*(.9+.2*step(.5,fract(hit.x*.25)));}
 float fabric=0.; vec3 cloth=vec3(0.);
 if(wKind==0){float shut=uNight*step(.35,h3)*.55+step(.62,h2)*.5; float edge=abs(vMm.x-.5)*2.; fabric=step(1.-max(shut,.16+.2*h1),edge); cloth=mix(vec3(.72,.67,.57),h1>.5?vec3(.55,.6,.55):vec3(.66,.5,.4),h2)*(.8+.2*sin(vMm.x*wSize.x*5.)); if(h3>.55&&fabric<.5){fabric=.62;cloth=vec3(.82);} }
 if(wKind==1&&h3>.35){float drop=1.-.75*h2; if(vMm.y>drop){fabric=.9;cloth=vec3(.62,.63,.6)*(.8+.2*step(.3,fract(vMm.y*wSize.y*1.6)));}}
@@ -81,8 +93,8 @@ if(wKind==0){lit*=step(h3,.72);lit=max(lit,step(.6,h2)*smoothstep(5.3+h1,5.4+h1,
 if(wKind==4)lit*=step(h3,.3);
 if(wKind==1)lit=max(lit*step(h1,.85),.28*step(.4,h1)*smoothstep(8.,8.5,uHour)*(1.-uNight));
 if(wKind==2||wKind==3)lit=max(lit,.5*smoothstep(6.,7.,uHour)*(1.-uNight));
-vec3 lampC=wKind==0?mix(vec3(1.,.66,.34),vec3(1.,.86,.66),h2):wKind==2?vec3(1.,.93,.8):vec3(.92,.98,1.);
-vec3 room3=inside*lit*lampC*(wKind==2?1.5:wKind==0?1.05:1.15)*mix(1.,.72,fabric*step(float(wKind),.5));
+vec3 lampC=wKind==0?(h2<.45?vec3(1.,.6,.28):h2<.8?vec3(1.,.77,.5):vec3(.96,.95,.88)):wKind==2?vec3(1.,.93,.8):(h1<.45?vec3(1.,.84,.62):h1<.8?vec3(1.,.95,.86):vec3(.86,.95,1.));
+vec3 room3=inside*lit*lampC*(wKind==2?1.0:wKind==0?.58:.44)*mix(.45,1.15,fract(wSeed*57.1))*mix(1.,.62,fabric);
 diffuseColor.rgb=inside*mix(.16,.5,fabric)*toLinear(vColor.rgb);`;
 
 function patch(material, uniforms, { color, glass }) {
@@ -91,7 +103,7 @@ function patch(material, uniforms, { color, glass }) {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute vec4 aData; varying vec4 vSurf; varying vec3 vWorldP; varying vec3 vWorldN; varying vec2 vMm;")
       .replace("#include <fog_vertex>", "#include <fog_vertex>\nvSurf=aData; vMm=uv; vWorldP=(modelMatrix*vec4(position,1.)).xyz; vWorldN=mat3(modelMatrix)*normal;");
-    let f = shader.fragmentShader.replace("#include <common>", `#include <common>\n${glass ? `varying vec4 vSurf; varying vec3 vWorldP; varying vec3 vWorldN; varying vec2 vMm; uniform float uNight,uHour,uSky;${NOISE}` : SOLID_PARS}`)
+    let f = shader.fragmentShader.replace("#include <common>", `#include <common>\n${glass ? `varying vec4 vSurf; varying vec3 vWorldP; varying vec3 vWorldN; varying vec2 vMm; uniform float uNight,uHour,uSky;${NOISE}${GOODS}` : SOLID_PARS}`)
       .replace("#include <color_fragment>", color);
     if (glass) {
       f = f.replace("#include <normal_fragment_maps>", "normal=normalize(normal+(vec3(h1,h2,h3)-.5)*.022);")
@@ -103,7 +115,7 @@ function patch(material, uniforms, { color, glass }) {
         .replace("#include <normal_fragment_maps>", `{vec2 dx=dFdx(vMm),dy=dFdy(vMm);float h0=pat.x;
           vec2 dH=vec2(surfacePattern(vMm+dx,pk).x-h0,surfacePattern(vMm+dy,pk).x-h0)*pFade;
           normal=bumped(-vViewPosition,normal,dH,faceDirection);}`)
-        .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance+=base*vec3(1.,.9,.74)*uNight*(vSurf.w*1.15+.05*wallness*exp(-max(vWorldP.y+7.,0.)*.05));`);
+        .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance+=base*vec3(1.,.87,.68)*uNight*(vSurf.w*.62+.05*wallness*exp(-max(vWorldP.y+7.,0.)*.05));`);
     }
     shader.fragmentShader = f;
   };
@@ -115,12 +127,12 @@ export function createMaterials(atlas) {
   const uniforms = { uNight: { value: 0 }, uHour: { value: 14 }, uSky: { value: 1 } };
   const solid = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), uniforms, { color: SOLID_COLOR });
   const glass = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .07, metalness: 0, envMapIntensity: 1.25 }), uniforms, { color: GLASS_COLOR, glass: true });
-  const sign = new THREE.MeshStandardMaterial({ map: atlas.texture, roughness: .42, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  const sign = new THREE.MeshStandardMaterial({ map: atlas.texture, roughness: .42, alphaTest: .45, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
   sign.onBeforeCompile = shader => {
     shader.uniforms.uNight = uniforms.uNight;
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aData; varying float vGlow;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvGlow=aData.x;");
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGlow; uniform float uNight;")
-      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=diffuseColor.rgb*vGlow*mix(.06,1.25,uNight);");
+      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=diffuseColor.rgb*vGlow*mix(.05,.6,uNight);");
   };
   const clear = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: .08, side: THREE.DoubleSide, depthWrite: false });
   const ramp = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };

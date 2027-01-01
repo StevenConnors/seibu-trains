@@ -11,11 +11,11 @@ function fibres(rng, base, colours, count, length, width) {
   g.lineCap = "round";
   for (let i = 0; i < count; i++) {
     const x = rng() * SIZE, y = rng() * SIZE, a = rng() * 6.283, l = rng.range(length * .4, length);
-    const depth = i / count, [r, gr, b] = rng.pick(colours), k = .45 + .6 * depth * rng.range(.75, 1.15);
+    const depth = i / count, [r, gr, b] = rng.pick(colours), k = .58 + .44 * depth * rng.range(.75, 1.15);
     g.strokeStyle = `rgb(${r * k},${gr * k},${b * k})`; g.lineWidth = rng.range(width * .6, width);
     for (const ox of [0, x < 40 ? SIZE : -SIZE]) for (const oy of [0, y < 40 ? SIZE : -SIZE]) {
       g.beginPath(); g.moveTo(x + ox, y + oy);
-      g.quadraticCurveTo(x + ox + Math.cos(a) * l * .6, y + oy + Math.sin(a) * l * .6, x + ox + Math.cos(a + .5) * l, y + oy + Math.sin(a + .5) * l);
+      g.quadraticCurveTo(x + ox + Math.cos(a) * l * .6, y + oy + Math.sin(a) * l * .6, x + ox + Math.cos(a + .25) * l, y + oy + Math.sin(a + .25) * l);
       g.stroke();
     }
   }
@@ -42,8 +42,8 @@ function stones(rng, cells, palette, gap, soilTone) {
 export function groundLayers() {
   const rng = random(71), albedo = new Uint8Array(SIZE * SIZE * 4 * 8), normal = new Uint8Array(SIZE * SIZE * 4 * 8);
   const f = (x, y, scale, oct, seed) => fbm(x / SIZE * scale, y / SIZE * scale, oct, seed, scale);
-  const grassA = fibres(rng, "#2f3a16", [[116, 132, 58], [98, 120, 48], [132, 140, 70], [86, 106, 44], [146, 142, 84]], 15000, 26, 3.2).getImageData(0, 0, SIZE, SIZE).data;
-  const grassB = fibres(rng, "#5a4c2c", [[168, 150, 98], [150, 138, 84], [184, 166, 116], [128, 126, 70], [110, 116, 60]], 12000, 26, 3).getImageData(0, 0, SIZE, SIZE).data;
+  const grassA = fibres(rng, "#2f3a16", [[116, 132, 58], [98, 120, 48], [132, 140, 70], [86, 106, 44], [146, 142, 84]], 26000, 15, 2.2).getImageData(0, 0, SIZE, SIZE).data;
+  const grassB = fibres(rng, "#5a4c2c", [[168, 150, 98], [150, 138, 84], [184, 166, 116], [128, 126, 70], [110, 116, 60]], 22000, 16, 2.1).getImageData(0, 0, SIZE, SIZE).data;
   const litter = fibres(rng, "#2b2216", [[88, 76, 46], [74, 64, 40], [110, 92, 56], [74, 86, 38], [86, 98, 44], [118, 82, 46]], 9000, 12, 6).getImageData(0, 0, SIZE, SIZE).data;
   const gravel = stones(rng, 46, [[150, 142, 130], [128, 122, 114], [170, 160, 146], [112, 104, 96], [156, 138, 118]], .35, [84, 74, 62]);
   const fine = stones(rng, 110, [[134, 134, 133], [126, 127, 128], [143, 141, 138], [120, 121, 123]], .5, [112, 112, 113]);
@@ -115,8 +115,8 @@ export function foliageAtlas() {
       g.strokeStyle = tone(clamp(k + .28 * d / length + rng.range(-.1, .12), .06, 1), rng.range(-.05, .12)); g.lineWidth = rng.range(3, 5.5); g.lineCap = "round"; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b) * l, py + Math.sin(b) * l); g.stroke();
     }
   };
-  cell(LEAF.broad, () => clump(25, 2100, 12, 205, 24, 50));
-  cell(LEAF.open, () => clump(24, 1300, 12, 215, 20, 44));
+  cell(LEAF.broad, () => clump(34, 5200, 7.6, 212, 20, 44));
+  cell(LEAF.open, () => clump(26, 2100, 10, 215, 20, 44));
   cell(LEAF.cedar, () => { for (let i = 0; i < 46; i++) { const a = rng() * 6.283, r = Math.sqrt(rng()) * 140; spray(Math.cos(a) * r, Math.sin(a) * r, Math.atan2(Math.sin(a) * .8 - .55, Math.cos(a)), rng.range(55, 95), .1 + .42 * i / 46); } });
   cell(LEAF.pine, () => {
     for (let i = 0; i < 120; i++) {

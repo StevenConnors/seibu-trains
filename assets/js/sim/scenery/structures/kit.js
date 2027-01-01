@@ -40,6 +40,7 @@ export class Kit {
   constructor(atlas) {
     this.atlas = atlas;
     this.buckets = { solid: new Bucket(), glass: new Bucket(), sign: new Bucket(), clear: new Bucket() };
+    this.shadow = []; this.casting = true;
     this.matrix = new THREE.Matrix4(); this.stack = [];
     this.surface = { color: 0xffffff, pattern: 0, rough: .8, grime: .4, glow: 0 };
   }
@@ -64,6 +65,16 @@ export class Kit {
     });
     for (let i = 2; i < points.length; i++) b.index.push(base, base + i - 1, base + i);
   }
+  // Shadows come from one coarse mesh: closed blocks for walls, and any other face
+  // big enough to matter. Faces lying on the ground never cast.
+  castShadow(points) {
+    let area = 0;
+    for (let i = 2; i < points.length; i++) { e1.fromArray(points[i - 1]).sub(v.fromArray(points[0])); e2.fromArray(points[i]).sub(v); area += n.crossVectors(e1, e2).length() / 2; }
+    if (area < 11) return;
+    const world = points.map(p => v.fromArray(p).applyMatrix4(this.matrix).toArray());
+    if (world.every(p => p[1] < -5)) return;
+    for (let i = 2; i < world.length; i++) this.shadow.push(...world[0], ...world[i - 1], ...world[i]);
+  }
   // Convex polygon, anticlockwise from outside. uvs are millimetres.
   poly(points, s = {}, uvs) {
     const q = { ...this.surface, ...s };
@@ -73,6 +84,7 @@ export class Kit {
       const w0 = W.map((c, i) => c - k * u[i]), m = len(w0) || 1, w = w0.map(c => c / m);
       uvs = points.map(p => { const d = p.map((c, i) => c - points[0][i]); return [d[0] * u[0] + d[1] * u[1] + d[2] * u[2], d[0] * w[0] + d[1] * w[1] + d[2] * w[2]]; });
     }
+    if (this.casting) this.castShadow(points);
     this.raw("solid", points, uvs, q.color, [q.pattern, q.rough, q.grime, Array.isArray(q.glow) ? 0 : q.glow], Array.isArray(q.glow) ? q.glow : null);
   }
   // Parallelogram o + U + V; normal U x V.
@@ -167,10 +179,14 @@ export class Kit {
   }
   // Four walls of a block whose front is at z, spanning x..x+w and z-d..z.
   walls(x, y, z, w, h, d, s, open = {}, skip = "") {
+    const X = x + w, Z = z - d, Y = y + h, casting = this.casting;
+    for (const p of [[[x, y, z], [X, y, z], [X, Y, z], [x, Y, z]], [[X, y, z], [X, y, Z], [X, Y, Z], [X, Y, z]], [[X, y, Z], [x, y, Z], [x, Y, Z], [X, Y, Z]], [[x, y, Z], [x, y, z], [x, Y, z], [x, Y, Z]]]) this.castShadow(p);
+    this.casting = false;
     if (!skip.includes("f")) this.wall([x, y, z], [1, 0, 0], w, h, s, open.front);
     if (!skip.includes("r")) this.wall([x + w, y, z], [0, 0, -1], d, h, s, open.right);
     if (!skip.includes("b")) this.wall([x + w, y, z - d], [-1, 0, 0], w, h, { ...s, ...open.backStyle }, open.back);
     if (!skip.includes("l")) this.wall([x, y, z - d], [0, 0, 1], d, h, s, open.left);
+    this.casting = casting;
   }
   // Flat roof sunk behind a coping; y is the parapet top.
   flatRoof(x, y, z, w, d, { parapet = 3, coping = 0xb9b9b4, color = 0x8c918e, t = 1, pattern = P.membrane } = {}) {
@@ -229,6 +245,13 @@ export class Kit {
     this.poly([[x, y, z + w], [x + 2.2 * a / h, y, z + w], [x + run, y + rise - 2.2, z + w], [x + run, y + rise, z + w]], s);
     this.plane([x + 2.2 * a / h, y, z], [run - 2.2 * a / h, rise - 2.2, 0], [0, 0, w], s);
   }
+  // Clipped or loose shrub: two displaced rings and a crown.
+  bush(r, x, y, z, w, h, d, color, loose = .22) {
+    const n = 7, cx = x + w / 2, cz = z + d / 2, s = { color, pattern: P.gravel, rough: 1, grime: .25 };
+    const ring = (k, v) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), t = Math.sin(a), q = k / Math.max(Math.abs(c), Math.abs(t)) ** .55 * r.range(1 - loose, 1 + loose * .5); return [cx + c * q * w / 2, y + h * v * r.range(.93, 1.07), cz - t * q * d / 2]; });
+    const rings = [ring(.8, 0), ring(1, .5), ring(.72, .9)], top = [cx, y + h, cz];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (const l of [0, 1]) this.poly([rings[l][i], rings[l][j], rings[l + 1][j], rings[l + 1][i]], { ...s, grime: l ? .2 : .8 }); this.poly([rings[2][i], rings[2][j], top], s); }
+  }
   // Post-and-rail fence along x.
   railing(a, b, h, s, { gap = 8, bars = 0, t = .35, rails = 2 } = {}) {
     const l = Math.hypot(b[0] - a[0], b[2] - a[2]), count = Math.max(1, Math.round(l / gap)), D = b.map((c, i) => c - a[i]);
@@ -241,7 +264,7 @@ export class Kit {
     for (const [key, b] of Object.entries(this.buckets)) {
       if (!b.count) continue;
       const mesh = new THREE.Mesh(b.geometry("aData"), materials[key]);
-      mesh.name = `${name}-${key}`; mesh.castShadow = key !== "clear" && key !== "glass"; mesh.receiveShadow = true;
+      mesh.name = `${name}-${key}`; mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false; out.push(mesh);
     }
     return out;

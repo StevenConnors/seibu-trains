@@ -8,10 +8,10 @@ import { STATION_AREAS } from "./station.js";
 const ROWS = {
   "three-tatami": [
     { id: "front", x: [-1000, -345], y: -616, face: "S", list: "shops2 business parkingS tenant low2 konbini business2 office low shops2b" },
-    { id: "shopping-west", x: [-1335, -672], y: -684, face: "N", list: "beige shopsRed parkingS low shops2 old restaurant" },
+    { id: "shopping-west", x: [-1335, -672], y: -684, face: "N", list: "restaurant low shopsRed shops2 parkingS beige old" },
     { id: "shopping-east", x: [-608, 396], y: -684, face: "N", list: "low2 shopsBlue business3 parkingS low shops2b konbini low2 shops2 bikes low shopsRed" },
-    { id: "lane-west", x: [-1335, -672], y: -886, face: "S", list: "family old beigeM charcoal brown blueroof old2 beige" },
-    { id: "lane-east", x: [-608, 396], y: -886, face: "S", list: "old familyDark beige aptBlue brown blueroof old2 charcoal parkingS family beigeM" },
+    { id: "lane-west", x: [-1335, -672], y: -888, face: "S", list: "family old beigeM charcoal brown blueroof old2 beige" },
+    { id: "lane-east", x: [-608, 396], y: -888, face: "S", list: "old familyDark beige aptBlue brown blueroof old2 charcoal parkingS family beigeM" },
     { id: "inner-south", x: [-895, -215], y: -152, face: "N", list: "aptNavy office business mansionC tenant2 mansionD shops2", fit: 175 },
     { id: "inner-south-e", x: [-28, 396], y: -152, face: "N", list: "shopping tenant mansionD business2 fashion office business3", fit: 175 },
     { id: "inner-north", x: [-895, 396], y: -88, face: "S", list: "shops2 mansionS konbini business3 shopsBlue koban low shops2b office parkingS tenant2 fashion business2 shopsRed low2 business parkingS mansionS" },
@@ -25,7 +25,9 @@ const ROWS = {
     { id: "south-lane", x: [-596, 596], y: -230, face: "S", list: "beige old2 charcoal familyDark old brown aptNavy blueroof beigeM family old beige parkingS", low: true },
   ],
 };
-const MAKE = { ...CATALOG, parkingS: () => CATALOG.parking({ w: 64, d: 62 }), bikesD: () => CATALOG.bikes({ w: 110, d: 34 }), postal: () => CATALOG.koban() };
+// Back lanes, [x0, y0, x1, y1].
+const ALLEYS = { "three-tatami": [[-896, 25, 396, 40.5], [-604, -899, 396, -889], [-1330, -899, -676, -889]], "one-tatami": [[-560, 143, 560, 150.5]] };
+const MAKE = { ...CATALOG, parkingS: () => CATALOG.parking({ w: 64, d: 62 }), bikesD: () => CATALOG.bikes({ w: 110, d: 34 }), postal: CATALOG.postOffice };
 const cache = new WeakMap();
 
 const overlap = (a, b, m = 0) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + m && Math.abs(a.y - b.y) < (a.d + b.d) / 2 + m;
@@ -58,6 +60,7 @@ export function planTown(layout) {
   }
   const strip = (x0, y0, x1, y1, kind) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0, h: 0, height: 1, kind });
   if (station) paving.push(strip(-328, -624, 58, -444, "plaza"), strip(-208, -330, -32, -142, "north-plaza"));
+  for (const [x0, y0, x1, y1] of ALLEYS[key]) paving.push(strip(x0, y0, x1, y1, "alley"));
   const plan = { key, buildings, paving, station };
   cache.set(layout, plan); return plan;
 }

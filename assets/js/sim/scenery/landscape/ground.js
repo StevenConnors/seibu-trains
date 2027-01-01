@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GROUND } from "../sites.js";
 import { LAYER, rippleNormal, woodTexture } from "./textures.js";
-import { clamp, fbm, mix, noise, rectDistance, smooth } from "./util.js";
+import { clamp, fbm, mix, noise, rectDistance, shadowOnly, smooth } from "./util.js";
 
 const FASCIA = 9, CELL = 20;
 
@@ -30,14 +30,14 @@ function paintMasks(plan, trees) {
     if (zone) {
       const inside = smooth(0, -6, plan.zone(x, y));
       if (zone === "plaza" || zone === "shopping") paving = inside;
-      else { soil = Math.max(soil, inside * smooth(.3, .55, n2 * .5 + n1 * .5)); gravel = Math.max(gravel, inside * smooth(.46, .6, fbm(x / 40, y / 40, 3, 91))); }
+      else { const near = plan.footprints.length ? smooth(34, 10, plan.building(x, y) + rough * .4) : .5; soil = Math.max(soil, inside * .8 * near * smooth(.25, .5, n2)); gravel = Math.max(gravel, inside * near * smooth(.38, .6, fbm(x / 18, y / 18, 3, 91)) * .9); }
     }
     const [fd, field] = plan.field(x, y);
     if (fd < 7) {
       const inside = smooth(.8, -1.2, fd); lush = mix(lush, .9, smooth(7, 3, fd));
       soil = mix(soil * .3, field.kind === "gold" ? .75 : field.kind === "stubble" ? .25 : 1, inside);
       if (field.kind === "stubble") { rows = inside; lush = mix(lush, 0, inside); }
-      if (field.kind === "veg") rows = .45 * inside;
+      if (field.kind === "veg") rows = .45 * inside; if (field.kind === "gold") rows = .8 * inside;
       damp = Math.max(damp, inside * (field.kind === "flooded" ? 1 : field.kind === "veg" ? .5 : .25));
       gravel *= 1 - inside;
     }
@@ -91,10 +91,10 @@ const FRAGMENT = /* glsl */`
   land = mix(land, vec4(tile.rgb * mix(.8, 1.02, mid), tile.a), pave); bump = mix(bump, BUMP(plan / 23., 5.), pave);
   // Asphalt, its concrete gutter and the dust along the edge.
   float road = (maskA.r * 255. - 128.) / 4., aa = max(fwidth(road), .12), asphalt = 1. - smoothstep(-aa, aa, road);
-  vec4 tar = LAND(plan / 38., 4.); vec4 tarN = BUMP(plan / 38., 4.);
+  vec4 tar = LAND(plan / 30., 4.); vec4 tarN = BUMP(plan / 30., 4.);
   float stain = smoothstep(.35, .75, texture(landAlbedo, vec3(plan * vec2(.0031, .0057) + .2, 2.)).a);
   tar.rgb *= mix(.72, 1.06, stain) * mix(.9, 1.06, mid);
-  float seam = abs(LAND(turned / 260., 6.).a - .46); tar.rgb *= mix(.62, 1., smoothstep(0., .012 + fwidth(seam), seam));
+  tar.rgb = mix(tar.rgb, vec3(.215, .215, .21), .45); float seam = abs(LAND(turned / 260., 6.).a - .46); tar.rgb *= mix(mix(1., .74, smoothstep(.5, .7, stain)), 1., smoothstep(0., .007 + fwidth(seam), seam));
   float gutter = smoothstep(-2.5 - aa, -2.5 + aa, road);
   tar.rgb = mix(tar.rgb, vec3(.36, .35, .325) * (.75 + .35 * mid), gutter);
   tar.rgb = mix(tar.rgb, vec3(.34, .29, .22), .5 * smoothstep(-5., 0., road) * smoothstep(.4, .7, mid));
@@ -115,14 +115,14 @@ export function createGround(plan, layers, trees) {
       const x = x0 + (i + u / 4) * cx, y = y0 + (j + v / 4) * cy, h = plan.height(x, y); lo = Math.min(lo, h); hi = Math.max(hi, h);
       if (plan.field(x, y)[0] < 9 || Math.abs(plan.pond(x, y)) < 16) detail = true;
     }
-    if (hi - lo > .05) n = detail ? 8 : 5;
+    if (hi - lo > .05) n = detail ? 4 : 3;
     level[j * nx + i] = n;
   }
   const positions = [], normals = [], index = [], normal = new THREE.Vector3();
   const height = (x, y) => plan.height(x, y);
   const push = (x, y, h) => {
     positions.push(x, h + GROUND, -y);
-    normal.set(height(x - 1.5, y) - height(x + 1.5, y), 3, -(height(x, y - 1.5) - height(x, y + 1.5))).normalize(); normals.push(normal.x, normal.y, normal.z);
+    normal.set(height(x - 1.5, y) - height(x + 1.5, y), plan.terraces && rectDistance(x, y, plan.terraces.rect) < 8 ? 7 : 3, -(height(x, y - 1.5) - height(x, y + 1.5))).normalize(); normals.push(normal.x, normal.y, normal.z);
   };
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const n = level[j * nx + i], ox = x0 + i * cx, oy = y0 + j * cy, base = positions.length / 3;
@@ -168,7 +168,13 @@ export function createGround(plan, layers, trees) {
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = landRough;")
       .replace("#include <normal_fragment_maps>", "vec2 tilt = bump.xy * 2. - 1.; normal = normalize(mat3(viewMatrix) * normalize(up + vec3(tilt.x, 0., -tilt.y) * .9));");
   };
-  const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true; mesh.castShadow = plan.hills.length > 0; group.add(mesh);
+  const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true; group.add(mesh);
+  const hill = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const at = (a, b) => { const x = x0 + (i + a) * cx, y = y0 + (j + b) * cy, h = height(x, y); return [x, h + GROUND - 2.5, -y, h]; }, q = [at(0, 0), at(1, 0), at(1, 1), at(0, 1)];
+    if (Math.max(...q.map(p => p[3])) > 7) for (const k of [0, 1, 2, 0, 2, 3]) hill.push(...q[k].slice(0, 3));
+  }
+  if (hill.length) { const shade = new THREE.BufferGeometry(); shade.setAttribute("position", new THREE.Float32BufferAttribute(hill, 3)); const plain = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); disposables.push(shade, plain); group.add(shadowOnly(shade, plain, [new THREE.Matrix4()])); }
   disposables.push(geometry, material, landA, landB);
 
   group.add(fascia(plan, disposables), water(plan, disposables));
@@ -206,7 +212,7 @@ function fascia(plan, disposables) {
 function water(plan, disposables) {
   const p = [], c = [], sheet = ([x0, y0, x1, y1], h, tint) => { for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]]) { p.push(x, h, -y); c.push(...tint); } };
   for (const pond of plan.ponds) sheet([pond.x - pond.rx * 1.15, pond.y - pond.ry * 1.15, pond.x + pond.rx * 1.15, pond.y + pond.ry * 1.15], GROUND - 1.9, [.035, .062, .045]);
-  for (const field of plan.fields) if (field.kind === "flooded") sheet(field.rect, GROUND - .9, [.055, .05, .036]);
+  for (const field of plan.fields) if (field.kind === "flooded") sheet(field.rect, GROUND - .9, [.05, .06, .05]);
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); geometry.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geometry.setAttribute("uv", new THREE.Float32BufferAttribute(p.filter((_, i) => i % 3 !== 1).map(v => v / 95), 2));
   const normalMap = rippleNormal(), material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .035, metalness: 0, transparent: true, opacity: .9, normalMap, normalScale: new THREE.Vector2(.07, .07), depthWrite: false });

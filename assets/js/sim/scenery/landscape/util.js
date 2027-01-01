@@ -77,6 +77,14 @@ export class DistanceField {
   }
 }
 
+// A mesh drawn only into shadow maps: the cheap stand-in for detailed casters.
+export function shadowOnly(geometry, material, matrices) {
+  const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, matrices.length)); matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+  mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; mesh.userData.shadowCount = matrices.length;
+  mesh.onBeforeShadow = () => { mesh.count = matrices.length; }; mesh.onAfterShadow = () => { mesh.count = 0; };
+  return mesh;
+}
+
 // Merged geometry for every hard-surface prop. Local frame: +x forward, +y up, +z right.
 // `surface` is [roughness, metalness, lamp channel].
 export const LAMP = { none: 0, street: 1, crossingA: 2, crossingB: 3, head: 4, tail: 5, glow: 6, amber: 7 };
@@ -135,6 +143,16 @@ export class Kit {
   decal(points, height, tint, surface, cell) {
     const [a, b, c, d] = points.map(([x, z]) => [x, height, z]);
     this.quad(a, b, c, d, tint, surface, cell); return this;
+  }
+  // Strips across the board, so off-screen props are culled.
+  split(width, count) {
+    const parts = Array.from({ length: count }, () => new Kit());
+    for (let i = 0; i < this.p.length; i += 9) {
+      const part = parts[Math.floor(clamp((this.p[i] + width / 2) / width, 0, .9999) * count)], t = i / 9;
+      for (let k = 0; k < 9; k++) { part.p.push(this.p[i + k]); part.c.push(this.c[i + k]); part.m.push(this.m[i + k]); }
+      for (let k = 0; k < 6; k++) part.uv.push(this.uv[t * 6 + k]);
+    }
+    return parts;
   }
   get triangles() { return this.p.length / 9; }
   // Averages normals across faces meeting at less than the crease angle.
