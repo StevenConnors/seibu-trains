@@ -251,7 +251,7 @@ html[data-theme="night"] .editor-status[data-closed="true"] { color: #6cc79f; }
   .train-tools select { flex-basis: 120px; }
   .reveal { bottom: calc(8px + env(safe-area-inset-bottom)); width: 46px; height: 46px; }
   .simulator-teaser { grid-template-columns: 1fr; padding: 24px 0; }
-  .simulator-teaser-title { font-size: clamp(28px, 8.4vw, 44px); }
+  .simulator-teaser-title { font-size: clamp(24px, 7.4vw, 44px); }
 }
 /* Phones held sideways */
 @media (max-height: 480px) and (min-width: 600px) {
