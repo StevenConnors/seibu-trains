@@ -9,7 +9,7 @@ const words = {
   nextStop: ["Next stop", "次は"], cars: ["cars", "両"], dispatch: ["Send out", "出庫"], stable: ["To the yard", "入庫"], remove: ["Remove", "撤去"], stops: ["Stop at stations", "駅に停車"], model: ["Series", "形式"], livery: ["Livery", "塗装"],
   add: ["Add a train", "列車を追加"], addButton: ["Place on the track", "線路に載せる"], fewer: ["Fewer cars", "減車"], more: ["More cars", "増車"], drive: ["Drive", "運転する"], driving: ["Driving", "運転中"],
   place: ["Place", "場所"], anywhere: ["First free track", "空いている線路"], mainLine: ["Main line", "本線"], yard: ["Yard", "車両基地"], noSpace: ["No free track for a train that long.", "その長さの列車を置ける線路がありません。"], loading: ["Loading", "読込中"],
-  opposing: ["A train is coming the other way. Move it first.", "対向列車がいるため出庫できません。"], full: ["No free siding is long enough.", "空いている留置線がありません。"], busy: ["This train is already on the move to the yard.", "すでに入庫中です。"],
+  opposing: ["A train is coming the other way. Move it first.", "対向列車がいるため出庫できません。"], full: ["No free siding is long enough.", "空いている留置線がありません。"], unreachable: ["This train's track does not lead to the yard.", "この線路からは留置線に入れません。"], busy: ["This train is already on the move to the yard.", "すでに入庫中です。"],
   locked: ["A train holds that turnout.", "列車が進路を確保しているため転換できません。"], turnout: ["Turnout", "ポイント"], straight: ["Straight", "直進"], diverging: ["Diverging", "分岐"], tapTurnout: ["Tap a turnout to throw it. Tap a train to drive it.", "ポイントを押すと転換、列車を押すと運転できます。"],
   clear: ["Clear", "進行"], caution: ["Caution", "注意"], danger: ["Stop", "停止"],
   item: ["Item", "品番"], name: ["Name", "品名"], needed: ["Need", "必要数"], packs: ["Packs", "購入数"], price: ["Price", "単価"], total: ["Total", "合計"], csv: ["Download CSV", "CSVを保存"], print: ["Print", "印刷"], source: ["source", "出典"],

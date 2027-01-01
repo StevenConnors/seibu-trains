@@ -88,10 +88,14 @@ export function findSidings(network) {
   return sidings;
 
   // True while the line out of this turnout's heel is still yard, i.e. it is
-  // itself reached through the diverging leg of another turnout.
+  // itself reached through the diverging leg of another turnout. A ladder may put
+  // any number of turnouts end to end, so only plain track counts as distance.
   function leadsToBuffer(from) {
-    let step = from;
-    for (let i = 0; i < 4 && (step = nextStep(step, new Map())); i++) if (step.route && !step.facing && step.route === "diverge") return true;
+    const seen = new Set();
+    for (let step = from, plain = 0; plain < 4 && (step = nextStep(step, new Map())) && !seen.has(step.edge); seen.add(step.edge)) {
+      if (!step.route) plain++;
+      else if (!step.facing && step.route === "diverge") return true;
+    }
     return false;
   }
 }

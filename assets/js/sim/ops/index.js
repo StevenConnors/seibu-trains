@@ -83,15 +83,18 @@ export function createOperations(ctx, network) {
     // Full brake application; the controller returns to zero.
     stop(train) { train.throttle = 0; train.braking = true; },
     // Takes effect once the train stands still.
-    reverse(train) { train.reverseRequested = !train.reverseRequested; if (train.speed === 0) applyReverse(train); },
+    reverse(train) { if (train.task?.out) return; train.reverseRequested = !train.reverseRequested; if (train.speed === 0) applyReverse(train); },
 
-    // Sends a parked train out to the main line. Returns { ok, reason }.
+    // Sends a parked train out to the main line. Returns { ok, reason }. Where the
+    // yard faces the traffic, the train draws out past the throat and sets off the
+    // other way, waiting in its siding until there is room to do so.
     dispatch(train, throttle = .45) {
       if (!train.parked) return { ok: false, reason: "running" };
       const outward = walk(train, 40).some(step => step.edge.piece.def.kind === "turnout" && !step.facing) || !walk(train, 400).ended;
       if (!outward) applyReverse(train);
-      if (opposing(train)) { if (!outward) applyReverse(train); return { ok: false, reason: "opposing" }; }
-      train.parked = false; train.throttle = throttle;
+      const out = drawOut(train);
+      if (!out && opposing(train)) { if (!outward) applyReverse(train); return { ok: false, reason: "opposing" }; }
+      train.parked = false; train.throttle = throttle; train.task = out;
       if (!train.stopsAt.size && !train.spec.stops) for (const station of network.layout.stations ?? []) train.stopsAt.add(station.id);
       emit("dispatched", train);
       return { ok: true };
@@ -101,9 +104,9 @@ export function createOperations(ctx, network) {
       if (train.parked || train.task) return { ok: false, reason: "busy" };
       const free = sidings.filter(siding => (!sidingId || siding.id === sidingId) && !blockOf.get(siding.edge).holder
         && capacity(siding) >= train.consist.length && reaches(train, siding.throat));
-      if (!free.length) return { ok: false, reason: "full" };
+      if (!free.length) return { ok: false, reason: sidings.some(siding => reaches(train, siding.throat)) ? "full" : "unreachable" };
       const siding = free.sort((a, b) => capacity(a) - capacity(b))[0];
-      const approach = walk(train, 60).find(step => step.edge.piece === siding.throat);
+      const approach = walk(train, 120).find(step => step.edge.piece === siding.throat);
       blockOf.get(siding.edge).holder = train;
       train.task = { siding, facing: Boolean(approach?.facing), phase: "approach", plan: approach?.facing ? siding.plan : null, resume: train.throttle };
       if (train.throttle < .3) train.throttle = .4;
@@ -181,8 +184,8 @@ export function createOperations(ctx, network) {
     }
     if (train.reverseRequested && train.speed === 0) { applyReverse(train); }
     runTask(train);
-    const wanted = train.parked || train.reverseRequested || train.task?.halt ? 0 : speedFor(train.throttle);
-    if (wanted > 0) {
+    const wanted = train.parked || train.reverseRequested || train.task?.halt ? 0 : Math.min(speedFor(train.throttle), train.task?.out ? YARD_LIMIT : Infinity);
+    if (wanted > 0 && !train.task?.out) {
       const need = train.speed ** 2 / (2 * BRAKE) + train.speed * .8 + 110;
       for (let i = 0; i < 12 && reach(train) < need; i++) if (!extend(train)) break;
     }
@@ -238,6 +241,7 @@ export function createOperations(ctx, network) {
   function runTask(train) {
     const { task } = train;
     if (!task) return;
+    if (task.out) return runDrawOut(train);
     const throat = blockOf.get(task.siding.throat.edges[0]);
     const over = train.path.steps.some(step => step.edge.piece === task.siding.throat);
     if (task.facing) {
@@ -251,10 +255,55 @@ export function createOperations(ctx, network) {
       train.throttle = .34;
     }
   }
+  // The move out of a siding whose turnout faces the traffic; null when the train can
+  // simply run out with it.
+  function drawOut(train) {
+    const siding = sidings.find(item => blockOf.get(item.edge).holder === train);
+    if (!siding) return null;
+    const steps = [], room = train.consist.length + STOP_SHORT + 30;
+    let step = train.path.steps.at(-1), beyond = 0, passed = false, line = null;
+    while (beyond < room) {
+      step = nextStep(step, switches);
+      if (!step || steps.some(item => item.edge === step.edge)) return null;
+      steps.push(step);
+      if (passed) { beyond += step.edge.length; line ??= step; }
+      if (step.edge.piece === siding.throat) passed = true;
+      if (!passed && steps.length > 80) return null;
+    }
+    return trafficDirection(line.edge) === line.direction ? null : { out: true, phase: "wait", siding, steps };
+  }
+  function runDrawOut(train) {
+    const { task } = train;
+    if (task.phase === "wait") {
+      const claimed = new Set(task.steps.map(step => blockOf.get(step.edge)));
+      if (train.throttle <= START_NOTCH) return;
+      for (const block of claimed) if (block.holder && block.holder !== train) { train.waitingFor = block.holder; return; }
+      for (const block of claimed) block.holder = train;
+      for (const { edge, route } of task.steps) if (route) setSwitch(edge.piece.index, route);
+      // The train may already stand on the first of these steps.
+      train.ahead = task.steps.filter(step => !train.path.steps.some(item => item.edge === step.edge));
+      train.waitingFor = null; task.phase = "draw";
+    } else if (train.speed === 0 && tailFrom(train) > 0 && !train.path.steps.some(step => step.edge.piece === task.siding.throat) && !train.ahead.some(step => step.edge.piece === task.siding.throat)) {
+      applyReverse(train);
+      train.task = null;
+      closeYard(task.siding, train);
+      release(train);
+    }
+  }
+  function setSwitch(index, route) {
+    if ((switches.get(index) ?? "through") === route) return;
+    switches.set(index, route); emit("turnout", null, { pieceIndex: index, route });
+  }
+  // Leaves the throat set for the main line, so the next train does not follow into the yard.
+  function closeYard(siding, train) {
+    const { holder } = blockOf.get(siding.throat.edges[0]);
+    if (!holder || holder === train) setSwitch(siding.throat.index, "through");
+  }
   function tailFrom(train) { return train.path.front - train.consist.length; }
   function park(train) {
+    const { siding } = train.task;
     train.parked = true; train.throttle = 0; train.task = null; train.state = "parked";
-    release(train); emit("parked", train);
+    release(train); closeYard(siding, train); emit("parked", train);
   }
 
   function applyReverse(train) {
@@ -293,9 +342,7 @@ export function createOperations(ctx, network) {
       if (step.route && (switches.get(step.edge.piece.index) ?? "through") !== step.route && block.holder === train && train.ahead.some(item => blockOf.get(item.edge) === block)) return false;
       target = block; claimed.add(block); steps.push(step);
     }
-    for (const { edge, route } of steps) if (route && (switches.get(edge.piece.index) ?? "through") !== route) {
-      switches.set(edge.piece.index, route); emit("turnout", null, { pieceIndex: edge.piece.index, route });
-    }
+    for (const { edge, route } of steps) if (route) setSwitch(edge.piece.index, route);
     for (const block of claimed) block.holder = train;
     train.ahead.push(...steps);
     train.waitingFor = null;
@@ -311,7 +358,7 @@ export function createOperations(ctx, network) {
     const keep = new Set([...train.path.steps, ...train.ahead].map(step => blockOf.get(step.edge)));
     if (train.task) {
       keep.add(blockOf.get(train.task.siding.edge));
-      if (["halt", "setback"].includes(train.task.phase)) keep.add(blockOf.get(train.task.siding.throat.edges[0]));
+      if (["halt", "setback", "draw"].includes(train.task.phase)) keep.add(blockOf.get(train.task.siding.throat.edges[0]));
     }
     for (const block of blocks) if (block.holder === train && !keep.has(block)) block.holder = null;
   }
@@ -325,7 +372,7 @@ export function createOperations(ctx, network) {
       const cap = edge.route === "diverge" && edge.piece.def.kind === "turnout" ? TURNOUT_LIMIT : yardEdges.has(edge) ? YARD_LIMIT : Infinity;
       if (cap < Infinity) limit = Math.min(limit, near <= 0 ? cap : Math.sqrt(cap * cap + 2 * BRAKE * .8 * near));
       if (!under || far > -half - 5) for (const mark of marks.get(edge) ?? []) {
-        if (mark === train.served || !train.stopsAt.has(mark.station.id)) continue;
+        if (mark === train.served || train.task?.out || !train.stopsAt.has(mark.station.id)) continue;
         const distance = near + (direction > 0 ? mark.s : edge.length - mark.s) + half;
         // Ignore a platform that can no longer be made with a firm brake.
         if (distance < -1 || distance < train.speed ** 2 / (2 * EMERGENCY * .6) - 3) continue;
@@ -359,12 +406,12 @@ export function createOperations(ctx, network) {
   function reaches(train, piece) { return walk(train, 120).some(step => step.edge.piece === piece); }
   function opposing(train) {
     const route = new Map(walk(train, 120).map(step => [step.edge, step.direction]));
-    return trains.some(other => other !== train && !other.parked && other.path.steps.some(step => route.has(step.edge) && route.get(step.edge) !== step.direction));
+    return trains.some(other => other !== train && !other.parked && !other.task?.out && other.path.steps.some(step => route.has(step.edge) && route.get(step.edge) !== step.direction));
   }
   // The way traffic already runs past an edge; otherwise left-hand running order.
   function trafficDirection(edge) {
     for (const train of trains) {
-      if (train.parked) continue;
+      if (train.parked || train.task?.out) continue;
       const hit = [...train.path.steps, ...walk(train, 120)].find(step => step.edge === edge);
       if (hit) return hit.direction;
     }

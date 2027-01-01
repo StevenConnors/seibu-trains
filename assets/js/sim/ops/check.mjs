@@ -78,21 +78,30 @@ for (const id of Object.keys(LAYOUTS)) {
 
 // Yard work, reversals and a deliberately opposing movement.
 const find = (ops, id) => ops.trains.find(train => train.id === id);
+const order = (ops, id, action) => { const { ok, reason } = ops[action](find(ops, id)); expect(ok, `${id} refused to ${action}: ${reason}`); };
 const yard = simulate("three-tatami", {
-  20: ops => expect(ops.dispatch(find(ops, "y1")).ok, "y1 refused to leave"),
-  200: ops => expect(ops.stable(find(ops, "t2")).ok, "t2 found no siding"),
-  600: ops => expect(ops.dispatch(find(ops, "y2")).ok, "y2 refused to leave"),
-  800: ops => expect(ops.stable(find(ops, "y1")).ok, "y1 found no siding"),
-  1100: ops => { const t = find(ops, "t1"); ops.reverse(t); },
-  1300: ops => ops.reverse(find(ops, "t1")),
-  1400: ops => ops.reverse(find(ops, "y2")),
-  1500: ops => ops.dispatch(find(ops, "t2")),
+  20: ops => order(ops, "y1", "dispatch"),
+  200: ops => order(ops, "t1", "stable"),
+  500: ops => order(ops, "y2", "dispatch"),
+  700: ops => order(ops, "y1", "stable"),
+  1000: ops => order(ops, "t1", "dispatch"),
+  1100: ops => expect(ops.stable(find(ops, "t2")).reason === "unreachable", "t2 was sent to a yard it cannot reach"),
   1700: ops => ops.stop(find(ops, "t3")),
   1710: ops => ops.setThrottle(find(ops, "t3"), 1),
 }, " (yard)");
-console.log(" ", JSON.stringify(yard.events));
-expect(yard.events["parked t2"] === 1, "t2 was not stabled");
-expect(yard.events["parked y1"] === 1, "y1 was not stabled");
+for (const key of ["parked t1", "parked y1"]) expect(yard.events[key] === 1, `${key} did not happen`);
+for (const id of ["y2", "t1"]) expect(find(yard.ops, id).state !== "signal" && !find(yard.ops, id).task, `${id} did not get away`);
+
+// A busy yard: two trains in, then four out at once among the express traffic.
+const depot = simulate("six-tatami", {
+  20: ops => order(ops, "e1", "stable"),
+  30: ops => order(ops, "e2", "stable"),
+  500: ops => { for (const id of ["y1", "y3", "y9", "e1"]) order(ops, id, "dispatch"); },
+  1500: ops => { for (const id of ["y1", "y3"]) order(ops, id, "stable"); },
+}, " (yard)");
+for (const key of ["parked e1", "parked e2", "parked y1", "parked y3"]) expect(depot.events[key] === 1, `${key} did not happen`);
+for (const id of ["y9", "e1"]) expect(!find(depot.ops, id).task && depot.distances.get(id) > 30000, `${id} did not get away`);
+for (const train of simulate("six-tatami", {}, " (parking)").ops.trains) if (train.parked) expect(!train.path.steps.some(step => step.edge.piece.def.kind === "turnout"), `${train.id} stands on a turnout`);
 
 // Nose to tail at full power round one loop.
 const ring = LAYOUTS["one-tatami"];
