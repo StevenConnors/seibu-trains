@@ -115,8 +115,8 @@ export function foliageAtlas() {
       g.strokeStyle = tone(clamp(k + .28 * d / length + rng.range(-.1, .12), .06, 1), rng.range(-.05, .12)); g.lineWidth = rng.range(3, 5.5); g.lineCap = "round"; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b) * l, py + Math.sin(b) * l); g.stroke();
     }
   };
-  cell(LEAF.broad, () => clump(25, 2100, 12, 205, 24, 50));
-  cell(LEAF.open, () => clump(24, 1300, 12, 215, 20, 44));
+  cell(LEAF.broad, () => clump(27, 3600, 9.5, 205, 24, 50));
+  cell(LEAF.open, () => clump(26, 2100, 10, 215, 20, 44));
   cell(LEAF.cedar, () => { for (let i = 0; i < 46; i++) { const a = rng() * 6.283, r = Math.sqrt(rng()) * 140; spray(Math.cos(a) * r, Math.sin(a) * r, Math.atan2(Math.sin(a) * .8 - .55, Math.cos(a)), rng.range(55, 95), .1 + .42 * i / 46); } });
   cell(LEAF.pine, () => {
     for (let i = 0; i < 120; i++) {

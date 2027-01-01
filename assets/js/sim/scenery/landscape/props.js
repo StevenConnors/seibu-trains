@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GROUND } from "../sites.js";
 import { GLASS, GLOSS, Kit, LAMP, MATTE, METAL, PAINT, RAD, RUBBER, clamp, polylineDistance, random, rectDistance, smooth } from "./util.js";
 import { SIGN, glowTexture, signAtlas, signCell } from "./textures.js";
+import * as structures from "../structures/index.js";
 import { addBicycle, addPerson, addVehicle } from "./figures.js";
 
 const WHITE = [.62, 0, 0], STONE = [.9, 0, 0], GALV = [.5, .6, 0], WOOD = [.8, 0, 0];
@@ -175,17 +176,14 @@ export function createProps(ctx, plan, network, planting) {
 
   // ---------- people ----------
   const stand = (x, y, h, heading, pose) => { people.at(x, y, h, heading, 1); addPerson(people, rng, pose); };
-  const station = network.layout.stations?.[0];
-  if (station) {
-    const { x, y } = station.center;
-    for (let i = 0; i < 58; i++) { // in loose queues near the door marks, 4 mm from either edge
-      const side = rng() < .5 ? -1 : 1, px = x + Math.round(rng.range(-16, 16)) * 21 + rng.range(-3, 3), lane = rng() < .75 ? rng.range(10.5, 15) : rng.range(5, 9);
-      if (plan.building(px, y + side * lane) < 2 && plan.platformBlocked?.(px, y + side * lane)) continue;
-      stand(px, y + side * lane, 7.3, rng() < .7 ? side * 90 + rng.range(-25, 25) : rng() * 360, rng() < .2 ? "walk" : "stand");
-    }
+  const station = network.layout.stations?.[0], spots = structures.standing?.(network.layout) ?? [];
+  for (const spot of spots) stand(spot.x, spot.y, spot.z, spot.on === "platform" && rng() < .7 ? Math.sign(spot.y - station.center.y) * 90 + rng.range(-25, 25) : spot.h, rng() < (spot.on === "platform" ? .15 : .6) ? "walk" : "stand");
+  if (station && !spots.length) for (let i = 0; i < 58; i++) { // loose queues near the door marks, 4 mm from either edge
+    const { x, y } = station.center, side = rng() < .5 ? -1 : 1, lane = rng.range(9.5, 14);
+    stand(x + Math.round(rng.range(-16, 16)) * 21 + rng.range(-3, 3), y + side * lane, 7.3, rng() < .7 ? side * 90 + rng.range(-25, 25) : rng() * 360, rng() < .2 ? "walk" : "stand");
   }
   for (const k of plan.kerbs) for (const [x0, x1] of k.spans) for (let x = x0 + rng.range(10, 60); x < x1; x += rng.range(28, 105)) { const y = k.y + k.side * rng.range(20, 24); if (plan.viaduct(x, y) < 26) continue; const heading = rng() < .5 ? 0 : 180; stand(x, y, GROUND + 1.12, heading + rng.range(-12, 12), rng() < .75 ? "walk" : "stand"); if (rng() < .25) stand(x + 4, y + rng.range(-1, 1), GROUND + 1.12, heading, "walk"); }
-  for (let i = 0, n = 0; i < 900 && n < 46; i++) { const x = rng.range(-324, 54), y = rng.range(-620, -455); if (!plan.kerbed.length || plan.building(x, y) < 5 || plan.track(x, y) < 22) continue; n++; stand(x, y, GROUND + (plan.plazaTop ?? .2), rng() * 360, rng() < .55 ? "walk" : "stand"); }
+  for (let i = 0, n = 0; i < 900 && n < (spots.length ? 24 : 46); i++) { const x = rng.range(-324, 54), y = rng.range(-620, -455); if (!plan.kerbed.length || plan.building(x, y, true) < 5 || plan.track(x, y) < 22) continue; n++; stand(x, y, GROUND + (plan.building(x, y) < 0 ? 1 : .2), rng() * 360, rng() < .55 ? "walk" : "stand"); }
   for (const c of plan.crossings) { stand(c.x - 17, c.south - 37, GROUND + .1, 90, "stand"); stand(c.x - 15, c.south - 41, GROUND + .1, 80, "stand"); stand(c.x + 17, c.north + 38, GROUND + .1, -90, "stand"); }
   for (const [list, pose, n] of [[plan.fields.filter(f => f.kind !== "flooded"), "stand", 11]]) for (let i = 0; i < n && list.length; i++) { const f = list[i * 3 % list.length], x = rng.range(f.rect[0] + 20, f.rect[2] - 20), y = rng.range(f.rect[1] + 12, f.rect[3] - 12); if (f.sdf(x, y) < -6) stand(x, y, GROUND + floor(x, y), rng() * 360, i % 2 ? "bend" : pose); }
   for (let i = 0; i < (plan.ponds.length ? 7 : 0); i++) { const p = plan.ponds[0], a = i * .9 + .4; for (let r = .9; r < 1.5; r += .02) { const x = p.x + Math.cos(a) * p.rx * r, y = p.y + Math.sin(a) * p.ry * r; if (p.sdf(x, y) > 6) { stand(x, y, GROUND + floor(x, y), a / RAD + 180, i % 2 ? "stand" : "sit"); break; } } }

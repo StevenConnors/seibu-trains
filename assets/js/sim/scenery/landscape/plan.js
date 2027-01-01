@@ -80,9 +80,11 @@ export function planLandscape(network, site, layoutId, footprints) {
     return d;
   };
   const built = Object.entries(site.zones).filter(([, zone]) => zone.owner === "structures");
-  plan.building = (x, y) => {
+  const open = kind => kind === "platform" || kind?.endsWith("plaza");
+  plan.building = (x, y, walking = false) => {
     let d = 1e3;
     for (const f of footprints) {
+      if (walking && open(f.kind)) continue;
       const a = (f.h ?? 0) * RAD, dx = x - f.x, dy = y - f.y, u = Math.cos(a) * dx + Math.sin(a) * dy, v = Math.cos(a) * dy - Math.sin(a) * dx;
       d = Math.min(d, rectDistance(u, v, [-f.w / 2, -f.d / 2, f.w / 2, f.d / 2]));
     }

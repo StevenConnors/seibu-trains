@@ -43,7 +43,7 @@ const SPECIES = {
     const fork = V(rng.range(-1, 1), height * (base + .02), rng.range(-1, 1));
     g.limb(V(0, -2, 0), V(0, 1.5, 0), spread * .1, spread * .066, fine ? 7 : 4); g.limb(V(0, 1.5, 0), fork, spread * .066, spread * .05, fine ? 7 : 4);
     for (let i = 0; i < lobes; i++) {
-      const a = i * 2.4 + rng() * .7, t = (i + .5) / lobes, e = mix(-.62, 1, t), k = Math.sqrt(Math.max(0, 1 - e * e * .85)) * rng.range(.5, .68);
+      const a = i * 2.4 + rng() * .7, t = (i + .5) / lobes, e = mix(-.62, 1, t), k = Math.sqrt(Math.max(0, 1 - e * e * .85)) * rng.range(.44, .78);
       const c = V(Math.cos(a) * k * spread, crown.y + e * rise * .68, Math.sin(a) * k * spread), r = spread * rng.range(.38, .52) * (1 - .25 * t);
       if (fine || i % 3 === 0) { const m = fork.clone().lerp(c, .55).add(V(0, -2, 0)); g.limb(fork, m, spread * .034, spread * .02, fine ? 4 : 3); g.limb(m, c, spread * .02, spread * .007, 3); }
       const cards = fine ? 21 : 7;
@@ -151,7 +151,7 @@ export function plantTrees(plan, rng) {
   }
   // Level ground: loose groves, kept low where they would hide the trains.
   for (let i = 0; i < tries * .7; i++) {
-    const x = rng.range(-.5, .5) * plan.width, y = rng.range(-.5, .5) * plan.depth; if (plan.height(x, y) >= 5 || plan.zone(x, y) < 14 || plan.field(x, y)[0] < 12) continue;
+    const x = rng.range(-.5, .5) * plan.width, y = rng.range(-.5, .5) * plan.depth; if (plan.height(x, y) >= 5 || plan.zone(x, y) < 14 && (!plan.footprints.length || rng() < .9) || plan.field(x, y)[0] < 12) continue;
     if (noise(x / 105 + 3, y / 105, 23) < .46) continue;
     const r = rng(), kind = r < .1 ? "maple" : r < .22 ? "pine" : r < .62 ? "round" : "keyaki";
     const ginkgo = rng() < .07; add(x, y, kind, rng.range(.42, kind === "keyaki" ? .72 : .86), .93, ginkgo ? GREENS.ginkgo : undefined);
@@ -159,7 +159,7 @@ export function plantTrees(plan, rng) {
 
   const shrubs = [], bush = (x, y, scale, colours = GREENS.shrub, flat = 1) => { const c = rng.pick(colours), k = rng.range(.82, 1.16); shrubs.push({ x, y, kind: "shrub", scale, radius: 5 * scale, turn: rng() * 6.283, stretch: flat * rng.range(.8, 1.15), colour: c.map(v => v * k) }); };
   for (let i = 0; i < area / 260; i++) {
-    const x = rng.range(-.5, .5) * plan.width, y = rng.range(-.5, .5) * plan.depth, scale = rng.range(.38, 1.15), zone = plan.zone(x, y); if (zone < 5 * scale + 2) continue;
+    const x = rng.range(-.5, .5) * plan.width, y = rng.range(-.5, .5) * plan.depth, scale = rng.range(.38, 1.15), zone = plan.zone(x, y); if (zone < 5 * scale + 2 && !plan.footprints.length) continue;
     const track = plan.track(x, y), via = plan.viaduct(x, y), h = plan.height(x, y), clump = noise(x / 34, y / 34, 15);
     const field = plan.field(x, y)[0], near = Math.max(smooth(43, 24, track) * .9, smooth(48, 27, via) * .5, smooth(3, 9, h) * smooth(70, 12, h) * .7, field > 2 && field < 9 ? .22 : 0, plan.pond(x, y) < 20 ? .7 : 0, .1);
     if (rng() > near * smooth(.36, .6, clump) || !plan.open(x, y, 4.4 * scale, 8) || plan.terraces && rectDistance(x, y, plan.terraces.rect) < 4) continue;

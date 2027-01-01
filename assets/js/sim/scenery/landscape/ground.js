@@ -30,7 +30,7 @@ function paintMasks(plan, trees) {
     if (zone) {
       const inside = smooth(0, -6, plan.zone(x, y));
       if (zone === "plaza" || zone === "shopping") paving = inside;
-      else { soil = Math.max(soil, inside * smooth(.3, .55, n2 * .5 + n1 * .5)); gravel = Math.max(gravel, inside * smooth(.46, .6, fbm(x / 40, y / 40, 3, 91))); }
+      else { const near = plan.footprints.length ? smooth(16, 5, plan.building(x, y) + rough * .4) : .5; soil = Math.max(soil, inside * .8 * near * smooth(.25, .5, n2)); gravel = Math.max(gravel, inside * near * smooth(.38, .6, fbm(x / 18, y / 18, 3, 91)) * .9); }
     }
     const [fd, field] = plan.field(x, y);
     if (fd < 7) {
