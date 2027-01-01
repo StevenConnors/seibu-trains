@@ -33,7 +33,7 @@ function crossingAt(network, road) {
     const at = a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x); if (Math.abs(at - y) < 60 && !rails.some(r => Math.abs(r - at) < 2)) rails.push(at);
   }
   rails.sort((a, b) => a - b);
-  const south = rails[0], north = rails.at(-1), deck = -.75, run = 46;
+  const south = rails[0], north = rails.at(-1), deck = -.75, run = 62;
   const climb = (edge, side) => [0, .12, .3, .5, .7, .88, 1].map(t => [edge + side * run * t, deck + (GROUND + .05 - deck) * t * t * (3 - 2 * t)]);
   const ramps = [{ x, half, profile: climb(south - 6.1, -1).reverse() }, { x, half, profile: climb(north + 6.1, 1) }];
   for (let i = 1; i < rails.length; i++) ramps.push({ x, half, profile: [[rails[i - 1] + 6.1, deck], [rails[i] - 6.1, deck]] });

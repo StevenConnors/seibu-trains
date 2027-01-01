@@ -44,9 +44,9 @@ export function groundLayers() {
   const f = (x, y, scale, oct, seed) => fbm(x / SIZE * scale, y / SIZE * scale, oct, seed, scale);
   const grassA = fibres(rng, "#2f3a16", [[116, 132, 58], [98, 120, 48], [132, 140, 70], [86, 106, 44], [146, 142, 84]], 15000, 26, 3.2).getImageData(0, 0, SIZE, SIZE).data;
   const grassB = fibres(rng, "#5a4c2c", [[168, 150, 98], [150, 138, 84], [184, 166, 116], [128, 126, 70], [110, 116, 60]], 12000, 26, 3).getImageData(0, 0, SIZE, SIZE).data;
-  const litter = fibres(rng, "#2b2216", [[104, 78, 48], [84, 62, 38], [128, 96, 56], [70, 74, 36], [146, 92, 44]], 9000, 12, 6).getImageData(0, 0, SIZE, SIZE).data;
+  const litter = fibres(rng, "#2b2216", [[88, 76, 46], [74, 64, 40], [110, 92, 56], [74, 86, 38], [86, 98, 44], [118, 82, 46]], 9000, 12, 6).getImageData(0, 0, SIZE, SIZE).data;
   const gravel = stones(rng, 46, [[150, 142, 130], [128, 122, 114], [170, 160, 146], [112, 104, 96], [156, 138, 118]], .35, [84, 74, 62]);
-  const fine = stones(rng, 110, [[106, 107, 108], [92, 93, 95], [122, 121, 119], [82, 84, 87]], .5, [66, 67, 69]);
+  const fine = stones(rng, 110, [[134, 134, 133], [126, 127, 128], [143, 141, 138], [120, 121, 123]], .5, [112, 112, 113]);
   const fromPixels = data => (x, y) => { const i = (y * SIZE + x) * 4, l = (data[i] + data[i + 1] + data[i + 2]) / 480; return [data[i], data[i + 1], data[i + 2], l]; };
   const layers = [
     fromPixels(grassA), fromPixels(grassB),
@@ -60,7 +60,7 @@ export function groundLayers() {
     (x, y) => { const r = 1 - Math.abs(f(x, y, 5, 5, 12) * 2 - 1), s = f(x + f(x, y, 8, 3, 2) * 60, y * 2.2, 10, 4, 21), crack = smooth(.015, .1, Math.abs(s - .5)); const k = (.5 + .36 * r + .25 * s) * mix(.55, 1, crack); return [142 * k, 134 * k, 122 * k, r * .5 * crack + s * .5]; },
     fromPixels(litter),
   ];
-  const height = new Float32Array(SIZE * SIZE), strength = [3.2, 3.2, 2, 5, 1.5, 2.2, 6, 3.5], rough = [.96, .96, .95, .9, .86, .84, .88, .97];
+  const height = new Float32Array(SIZE * SIZE), strength = [3.2, 3.2, 2, 5, .8, 2.2, 6, 3.5], rough = [.96, .96, .95, .9, .86, .84, .88, .97];
   layers.forEach((layer, n) => {
     const offset = n * SIZE * SIZE * 4;
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
@@ -98,37 +98,36 @@ export function foliageAtlas() {
   const c = canvas(2048, 1024), g = c.getContext("2d"), rng = random(97);
   const tone = (k, warm = 0) => { k = clamp(k * 255, 0, 255); return `rgb(${clamp(k * (1 + warm), 0, 255)},${k},${k * (1 - Math.abs(warm) * .9 - .06)})`; };
   const cell = (n, draw) => { g.save(); g.beginPath(); g.rect(n % 4 * 512 + 2, Math.floor(n / 4) * 512 + 2, 508, 508); g.clip(); g.translate(n % 4 * 512 + 256, Math.floor(n / 4) * 512 + 256); draw(); g.restore(); };
-  // Crumbs of clump foliage: lobes of small irregular leaves, lit from above.
-  const clump = (lobes, leaves, size, spread) => {
-    const centres = Array.from({ length: lobes }, () => { const a = rng() * 6.283, r = Math.sqrt(rng()) * spread; return [Math.cos(a) * r, Math.sin(a) * r, rng.range(50, 88)]; });
+  // Crumbs of clump foliage: many small ragged lobes of leaves, lit from above, with gaps between.
+  const clump = (lobes, leaves, size, spread, lo, hi) => {
+    const centres = Array.from({ length: lobes }, (_, i) => { const a = i * 2.4 + rng(), r = Math.sqrt((i + .3) / lobes) * spread; return [Math.cos(a) * r, Math.sin(a) * r, rng.range(lo, hi), rng.range(-.14, .12)]; });
     for (let i = 0; i < leaves; i++) {
-      const t = i / leaves, [cx, cy, r] = rng.pick(centres), a = rng() * 6.283, q = Math.sqrt(rng()) * r * mix(1.12, .85, t);
-      const x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q; if (Math.hypot(x, y) > 242) continue;
-      const light = clamp(.34 + .42 * t + .16 * (-Math.sin(a) * q / r) + rng.range(-.13, .13), .12, 1), s = size * rng.range(.6, 1.25);
+      const t = i / leaves, [cx, cy, r, tint] = rng.pick(centres), a = rng() * 6.283, q = Math.sqrt(rng()) * r * mix(1.25, .8, t);
+      const x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q; if (Math.hypot(x, y) > 244) continue;
+      const light = clamp(.2 + .5 * t + .24 * (-Math.sin(a) * q / r) + tint + rng.range(-.16, .16), .07, 1), s = size * rng.range(.55, 1.3);
       g.fillStyle = tone(light, rng.range(-.07, .12));
       g.save(); g.translate(x, y); g.rotate(rng() * 6.283); g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * .85, s, 0); g.quadraticCurveTo(0, s * .85, -s, 0); g.fill(); g.restore();
     }
   };
-  cell(LEAF.broad, () => clump(15, 2600, 13, 168));
-  cell(LEAF.open, () => clump(13, 1250, 12, 180));
-  cell(LEAF.cedar, () => { // drooping spray, stem at left
-    for (let i = 0; i < 1500; i++) {
-      const t = rng(), side = rng() < .5 ? -1 : 1, x = mix(-240, 235, t), w = mix(150, 40, t) * rng(), k = .3 + .45 * i / 1500 + rng.range(-.1, .15);
-      const y = side * w + 24 * t, l = rng.range(18, 36);
-      g.strokeStyle = tone(k, rng.range(-.06, .12)); g.lineWidth = rng.range(4, 8); g.lineCap = "round";
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + side * l * .45 + 5); g.stroke();
+  const spray = (x, y, angle, length, k) => { // feathered twig
+    for (let d = 0; d < length; d += 4) for (const side of [-1, 1]) {
+      const l = mix(25, 9, d / length) * rng.range(.7, 1.2), b = angle + side * rng.range(.35, .75), px = x + Math.cos(angle) * d, py = y + Math.sin(angle) * d;
+      g.strokeStyle = tone(clamp(k + .28 * d / length + rng.range(-.1, .12), .06, 1), rng.range(-.05, .12)); g.lineWidth = rng.range(3, 5.5); g.lineCap = "round"; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b) * l, py + Math.sin(b) * l); g.stroke();
     }
-  });
+  };
+  cell(LEAF.broad, () => clump(25, 2100, 12, 205, 24, 50));
+  cell(LEAF.open, () => clump(24, 1300, 12, 215, 20, 44));
+  cell(LEAF.cedar, () => { for (let i = 0; i < 46; i++) { const a = rng() * 6.283, r = Math.sqrt(rng()) * 140; spray(Math.cos(a) * r, Math.sin(a) * r, Math.atan2(Math.sin(a) * .8 - .55, Math.cos(a)), rng.range(55, 95), .1 + .42 * i / 46); } });
   cell(LEAF.pine, () => {
-    for (let i = 0; i < 330; i++) {
-      const a = rng() * 6.283, r = Math.sqrt(rng()) * 185, x = Math.cos(a) * r, y = Math.sin(a) * r * .9, k = .3 + .5 * i / 330;
-      for (let j = 0; j < 15; j++) { const b = rng() * 6.283, l = rng.range(24, 48); g.strokeStyle = tone(k + rng.range(-.1, .14), rng.range(-.04, .1)); g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * l, y + Math.sin(b) * l); g.stroke(); }
+    for (let i = 0; i < 120; i++) {
+      const a = rng() * 6.283, r = Math.sqrt(rng()) * 195, x = Math.cos(a) * r, y = Math.sin(a) * r, k = .14 + .5 * i / 120;
+      for (let j = 0; j < 20; j++) { const b = rng() * 6.283, l = rng.range(20, 42); g.strokeStyle = tone(clamp(k + rng.range(-.1, .2), .06, 1), rng.range(-.04, .1)); g.lineWidth = 3.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * l, y + Math.sin(b) * l); g.stroke(); }
     }
   });
   cell(LEAF.bamboo, () => {
-    for (let i = 0; i < 620; i++) {
-      const a = rng() * 6.283, r = Math.sqrt(rng()) * 200, x = Math.cos(a) * r, y = Math.sin(a) * r, l = rng.range(26, 50), b = rng.range(.2, 2.9);
-      g.fillStyle = tone(.35 + .5 * i / 620 + rng.range(-.12, .12), rng.range(-.02, .14)); g.save(); g.translate(x, y); g.rotate(b);
+    for (let i = 0; i < 300; i++) {
+      const a = rng() * 6.283, r = Math.sqrt(rng()) * 205, x = Math.cos(a) * r, y = Math.sin(a) * r, l = rng.range(30, 58), b = rng.range(.3, 2.8);
+      g.fillStyle = tone(.14 + .6 * i / 300 + rng.range(-.1, .16), rng.range(-.02, .14)); g.save(); g.translate(x, y); g.rotate(b);
       g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * .4, -7, l, 0); g.quadraticCurveTo(l * .4, 7, 0, 0); g.fill(); g.restore();
     }
   });

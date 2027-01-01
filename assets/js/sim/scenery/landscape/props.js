@@ -30,7 +30,7 @@ export function createProps(ctx, plan, network, planting) {
   const floor = (x, y) => plan.height(x, y);
 
   // ---------- road surface ----------
-  const roadTop = (x, y) => { for (const c of plan.crossings) if (Math.abs(x - c.x) < c.half && y > c.south - 54 && y < c.north + 54) return c.height(y) - GROUND; return 0; };
+  const roadTop = (x, y) => { for (const c of plan.crossings) if (Math.abs(x - c.x) < c.half && y > c.south - 70 && y < c.north + 70) return c.height(y) - GROUND; return 0; };
   const stripe = (x, y, along, length, width, tint, lift = .14) => {
     const a = along * RAD, ux = Math.cos(a) * length / 2, uy = Math.sin(a) * length / 2, vx = -Math.sin(a) * width / 2, vy = Math.cos(a) * width / 2;
     const v = (i, j) => { const px = x + i * ux + j * vx, py = y + i * uy + j * vy; return [px, GROUND + roadTop(px, py) + lift, -py]; };

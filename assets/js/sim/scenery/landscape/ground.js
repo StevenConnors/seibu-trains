@@ -42,7 +42,7 @@ function paintMasks(plan, trees) {
       gravel *= 1 - inside;
     }
     const pond = plan.pond(x, y); if (pond < 14) { damp = Math.max(damp, smooth(6, -3, pond)); soil = Math.max(soil, smooth(7 + rough * .4, 0, pond)); }
-    const h = plan.height(x, y); if (h > 4) { litter = smooth(4, 22, h) * smooth(.3, .6, n2 * .5 + n1 * .5 + .14); soil *= .7; }
+    const h = plan.height(x, y); if (h > 4) { litter = smooth(4, 22, h) * smooth(.36, .62, n2 * .5 + n1 * .5 + .08); soil *= .7; }
     if (plan.terraces && rectDistance(x, y, plan.terraces.rect) < 0) litter *= .1;
     if (plan.shrine) {
       const s = plan.shrine, yard = smooth(s.radius + 3, s.radius - 8, Math.hypot((x - s.x) * .9, y - s.y) + rough * .3);
@@ -78,7 +78,7 @@ const FRAGMENT = /* glsl */`
   OVER(maskB.g, LAND(turned / 58., 7.) * vec4(.95, .95, .95, 1.), BUMP(turned / 58., 7.), .7)
   OVER(maskA.g, LAND(plan / 74., 2.), BUMP(plan / 74., 2.), .6)
   OVER(maskA.b, LAND(turned / 42., 3.), BUMP(turned / 42., 3.), .5)
-  float steep = smoothstep(.80, .66, up.y + (mid - .5) * .2);
+  float steep = smoothstep(.70, .58, up.y + (mid - .5) * .2);
   vec2 cliff = vec2(vLand.x + vLand.z * .4, vLand.y * 1.1 + vLand.z * .25) / 95.;
   OVER(steep, LAND(cliff, 6.), BUMP(cliff, 6.), .4)
   if (maskB.b > .02) {
@@ -91,7 +91,7 @@ const FRAGMENT = /* glsl */`
   land = mix(land, vec4(tile.rgb * mix(.8, 1.02, mid), tile.a), pave); bump = mix(bump, BUMP(plan / 23., 5.), pave);
   // Asphalt, its concrete gutter and the dust along the edge.
   float road = (maskA.r * 255. - 128.) / 4., aa = max(fwidth(road), .12), asphalt = 1. - smoothstep(-aa, aa, road);
-  vec4 tar = LAND(plan / 47., 4.); vec4 tarN = BUMP(plan / 47., 4.);
+  vec4 tar = LAND(plan / 38., 4.); vec4 tarN = BUMP(plan / 38., 4.);
   float stain = smoothstep(.35, .75, texture(landAlbedo, vec3(plan * vec2(.0031, .0057) + .2, 2.)).a);
   tar.rgb *= mix(.72, 1.06, stain) * mix(.9, 1.06, mid);
   float seam = abs(LAND(turned / 260., 6.).a - .46); tar.rgb *= mix(.62, 1., smoothstep(0., .012 + fwidth(seam), seam));
@@ -206,10 +206,10 @@ function fascia(plan, disposables) {
 function water(plan, disposables) {
   const p = [], c = [], sheet = ([x0, y0, x1, y1], h, tint) => { for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]]) { p.push(x, h, -y); c.push(...tint); } };
   for (const pond of plan.ponds) sheet([pond.x - pond.rx * 1.15, pond.y - pond.ry * 1.15, pond.x + pond.rx * 1.15, pond.y + pond.ry * 1.15], GROUND - 1.9, [.035, .062, .045]);
-  for (const field of plan.fields) if (field.kind === "flooded") sheet(field.rect, GROUND - .9, [.1, .085, .06]);
+  for (const field of plan.fields) if (field.kind === "flooded") sheet(field.rect, GROUND - .9, [.055, .05, .036]);
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); geometry.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); geometry.setAttribute("uv", new THREE.Float32BufferAttribute(p.filter((_, i) => i % 3 !== 1).map(v => v / 95), 2));
-  const normalMap = rippleNormal(), material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .07, metalness: 0, transparent: true, opacity: .84, normalMap, normalScale: new THREE.Vector2(.07, .07), depthWrite: false });
+  const normalMap = rippleNormal(), material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .035, metalness: 0, transparent: true, opacity: .9, normalMap, normalScale: new THREE.Vector2(.07, .07), depthWrite: false });
   disposables.push(geometry, material, normalMap);
   const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true; mesh.visible = p.length > 0; return mesh;
 }
