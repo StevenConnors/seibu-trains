@@ -77,6 +77,14 @@ export class DistanceField {
   }
 }
 
+// A mesh drawn only into shadow maps: the cheap stand-in for detailed casters.
+export function shadowOnly(geometry, material, matrices) {
+  const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, matrices.length)); matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+  mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; mesh.userData.shadowCount = matrices.length;
+  mesh.onBeforeShadow = () => { mesh.count = matrices.length; }; mesh.onAfterShadow = () => { mesh.count = 0; };
+  return mesh;
+}
+
 // Merged geometry for every hard-surface prop. Local frame: +x forward, +y up, +z right.
 // `surface` is [roughness, metalness, lamp channel].
 export const LAMP = { none: 0, street: 1, crossingA: 2, crossingB: 3, head: 4, tail: 5, glow: 6, amber: 7 };

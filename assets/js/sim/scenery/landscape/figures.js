@@ -6,14 +6,14 @@ import { SIGN, signCell } from "./textures.js";
 const SKIN = [0xd9ab86, 0xc99670, 0xe2b896], HAIR = [0x17120f, 0x241a14, 0x3a2a1e, 0x8b8a88], TOPS = [0x1f2a3d, 0x2f3133, 0xe5e2d9, 0x7c2b2b, 0x55694a, 0xb8a98a, 0x3f5f86, 0xc98a3a, 0x8b6f8f, 0xd8d8dc, 0x2a4a44, 0xb54d4d], LEGS = [0x1b1d22, 0x2b3550, 0x3b3a38, 0x8a7a62, 0x22242a, 0x4a5568];
 export function addPerson(kit, rng, pose = "stand") {
   const child = rng() < .09, k = (child ? .68 : 1) * rng.range(.93, 1.05), skin = rng.pick(SKIN), hair = rng.pick(HAIR), top = rng.pick(TOPS), legs = rng.pick(LEGS), skirt = pose !== "sit" && rng() < .24, phase = pose === "walk" ? rng.range(.9, 1.5) * (rng() < .5 ? -1 : 1) : .12;
-  const P = (x, y, z) => [x * k, y * k, z * k], limb = (a, b, r0, r1, tint, sides = 5) => kit.tube(P(...a), P(...b), r0 * k, r1 * k, tint, MATTE, sides, true);
+  const P = (x, y, z) => [x * k, y * k, z * k], limb = (a, b, r0, r1, tint, sides = 4) => kit.tube(P(...a), P(...b), r0 * k, r1 * k, tint, MATTE, sides, true);
   const sit = pose === "sit", hip = sit ? 3 : 5.5, lean = pose === "bend" ? 2.7 : pose === "walk" ? .25 : 0, shoulder = [lean, hip + (pose === "bend" ? 2.5 : 3.7), 0];
   for (const s of [-1, 1]) {
     const z = s * .52, x = s * phase;
     if (sit) { limb([0, hip, z], [2.5, hip - .1, z], .58, .46, legs); limb([2.5, hip - .1, z], [2.6, .4, z], .44, .34, legs); kit.box(3 * k, .25 * k, z * k, 1.4 * k, .5 * k, .6 * k, 0x1a1816, PAINT); }
     else { const knee = [x * .55 + .15, 2.8, z]; limb([0, hip, z * .85], knee, .6, .45, skirt ? skin : legs); limb(knee, [x, .4, z], .44, .3, skirt ? skin : legs); kit.box((x + .28) * k, .24 * k, z * k, 1.35 * k, .46 * k, .56 * k, rng() < .5 ? 0x1a1816 : 0xd6d3cc, PAINT); }
     const swing = -x * .9, elbow = [shoulder[0] + swing * .5 - .1, shoulder[1] - 1.7, s * 1.28], phone = pose === "stand" && s > 0 && rng() < .4, hand = phone ? [elbow[0] + 1.5, elbow[1] + .55, .35] : [shoulder[0] + swing + .25, shoulder[1] - 3.3, s * 1.2];
-    limb([shoulder[0], shoulder[1] - .25, s * 1.02], elbow, .42, .34, top, 5); limb(elbow, hand, .33, .24, rng() < .7 ? top : skin, 5); kit.ball(hand[0] * k, hand[1] * k, hand[2] * k, .28 * k, .3 * k, .25 * k, skin, MATTE, 2, 4);
+    limb([shoulder[0], shoulder[1] - .25, s * 1.02], elbow, .42, .34, top, 4); limb(elbow, hand, .33, .24, rng() < .7 ? top : skin, 4); kit.ball(hand[0] * k, hand[1] * k, hand[2] * k, .28 * k, .3 * k, .25 * k, skin, MATTE, 2, 4);
     if (s < 0 && rng() < .35) { kit.box(hand[0] * k, (hand[1] - 1.1) * k, hand[2] * k, 1.5 * k, 1.3 * k, .55 * k, rng.pick([0x2a211b, 0x7d5a38, 0xc8c2b4]), PAINT); }
   }
   if (skirt) limb([.05, 3.1, 0], [0, hip + .2, 0], 1.2, .74, rng.pick(LEGS.concat(TOPS)), 8);
@@ -22,6 +22,7 @@ export function addPerson(kit, rng, pose = "stand") {
   const head = [shoulder[0] + (pose === "bend" ? .8 : .12), shoulder[1] + 1.35, 0]; limb([shoulder[0], shoulder[1] - .1, 0], head, .34, .32, skin, 5);
   kit.ball(head[0] * k, head[1] * k, 0, .74 * k, .9 * k, .66 * k, skin, MATTE, 4, 6); kit.ball((head[0] - .14) * k, (head[1] + .14) * k, 0, .78 * k, .94 * k, .74 * k, rng() < .14 ? rng.pick(TOPS) : hair, [.6, 0, 0], 3, 6, .46);
   if (!sit && rng() < .28) kit.box((shoulder[0] - 1.05) * k, (shoulder[1] - 1.25) * k, 0, .9 * k, 2.3 * k, 1.6 * k, rng.pick([0x1d2024, 0x4b3a2c, 0x6d2d33]), MATTE, .86);
+  return { k, top, legs, hair };
 }
 
 export function addBicycle(kit, rng) {

@@ -27,16 +27,17 @@ export async function createLandscape(ctx, network, site, footprints) {
 
 // Finds the rails across a north-south road and the ramps that climb to them.
 function crossingAt(network, road) {
-  const [x, y] = road.levelCrossing, half = road.width / 2 - 3, rails = [];
+  const [x, y] = road.levelCrossing, half = road.width / 2 - 3, edge = road.width / 2 - .4, rails = [];
   for (const edge of network.edges) for (let i = 1; i < edge.points.length; i++) {
     const a = edge.points[i - 1], b = edge.points[i]; if (a.z > 12 || (a.x - x) * (b.x - x) > 0 || a.x === b.x) continue;
     const at = a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x); if (Math.abs(at - y) < 60 && !rails.some(r => Math.abs(r - at) < 2)) rails.push(at);
   }
   rails.sort((a, b) => a - b);
-  const south = rails[0], north = rails.at(-1), deck = -.75, run = 62;
-  const climb = (edge, side) => [0, .12, .3, .5, .7, .88, 1].map(t => [edge + side * run * t, deck + (GROUND + .05 - deck) * t * t * (3 - 2 * t)]);
-  const ramps = [{ x, half, profile: climb(south - 6.1, -1).reverse() }, { x, half, profile: climb(north + 6.1, 1) }];
-  for (let i = 1; i < rails.length; i++) ramps.push({ x, half, profile: [[rails[i - 1] + 6.1, deck], [rails[i] - 6.1, deck]] });
-  const height = py => { const d = Math.max(south - 6.1 - py, py - north - 6.1, 0), t = Math.min(1, d / run); return deck + (GROUND - deck) * t * t * (3 - 2 * t); };
+  const south = rails[0], north = rails.at(-1), deck = -.75, run = 84;
+  const ease = t => t < .12 ? t * t / .2112 : t > .88 ? 1 - (1 - t) ** 2 / .2112 : (t - .06) / .88; // an even gradient with short vertical curves
+  const climb = (from, side) => Array.from({ length: 22 }, (_, i) => i / 21).map(t => [from + side * run * t, deck + (GROUND + .05 - deck) * ease(t)]);
+  const ramps = [{ x, half: edge, profile: climb(south - 6.1, -1).reverse() }, { x, half: edge, profile: climb(north + 6.1, 1) }];
+  for (let i = 1; i < rails.length; i++) ramps.push({ x, half: edge, profile: [[rails[i - 1] + 6.1, deck], [rails[i] - 6.1, deck]] });
+  const height = py => { const d = Math.max(south - 6.1 - py, py - north - 6.1, 0), t = Math.min(1, d / run); return deck + (GROUND - deck) * ease(t); };
   return { x, y, half, rails, south, north, ramps, height, deck, run };
 }

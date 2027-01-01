@@ -59,9 +59,9 @@ export function createTraffic(ctx, plan, network, props) {
 
   let arms = null, gates = [], alarm = 0, closing = 0, flash = 0;
   if (crossing) {
-    const kit = new Kit(), still = new Kit(), L = crossing.half + 2; // one arm covers a lane
+    const kit = new Kit(), still = new Kit(), L = crossing.half + 3.4; // one arm covers a lane
     for (let i = 0; i < 7; i++) kit.tube([i * L / 7, 0, 0], [(i + 1) * L / 7, 0, 0], .34 - i * .018, .33 - i * .018, i % 2 ? 0x17181a : 0xe7b61c, PAINT, 6, i === 6); kit.box(-2.4, 0, 0, 4, 1.5, 1, 0x2b2e30, PAINT); for (let i = 2; i < 7; i += 2) kit.box(i * L / 7, -.1, .42, .6, .6, .25, 0xd02020, [.3, 0, LAMP.crossingA]);
-    gates = [[-1, crossing.south - 23, 1], [1, crossing.south - 23, -1], [-1, crossing.north + 23, 1], [1, crossing.north + 23, -1]].map(([s, y]) => ({ x: crossing.x + s * (crossing.half + 2.5), y, s }));
+    gates = [[-1, crossing.south - 23, 1], [1, crossing.south - 23, -1], [-1, crossing.north + 23, 1], [1, crossing.north + 23, -1]].map(([s, y]) => ({ x: crossing.x + s * (crossing.half + 4.6), y, s }));
     for (const g of gates) {
       const base = GROUND, k = still.at(g.x, g.y, base, g.y < crossing.y ? -90 : 90); k.box(0, 4.6, 0, 2.6, 10, 2.8, 0xd7a91f, PAINT); k.box(0, .2, 0, 4, 1.6, 4, 0x9b978c, MATTE); k.box(0, 8.3, 0, 2.7, .9, 2.9, 0x1a1b1c, PAINT);
       if ((g.y < crossing.y ? -1 : 1) !== g.s) continue; // alarm stands on the driver's left
