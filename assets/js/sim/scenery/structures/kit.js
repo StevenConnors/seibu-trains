@@ -229,6 +229,13 @@ export class Kit {
     this.poly([[x, y, z + w], [x + 2.2 * a / h, y, z + w], [x + run, y + rise - 2.2, z + w], [x + run, y + rise, z + w]], s);
     this.plane([x + 2.2 * a / h, y, z], [run - 2.2 * a / h, rise - 2.2, 0], [0, 0, w], s);
   }
+  // Clipped or loose shrub: two displaced rings and a crown.
+  bush(r, x, y, z, w, h, d, color, loose = .22) {
+    const n = 7, cx = x + w / 2, cz = z + d / 2, s = { color, pattern: P.gravel, rough: 1, grime: .25 };
+    const ring = (k, v) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), t = Math.sin(a), q = k / Math.max(Math.abs(c), Math.abs(t)) ** .55 * r.range(1 - loose, 1 + loose * .5); return [cx + c * q * w / 2, y + h * v * r.range(.93, 1.07), cz - t * q * d / 2]; });
+    const rings = [ring(.8, 0), ring(1, .5), ring(.72, .9)], top = [cx, y + h, cz];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (const l of [0, 1]) this.poly([rings[l][i], rings[l][j], rings[l + 1][j], rings[l + 1][i]], { ...s, grime: l ? .2 : .8 }); this.poly([rings[2][i], rings[2][j], top], s); }
+  }
   // Post-and-rail fence along x.
   railing(a, b, h, s, { gap = 8, bars = 0, t = .35, rails = 2 } = {}) {
     const l = Math.hypot(b[0] - a[0], b[2] - a[2]), count = Math.max(1, Math.round(l / gap)), D = b.map((c, i) => c - a[i]);
