@@ -55,8 +55,8 @@ float wSeed=vSurf.x; int wKind=int(vSurf.y+.5); vec2 wSize=vSurf.zw;
 vec3 Nw=normalize(vWorldN),Tw=normalize(vec3(Nw.z,0.,-Nw.x)),Vw=normalize(vWorldP-cameraPosition);
 vec3 rd=vec3(dot(Vw,Tw),Vw.y,-dot(Vw,Nw)); rd.z=max(rd.z,.08);
 float depth=wKind==2?34.:wKind==1?30.:wKind==3?26.:16.;
-vec2 room=wKind==1?vec2(max(wSize.x,18.),17.):wKind==2?vec2(wSize.x,20.):vec2(max(wSize.x,13.),16.);
-vec2 q=vec2(vMm.x*wSize.x+(room.x-wSize.x)*.5,vMm.y*wSize.y+(wKind==2?.5:min(room.y-wSize.y-1.,4.)));
+vec2 room=wKind==1?vec2(max(wSize.x,18.),max(17.,wSize.y)):wKind==2?vec2(wSize.x,20.):vec2(max(wSize.x,13.),16.);
+vec2 q=vec2(vMm.x*wSize.x+(room.x-wSize.x)*.5,vMm.y*wSize.y+(wKind==2?.5:clamp(room.y-wSize.y-1.,0.,4.)));
 vec3 rdi=1./rd; float tx=((rd.x>0.?room.x:0.)-q.x)*rdi.x,ty=((rd.y>0.?room.y:0.)-q.y)*rdi.y,tz=depth*rdi.z;
 if(abs(rd.x)<1e-4)tx=1e4; if(abs(rd.y)<1e-4)ty=1e4;
 float tr=min(tz,min(tx,ty)); vec3 hit=vec3(q,0.)+rd*tr;
@@ -107,6 +107,7 @@ function patch(material, uniforms, { color, glass }) {
     }
     shader.fragmentShader = f;
   };
+  material.customProgramCacheKey = () => glass ? "structures-glass" : "structures-solid";
   return material;
 }
 
