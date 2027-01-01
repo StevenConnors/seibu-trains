@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,11 +50,94 @@ if (existsSync(partsCatalog)) {
   cpSync(partsCatalog, join(dist, "assets/data/kato.json"));
 }
 
+const hashedAssetUrls = new Map();
+
+function assetUrl(url) {
+  if (!url || !url.startsWith("/")) return url;
+  const pathname = url.split(/[?#]/, 1)[0];
+  if (!hashedAssetUrls.has(pathname)) {
+    const content = readFileSync(join(dist, pathname.slice(1)));
+    const hash = createHash("sha256").update(content).digest("hex").slice(0, 10);
+    hashedAssetUrls.set(pathname, `${pathname}?v=${hash}`);
+  }
+  return hashedAssetUrls.get(pathname);
+}
+
+function assetManifest() {
+  const models = Object.fromEntries(readdirSync(join(dist, "models"))
+    .filter(file => file.endsWith(".glb"))
+    .map(file => [file, assetUrl(`/models/${file}`)]));
+  return {
+    railwayHdr: assetUrl("/assets/railway.hdr"),
+    ballast: assetUrl("/assets/ballast.webp"),
+    defaultModel: models["001.glb"],
+    models,
+  };
+}
+
+function simulatorManifest() {
+  const list = (folder, extension) => readdirSync(join(dist, folder))
+    .filter(file => file.endsWith(extension)).map(file => `/${folder}/${file}`);
+  const paths = ["/assets/data/kato.json", ...list("models/sim", ".glb"), ...list("posters", ".webp")];
+  return Object.fromEntries(paths.map(path => [path, assetUrl(path)]));
+}
+
+function importMapMarkup(entries = ["/assets/js/site.js", "/assets/js/fleet.js", "/assets/js/train.js", "/assets/js/poster.js"]) {
+  const imports = {};
+  const visited = new Set();
+  const queue = [...entries];
+  const importPattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["']([^"']+)["']/g;
+  while (queue.length) {
+    const pathname = queue.pop();
+    if (visited.has(pathname)) continue;
+    visited.add(pathname);
+    imports[pathname] = assetUrl(pathname);
+    const source = readFileSync(join(dist, pathname.slice(1)), "utf8");
+    for (const match of source.matchAll(importPattern)) {
+      const specifier = match[1];
+      let target;
+      if (specifier === "three") {
+        imports.three = assetUrl("/assets/vendor/three/build/three.module.min.js");
+        continue;
+      }
+      if (specifier.startsWith("three/addons/")) {
+        target = `/assets/vendor/three/examples/jsm/${specifier.slice("three/addons/".length)}`;
+        imports[specifier] = assetUrl(target);
+      } else if (specifier.startsWith("./") || specifier.startsWith("../")) {
+        target = new URL(specifier, `https://assets.invalid${pathname}`).pathname;
+        imports[target] = assetUrl(target);
+      } else if (specifier.startsWith("/")) {
+        target = new URL(specifier, "https://assets.invalid").pathname;
+        imports[specifier] = assetUrl(target);
+      } else {
+        continue;
+      }
+      if (target.startsWith("/assets/") && !visited.has(target)) queue.push(target);
+    }
+  }
+  imports.three ??= assetUrl("/assets/vendor/three/build/three.module.min.js");
+  return `<script type="importmap">${safeJSON({ imports })}</script>`;
+}
+
+function versionStylesheet() {
+  const pathname = join(dist, "assets/css/site.css");
+  const stylesheet = readFileSync(pathname, "utf8").replace(
+    /url\((["']?)(\/(?:assets|models|posters)\/[^)'"\s]+)\1\)/g,
+    (_, quote, url) => `url(${quote}${assetUrl(url)}${quote})`
+  );
+  writeFileSync(pathname, stylesheet);
+}
+
+versionStylesheet();
 const templates = {
   home: readFileSync(join(root, "templates/home.html"), "utf8"),
   train: readFileSync(join(root, "templates/train.html"), "utf8"),
 };
-writeFileSync(join(dist, "poster-render.html"), readFileSync(join(root, "templates/poster.html"), "utf8"));
+writeFileSync(join(dist, "poster-render.html"), fill(readFileSync(join(root, "templates/poster.html"), "utf8"), {
+  IMPORT_MAP: importMapMarkup(),
+  ASSET_MANIFEST: safeJSON(assetManifest()),
+  POSTER_SCRIPT_URL: assetUrl("/assets/js/poster.js"),
+}));
 
 const copy = {
   en: {
@@ -220,6 +304,28 @@ function modelPath(file) {
   return file.startsWith("/") ? file : `/models/${file}`;
 }
 
+function scenePreloads(script, model, param, alternatives) {
+  const link = `<link rel="preload" as="fetch" crossorigin href="${escapeHTML(assetUrl(model))}">`;
+  const versionedAlternatives = alternatives.map(([key, url]) => [key, assetUrl(url)]);
+  const preload = alternatives.length ? `<template id="scene-model-preload">${link}</template>
+  <script>{
+    const hint = document.getElementById("scene-model-preload").content.firstElementChild;
+    const value = new URLSearchParams(location.search).get("${param}");
+    const alternate = new Map(${safeJSON(versionedAlternatives)}).get(${param === "focus" ? "Number(value)" : "value"});
+    if (alternate) hint.href = alternate;
+    document.head.append(hint);
+  }</script>` : link;
+  return [
+    "/assets/vendor/three/build/three.module.min.js",
+    "/assets/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "/assets/vendor/three/examples/jsm/loaders/RGBELoader.js",
+    "/assets/vendor/three/examples/jsm/libs/meshopt_decoder.module.js",
+    "/assets/js/site.js",
+    "/assets/js/track.js",
+    `/assets/js/${script}.js`,
+  ].map(url => `<link rel="modulepreload" href="${assetUrl(url)}">`).concat(preload).join("\n  ");
+}
+
 function localizedName(train, lang) {
   const name = train.name[lang];
   return lang === "en" ? name.replace(/\bseries\b/gi, "Series") : name;
@@ -234,11 +340,11 @@ function silhouette() {
 }
 
 function posterFilename(hero) {
-  return `${hero.split("/").at(-1).replace(/-hero\.glb$/, "")}.webp`;
+  return `${hero.split(/[?#]/, 1)[0].split("/").at(-1).replace(/-hero\.glb$/, "")}.webp`;
 }
 
 function posterMarkup() {
-  return `<img class="fleet-poster" id="fleet-poster" src="/posters/001.webp" alt="" decoding="async">`;
+  return `<img class="fleet-poster" id="fleet-poster" src="${assetUrl("/posters/001.webp")}" alt="" decoding="async">`;
 }
 
 function fleetIndex(lang) {
@@ -267,8 +373,8 @@ function buildHome(lang) {
     nickname: train.nickname,
     trackType: train.trackType,
     livery: livery?.id ?? null,
-    hero,
-    poster: `/posters/${posterFilename(hero)}`,
+    hero: assetUrl(hero),
+    poster: assetUrl(`/posters/${posterFilename(hero)}`),
     href: `${trainPath(lang, train.id)}${livery ? `?livery=${encodeURIComponent(livery.id)}` : ""}`,
   }));
   const html = fill(templates.home, {
@@ -276,9 +382,15 @@ function buildHome(lang) {
     TITLE: escapeHTML(text.homeTitle),
     DESCRIPTION: escapeHTML(text.homeDescription),
     CANONICAL: canonical,
-    OG_IMAGE: `${origin}/posters/lineup.webp`,
+    OG_IMAGE: `${origin}${assetUrl("/posters/lineup.webp")}`,
     OG_ALT: escapeHTML(text.arcCaption),
     ALTERNATES: alternates(enPath, jaPath),
+    SITE_CSS_URL: assetUrl("/assets/css/site.css"),
+    SIMULATOR_CSS_URL: assetUrl("/assets/css/simulator.css"),
+    IMPORT_MAP: importMapMarkup(),
+    ASSET_MANIFEST: safeJSON(assetManifest()),
+    SCENE_PRELOADS: scenePreloads("fleet", payload[0].hero, "focus",
+      payload.slice(1).map((entry, index) => [index + 2, entry.hero])),
     HOME_URL: homePath(lang),
     SIMULATOR_URL: lang === "ja" ? "/ja/simulator/" : "/simulator/",
     SIMULATOR_LINK: text.simulatorLink,
@@ -313,6 +425,8 @@ function buildHome(lang) {
     INDEX: indexRows(lang),
     FOOTER: text.footer,
     BACK_TO_INDEX: text.backToIndex,
+    SITE_SCRIPT_URL: assetUrl("/assets/js/site.js"),
+    FLEET_SCRIPT_URL: assetUrl("/assets/js/fleet.js"),
     HOME_DATA: safeJSON({ lang, trains: payload }),
   });
   const path = lang === "ja" ? join(dist, "ja/index.html") : join(dist, "index.html");
@@ -360,7 +474,7 @@ function liveryHTML(train, lang, text) {
   return `<div class="livery-switcher">
     <p class="livery-label mono">${text.liveryLabel}</p>
     <div class="livery-buttons" role="group" aria-label="${text.liveryLabel}">
-      ${available.map((livery, index) => `<button type="button" class="livery-button ${index === 0 ? "is-active" : ""}" data-livery="${escapeHTML(livery.id)}" data-glb="${escapeHTML(modelPath(livery.glb))}" data-note="${escapeHTML(livery.note[lang])}" aria-pressed="${index === 0}">
+      ${available.map((livery, index) => `<button type="button" class="livery-button ${index === 0 ? "is-active" : ""}" data-livery="${escapeHTML(livery.id)}" data-glb="${escapeHTML(assetUrl(modelPath(livery.glb)))}" data-note="${escapeHTML(livery.note[lang])}" aria-pressed="${index === 0}">
         ${escapeHTML(livery.name[lang])}
       </button>`).join("")}
     </div>
@@ -383,13 +497,11 @@ function buildTrain(train, lang) {
   const fallbackLabel = train.status === "ready"
     ? lang === "en" ? "INTERACTIVE MODEL" : "インタラクティブモデル"
     : text.inProgress;
-  const fallback = `<div class="stage-placeholder" data-stage-fallback>${silhouette()}<span class="mono">[ ${fallbackLabel} ]</span></div>`;
-  const loader = train.status === "ready"
-    ? `<div id="loader" class="mono"><span>[ ${lang === "en" ? "LOADING" : "読込中"} ${escapeHTML(train.id)} — <span id="pct">0</span>% ]</span></div>`
-    : "";
+  const fallback = `<div class="stage-placeholder" data-stage-fallback aria-hidden="true">${silhouette()}<span class="mono">[ ${fallbackLabel} ]</span></div>`;
   const seriesName = localizedName(train, lang);
   const displayTitle = train.nickname[lang] || seriesName.replace(lang === "en" ? /^Seibu\s+/ : /^西武/, "");
   const titleClass = Array.from(displayTitle).length > 14 ? "hero-copy--long-title" : "";
+  const [defaultLivery, ...alternateLiveries] = train.liveries.filter(livery => livery.glb);
   const progress = Array.from({ length: detailShot + 1 }, (_, index) => `<span class="${index === 0 ? "on" : ""}" data-progress>${String(index + 1).padStart(2, "0")}</span>`).join("");
   const sourceList = train.sources.map(source => `<li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.title)} <span aria-hidden="true">↗</span></a></li>`).join("");
   const html = fill(templates.train, {
@@ -397,17 +509,22 @@ function buildTrain(train, lang) {
     TITLE: escapeHTML(`${displayTitle} — ${seriesName} | Seibu trains`),
     DESCRIPTION: escapeHTML(description),
     CANONICAL: canonical,
-    OG_IMAGE: `${origin}/posters/${train.id}.webp`,
+    OG_IMAGE: `${origin}${assetUrl(`/posters/${train.id}.webp`)}`,
     OG_ALT: escapeHTML([seriesName, displayTitle].filter(Boolean).join(" — ")),
+    SITE_CSS_URL: assetUrl("/assets/css/site.css"),
+    IMPORT_MAP: importMapMarkup(),
+    ASSET_MANIFEST: safeJSON(assetManifest()),
     ALTERNATES: alternates(enPath, jaPath),
+    SCENE_PRELOADS: train.status === "ready" ? scenePreloads("train", modelPath(defaultLivery?.glb ?? "001.glb"),
+      "livery", alternateLiveries.map(livery => [livery.id, modelPath(livery.glb)])) : "",
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
     ALT_LANG: lang === "en" ? "ja" : "en",
     ALT_LANG_LABEL: text.alt,
     MORNING: text.morning,
     NIGHT: text.night,
+    SITE_SCRIPT_URL: assetUrl("/assets/js/site.js"),
     STAGE_FALLBACK: fallback,
-    LOADER: loader,
     PROGRESS: progress,
     ID: escapeHTML(train.id),
     ROUTE_LABEL: escapeHTML(text.routeLabel),
@@ -441,12 +558,12 @@ function buildTrain(train, lang) {
     SOURCES_LABEL: text.sourcesLabel,
     SOURCES: sourceList,
     BACK_TO_INDEX: text.backToIndex,
+    TRAIN_SCRIPT: train.status === "ready" ? `<script type="module" src="${assetUrl("/assets/js/train.js")}"></script>` : "",
     TRAIN_DATA: safeJSON({
       ...train,
       lang,
-      liveries: train.liveries.map(livery => ({ ...livery, glb: livery.glb ? modelPath(livery.glb) : null })),
+      liveries: train.liveries.map(livery => ({ ...livery, glb: livery.glb ? assetUrl(modelPath(livery.glb)) : null })),
     }),
-    TRAIN_SCRIPT: train.status === "ready" ? `<script type="module" src="/assets/js/train.js"></script>` : "",
   });
   const path = trainPath(lang, train.id);
   const output = join(dist, path.slice(1), "index.html");
@@ -470,6 +587,11 @@ function buildSimulator(lang) {
     CANONICAL: `${origin}${path}`,
     HOME_URL: homePath(lang),
     ALTERNATES: alternates(enPath, jaPath),
+    SITE_CSS_URL: assetUrl("/assets/css/site.css"),
+    SIMULATOR_CSS_URL: assetUrl("/assets/css/simulator.css"),
+    SIMULATOR_SCRIPT_URL: assetUrl("/assets/js/sim/main.js"),
+    IMPORT_MAP: importMapMarkup(["/assets/js/sim/main.js"]),
+    SIMULATOR_ASSETS: safeJSON(simulatorManifest()),
   });
   const output = join(dist, path.slice(1), "index.html");
   mkdirSync(dirname(output), { recursive: true });

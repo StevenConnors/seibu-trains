@@ -1,7 +1,8 @@
+import { assetUrl } from "../assets.js";
 import { el, t, pick, lang } from "./strings.js";
 
 let catalogPromise = null;
-const loadCatalog = () => catalogPromise ??= fetch("/assets/data/kato.json").then(response => response.ok ? response.json() : null, () => null);
+const loadCatalog = () => catalogPromise ??= fetch(assetUrl("/assets/data/kato.json")).then(response => response.ok ? response.json() : null, () => null);
 // Another module owns core/bom.js; count pieces ourselves if it is missing.
 const loadBom = () => import("../core/bom.js").then(module => module.billOfMaterials, () => null);
 

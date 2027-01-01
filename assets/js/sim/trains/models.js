@@ -1,7 +1,8 @@
+import { assetUrl } from "../assets.js";
 // Trains the simulator can run. `cars` is the real formation; `defaultCars` suits a small layout.
 const model = (id, en, ja, cars, topSpeedKmh, livery, options = {}) => ({
   id, name: { en, ja }, cars, defaultCars: Math.min(cars, 4), carOptions: [...new Set([2, 4, 6, 8, cars])].filter(count => count <= cars).sort((a, b) => a - b),
-  livery: { en: livery[0], ja: livery[1] }, thumbnail: `/posters/${options.poster ?? id}.webp`, topSpeedKmh, ...options,
+  livery: { en: livery[0], ja: livery[1] }, thumbnail: assetUrl(`/posters/${options.poster ?? id}.webp`), topSpeedKmh, ...options,
 });
 export const MODELS = [
   model("001", "001 series Laview", "001系 Laview", 8, 105, ["Laview silver", "ラビュー・シルバー"]),

@@ -4,6 +4,7 @@ import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const canvas = document.getElementById("poster-canvas");
+const assetManifest = JSON.parse(document.getElementById("asset-manifest").textContent);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf4f2ea);
@@ -19,12 +20,14 @@ renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
-new RGBELoader().loadAsync("/assets/railway.hdr").then(texture => {
+new RGBELoader().loadAsync(assetManifest.railwayHdr).then(texture => {
   texture.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = texture;
 });
 
-const modelPath = new URLSearchParams(window.location.search).get("model");
+const requestedModel = new URLSearchParams(window.location.search).get("model");
+const modelName = requestedModel ? new URL(requestedModel, window.location.href).pathname.split("/").at(-1) : "001-hero.glb";
+const modelPath = assetManifest.models[modelName];
 new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(modelPath, gltf => {
   const model = gltf.scene;
   const bounds = new THREE.Box3().setFromObject(model);

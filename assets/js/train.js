@@ -5,9 +5,9 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { trackBed } from "./track.js";
 
 const stage = document.getElementById("stage");
+const main = document.querySelector(".train-main");
 const data = JSON.parse(document.getElementById("train-data").textContent);
-const loaderElement = document.getElementById("loader");
-const percentage = document.getElementById("pct");
+const assetManifest = JSON.parse(document.getElementById("asset-manifest").textContent);
 const fallbackElement = stage.querySelector("[data-stage-fallback]");
 const fallbackLabel = fallbackElement?.querySelector("span");
 let renderer;
@@ -16,13 +16,12 @@ try {
 } catch {
   console.info("WebGL is unavailable; showing the static train illustration.");
   if (fallbackLabel) fallbackLabel.textContent = `[ ${data.lang === "en" ? "3D VIEW UNAVAILABLE" : "3D表示を利用できません"} ]`;
-  loaderElement?.classList.add("done");
 }
 if (renderer) {
-  fallbackElement?.remove();
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.domElement.setAttribute("aria-hidden", "true");
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -37,13 +36,16 @@ rim.position.set(-7, 22, -24);
 scene.add(key, rim);
 
 const materialSet = new Set();
+const trackMaterials = new Set();
 const upholstery = new Set(["yellow", "pillow", "linen", "tray", "porcelain"]);
 const halos = [];
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 let environment;
-let gravel;
 let train;
 let track;
+let trainBounds;
+let leadCarBounds;
+let initialTrain;
 let trainLength = 1;
 let trainHeight = 1;
 let trainStart = 0;
@@ -79,6 +81,29 @@ function glaze(material, panorama) {
       #include <opaque_fragment>`
     )}`;
   };
+  material.needsUpdate = true;
+}
+
+function applyEnvironment(sky) {
+  environment = sky;
+  environment.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = environment;
+  for (const material of materialSet) {
+    if (["driver", "windscreen", "window"].includes(material.name)) glaze(material, environment);
+  }
+  dirty = true;
+}
+
+function addTrack() {
+  if (track || !train || data.trackType === "guideway" || train.getObjectByName("Guideway")) return;
+  track = trackBed(trainLength);
+  track.traverse(object => {
+    for (const material of materialsOf(object)) {
+      if (material.userData.dayColor && material.userData.nightColor) trackMaterials.add(material);
+    }
+  });
+  scene.add(track);
+  dirty = true;
 }
 
 function coveLight(material) {
@@ -174,12 +199,46 @@ function setLight(mix) {
     if (material.name === "cove") material.emissiveIntensity = 1.68 + mix * 4;
     if (upholstery.has(material.name)) material.emissiveIntensity = 1.34 + 2.17 * mix;
   }
+  for (const material of trackMaterials) {
+    material.color.copy(material.userData.dayColor).lerp(material.userData.nightColor, mix);
+  }
   for (const glow of halos) glow.opacity = mix * 1.79;
 }
 
 function cameraPoints(narrow) {
   const length = trainLength;
   const height = trainHeight;
+  if (narrow && leadCarBounds) {
+    const size = leadCarBounds.getSize(new THREE.Vector3());
+    const center = leadCarBounds.getCenter(new THREE.Vector3());
+    const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+    const targetY = leadCarBounds.min.y + size.y * .55;
+    const cameraY = targetY + size.y * .18;
+    const fitDistance = angle => {
+      const radians = THREE.MathUtils.degToRad(angle);
+      const width = size.x * Math.abs(Math.cos(radians)) + size.z * Math.abs(Math.sin(radians));
+      const horizontal = width / (2 * Math.tan(horizontalFov / 2));
+      const vertical = size.y / (2 * Math.tan(verticalFov / 2));
+      return Math.max(horizontal, vertical) * 1.4;
+    };
+    const view = (x, angle) => [
+      [x, targetY, center.z],
+      angle,
+      fitDistance(angle),
+      cameraY,
+      .5,
+      .5,
+    ];
+    return [
+      view(center.x, -22),
+      view(center.x - size.x * .03, -28),
+      view(center.x - size.x * .05, -32),
+      view(center.x + size.x * .05, -35),
+      view(center.x + size.x * .03, -28),
+      view(center.x, 24),
+    ];
+  }
   const front = [
     [trainStart + length * .006, height * .57, trainZ],
     narrow ? -19 : -32,
@@ -231,11 +290,34 @@ function cameraPoints(narrow) {
   return [front, detail, passStart, passEnd, rear, last];
 }
 
+function keepCameraOutsideTrain(target) {
+  if (!narrowScreen || !trainBounds) return;
+  const expanded = trainBounds.clone().expandByScalar(3);
+  const ray = camera.position.clone().sub(target);
+  const distance = ray.length();
+  if (!Number.isFinite(distance) || distance <= 0) return;
+  ray.multiplyScalar(1 / distance);
+  let exitDistance = Infinity;
+  for (const axis of ["x", "y", "z"]) {
+    const direction = ray[axis];
+    if (Math.abs(direction) < 1e-6) continue;
+    const edge = direction > 0 ? expanded.max[axis] : expanded.min[axis];
+    const along = (edge - target[axis]) / direction;
+    if (along >= 0) exitDistance = Math.min(exitDistance, along);
+  }
+  if (Number.isFinite(exitDistance) && distance <= exitDistance + .05) {
+    camera.position.copy(target).addScaledVector(ray, exitDistance + .05);
+  }
+}
+
 function onScroll() {
-  const index = Math.max(0, [...sections].findLastIndex(section => section.getBoundingClientRect().top <= 0));
+  const rootTop = narrowScreen && main ? main.getBoundingClientRect().top : 0;
+  const scrollTop = narrowScreen && main ? main.scrollTop : window.scrollY;
+  const index = Math.max(0, [...sections].findLastIndex(section => section.getBoundingClientRect().top <= rootTop));
   const section = sections[index];
-  const start = window.scrollY + section.getBoundingClientRect().top;
-  targetTime = Math.min(sections.length - 1, index + Math.max(0, window.scrollY - start) / section.offsetHeight);
+  if (!section) return;
+  const start = scrollTop + section.getBoundingClientRect().top - rootTop;
+  targetTime = Math.min(sections.length - 1, index + Math.max(0, scrollTop - start) / Math.max(section.offsetHeight, 1));
   progress.forEach((dot, position) => dot.classList.toggle("on", Math.round(targetTime) === position));
 }
 
@@ -248,10 +330,10 @@ function resize() {
   if (!width || !height) return;
   renderer.setSize(width, height, false);
   narrowScreen = matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)").matches;
-  shots = cameraPoints(narrowScreen);
   camera.fov = narrowScreen ? Math.max(49, THREE.MathUtils.radToDeg(2 * Math.atan(.215 * height / width))) : 32;
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
+  shots = cameraPoints(narrowScreen);
   onScroll();
   dirty = true;
 }
@@ -263,8 +345,8 @@ function frame() {
   const fraction = THREE.MathUtils.smoothstep(time - cameraTime, 0, 1);
   const value = index => THREE.MathUtils.lerp(a[index], b[index], fraction);
   const target = new THREE.Vector3(...a[0]).lerp(new THREE.Vector3(...b[0]), fraction);
-  const passing = cameraTime === 2 ? Math.sin(Math.PI * fraction) : 0;
-  if (cameraTime === 2) target.x += trainLength * fraction;
+  const passing = !narrowScreen && cameraTime === 2 ? Math.sin(Math.PI * fraction) : 0;
+  if (passing) target.x += trainLength * fraction;
   const viewWidth = 2 * camera.aspect * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const pullback = passing * Math.min(trainLength / viewWidth, narrowScreen ? 57 : 215);
   const distance = value(2) + pullback;
@@ -276,6 +358,7 @@ function frame() {
   const dragRange = 1 - .58 * THREE.MathUtils.smoothstep(nearestCab, trainLength * .006, trainLength * .03);
   const angle = THREE.MathUtils.degToRad(value(1)) + drag * dragRange;
   camera.position.set(target.x - distance * Math.cos(angle), value(3) + .085 * pullback, target.z + distance * Math.sin(angle));
+  keepCameraOutsideTrain(target);
   camera.lookAt(target);
   const width = stage.clientWidth;
   const height = stage.clientHeight;
@@ -312,6 +395,51 @@ function findEndCar(root) {
   return endCar;
 }
 
+function softenGuideway(guideway) {
+  guideway.updateWorldMatrix(true, true);
+  const bounds = new THREE.Box3().setFromObject(guideway);
+  const fadeLength = Math.min(12, Math.max(6, (bounds.max.x - bounds.min.x) * .2));
+  const centerZ = (bounds.min.z + bounds.max.z) / 2;
+  const halfWidth = (bounds.max.z - bounds.min.z) / 2;
+  const surfaceMaterials = new Set(["concrete", "trough", "pavement", "runningstrip", "wear", "deckedge"]);
+  guideway.traverse(object => {
+    if (!object.isMesh) return;
+    const source = materialsOf(object);
+    const updated = source.map(original => {
+      const material = original.clone();
+      const isSurface = surfaceMaterials.has(material.name.toLowerCase());
+      material.transparent = true;
+      material.depthWrite = false;
+      if (isSurface) material.opacity *= .62;
+      material.onBeforeCompile = shader => {
+        shader.vertexShader = "varying vec3 guidewayPoint;\n" + shader.vertexShader.replace(
+          "#include <project_vertex>", `
+          #include <project_vertex>
+          vec4 point = vec4(transformed, 1.);
+          #ifdef USE_INSTANCING
+            point = instanceMatrix * point;
+          #endif
+          guidewayPoint = (modelMatrix * point).xyz;`
+        );
+        const sideFade = isSurface
+          ? `1. - smoothstep(${(halfWidth * .58).toFixed(3)},${halfWidth.toFixed(3)},abs(guidewayPoint.z - ${centerZ.toFixed(3)}))`
+          : "1.";
+        shader.fragmentShader = "varying vec3 guidewayPoint;\n" + shader.fragmentShader.replace(
+          "#include <opaque_fragment>", `
+          float endFade = smoothstep(${bounds.min.x.toFixed(3)},${(bounds.min.x + fadeLength).toFixed(3)},guidewayPoint.x)
+            * (1. - smoothstep(${(bounds.max.x - fadeLength).toFixed(3)},${bounds.max.x.toFixed(3)},guidewayPoint.x));
+          diffuseColor.a *= endFade * ${sideFade};
+          #include <opaque_fragment>`
+        );
+      };
+      material.customProgramCacheKey = () => `guideway-${bounds.min.x.toFixed(2)}-${bounds.max.x.toFixed(2)}-${isSurface}`;
+      material.needsUpdate = true;
+      return material;
+    });
+    object.material = Array.isArray(object.material) ? updated : updated[0];
+  });
+}
+
 function releaseModel() {
   if (!train) return;
   scene.remove(train);
@@ -321,6 +449,8 @@ function releaseModel() {
     for (const material of materialsOf(object)) material.dispose();
   });
   train = null;
+  trainBounds = null;
+  leadCarBounds = null;
   materialSet.clear();
   halos.splice(0).forEach(glow => {
     glow.map?.dispose();
@@ -329,9 +459,7 @@ function releaseModel() {
 }
 
 async function loadTrain(url, firstLoad = false) {
-  const model = await loader.loadAsync(url, event => {
-    if (event.total && percentage) percentage.textContent = String(Math.round(event.loaded / event.total * 100));
-  });
+  const model = await loader.loadAsync(url);
   releaseModel();
   train = model.scene;
   let bounds = new THREE.Box3().setFromObject(train);
@@ -349,6 +477,10 @@ async function loadTrain(url, firstLoad = false) {
   train.position.x -= bounds.min.x;
   train.updateMatrixWorld(true);
   bounds = new THREE.Box3().setFromObject(train);
+  trainBounds = bounds.clone();
+  leadCarBounds = firstCar ? new THREE.Box3().setFromObject(firstCar) : bounds.clone();
+  const guideway = train.getObjectByName("Guideway");
+  if (data.trackType === "guideway" && guideway) softenGuideway(guideway);
   const size = bounds.getSize(new THREE.Vector3());
   trainLength = Math.max(size.x, originalLength);
   trainHeight = size.y;
@@ -371,10 +503,7 @@ async function loadTrain(url, firstLoad = false) {
     }
   });
   scene.add(train);
-  if (firstLoad && gravel && data.trackType !== "guideway" && !train.getObjectByName("Guideway")) {
-    track = trackBed(trainLength, gravel);
-    scene.add(track);
-  }
+  if (firstLoad) addTrack();
   const triangles = [];
   train.traverse(object => {
     if (object.isMesh && object.geometry.index) triangles.push(object.geometry.index.count / 3);
@@ -399,6 +528,7 @@ stage.addEventListener("pointermove", event => {
 stage.addEventListener("lostpointercapture", () => {
   pointer = null;
 });
+main?.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", resize);
 window.addEventListener("seibu:theme", event => {
@@ -406,20 +536,12 @@ window.addEventListener("seibu:theme", event => {
   dirty = true;
 });
 window.addEventListener("seibu:livery", event => {
-  loadTrain(event.detail.glb).catch(error => {
+  initialTrain.then(() => loadTrain(event.detail.glb)).catch(error => {
     console.error("Could not load the selected livery.", error);
   });
 });
 
 try {
-  const [sky, ballast] = await Promise.all([
-    new RGBELoader().loadAsync("/assets/railway.hdr"),
-    new THREE.TextureLoader().loadAsync("/assets/ballast.webp"),
-  ]);
-  environment = sky;
-  environment.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = environment;
-  gravel = ballast;
   const requestedLivery = new URLSearchParams(window.location.search).get("livery");
   const initialLivery = data.liveries.find(item => item.id === requestedLivery && item.glb) ?? data.liveries.find(item => item.glb);
   document.querySelectorAll(".livery-button").forEach(button => {
@@ -431,14 +553,18 @@ try {
       if (note) note.textContent = button.dataset.note;
     }
   });
-  await loadTrain(initialLivery?.glb ?? "/models/001.glb", true);
+  initialTrain = loadTrain(initialLivery?.glb ?? assetManifest.defaultModel, true);
+  void new RGBELoader().loadAsync(assetManifest.railwayHdr).then(applyEnvironment).catch(error => {
+    console.warn("Could not load railway lighting.", error);
+  });
+  await initialTrain;
+  fallbackElement?.remove();
   time = targetTime;
   lastFrame = performance.now();
   animate(lastFrame);
   renderer.setAnimationLoop(animate);
-  loaderElement?.classList.add("done");
 } catch (error) {
   console.error(error);
-  if (loaderElement) loaderElement.textContent = `[ ${data.lang === "en" ? "Could not load the train" : "車両を読み込めません"} ]`;
+  if (fallbackLabel) fallbackLabel.textContent = `[ ${data.lang === "en" ? "Could not load the train" : "車両を読み込めません"} ]`;
 }
 }

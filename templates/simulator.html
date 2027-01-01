@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/site.css">
-  <link rel="stylesheet" href="/assets/css/simulator.css">
-  <script type="importmap">{"imports":{"three":"/assets/vendor/three/build/three.module.min.js","three/addons/":"/assets/vendor/three/examples/jsm/"}}</script>
+  <link rel="stylesheet" href="%%SITE_CSS_URL%%">
+  <link rel="stylesheet" href="%%SIMULATOR_CSS_URL%%">
+  %%IMPORT_MAP%%
 </head>
 <body class="sim-page">
   <canvas id="sim-canvas" aria-label="%%TITLE%%"></canvas>
@@ -37,6 +37,7 @@
     </div>
   </div>
   <div id="sim-ui"></div>
-  <script type="module" src="/assets/js/sim/main.js"></script>
+  <script id="sim-assets" type="application/json">%%SIMULATOR_ASSETS%%</script>
+  <script type="module" src="%%SIMULATOR_SCRIPT_URL%%"></script>
 </body>
 </html>

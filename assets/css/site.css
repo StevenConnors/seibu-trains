@@ -1065,18 +1065,19 @@ html[lang="ja"] .fleet-copy h2 {
 }
 
 #loader {
-  position: fixed;
-  z-index: 30;
+  position: absolute;
+  z-index: 1;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: start center;
+  padding-top: 80px;
   background: var(--paper);
+  pointer-events: none;
   transition: opacity .75s ease;
 }
 
 #loader.done {
   opacity: 0;
-  pointer-events: none;
 }
 
 @media (max-width: 960px) {
@@ -1864,6 +1865,163 @@ html[lang="ja"] .hero-copy h1 {
 @media (max-width: 700px) {
   html[lang="ja"] .fleet-headline h1,
   html[lang="ja"] .hero-copy h1 {
+    font-size: var(--ja-display-title-size-mobile);
+  }
+}
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  body.train-page {
+    --train-nav-height: calc(62px + env(safe-area-inset-top));
+    --train-stage-height: clamp(280px, 48svh, 52svh);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body.train-page #stage {
+    inset: var(--train-nav-height) 0 auto;
+    height: var(--train-stage-height);
+    background: var(--paper);
+  }
+
+  body.train-page .train-main {
+    position: fixed;
+    z-index: 2;
+    inset: calc(var(--train-nav-height) + var(--train-stage-height)) 0 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    background: var(--paper);
+    pointer-events: auto;
+  }
+
+  body.train-page .progress {
+    position: sticky;
+    z-index: 5;
+    inset: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 10px;
+    height: 32px;
+    padding: 7px calc(19px + env(safe-area-inset-right)) 4px;
+    transform: none;
+    background: var(--paper);
+    font-size: 8px;
+  }
+
+  body.train-page .train-section {
+    min-height: calc(100dvh - var(--train-nav-height) - var(--train-stage-height) - 32px);
+    padding: 13px calc(19px + env(safe-area-inset-right)) 24px calc(19px + env(safe-area-inset-left));
+    pointer-events: auto;
+  }
+
+  body.train-page .train-hero {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  body.train-page .hero-meta {
+    font-size: 8px;
+  }
+
+  body.train-page .hero-meta span:last-child {
+    max-width: 38%;
+    text-align: right;
+  }
+
+  body.train-page .hero-copy {
+    max-width: 100%;
+    margin-top: 7px;
+    padding: 0;
+  }
+
+  body.train-page .hero-copy::before,
+  body.train-page .chapter-card::before,
+  body.train-page .service-card::before,
+  body.train-page .model-card::before,
+  body.train-page .detail-block::before {
+    display: none;
+  }
+
+  body.train-page .hero-copy .eyebrow {
+    margin-bottom: 7px;
+  }
+
+  body.train-page .hero-copy h1 {
+    font-size: clamp(64px, 18vw, 88px);
+  }
+
+  body.train-page .hero-copy--long-title h1 {
+    font-size: clamp(50px, 12.8vw, 66px);
+  }
+
+  body.train-page .hero-dek {
+    max-width: 340px;
+    margin-top: 12px;
+    font-size: clamp(20px, 5.5vw, 24px);
+  }
+
+  body.train-page .hero-instructions {
+    max-width: 280px;
+    margin-top: 12px;
+    font-size: 8px;
+    line-height: 1.55;
+  }
+
+  body.train-page .scroll-link {
+    margin-top: auto;
+    font-size: 9px;
+  }
+
+  body.train-page .chapter,
+  body.train-page .service-section,
+  body.train-page .model-section,
+  body.train-page .detail-section {
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+
+  body.train-page .chapter-card,
+  body.train-page .service-card,
+  body.train-page .model-card {
+    width: 100%;
+    padding-top: 12px;
+  }
+
+  body.train-page .chapter-card h2,
+  body.train-page .service-card h2,
+  body.train-page .model-card h2,
+  body.train-page .detail-block h2 {
+    margin: 11px 0 12px;
+    font-size: clamp(38px, 10.5vw, 48px);
+  }
+
+  body.train-page .body-copy {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  body.train-page .details-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 0;
+    background: none;
+  }
+
+  body.train-page .detail-block h2 {
+    margin-bottom: 15px;
+  }
+}
+
+@media (max-width: 640px) {
+  body.train-page {
+    --train-nav-height: calc(58px + env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  html[lang="ja"] body.train-page .hero-copy h1 {
     font-size: var(--ja-display-title-size-mobile);
   }
 }

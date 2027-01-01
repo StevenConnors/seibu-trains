@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { trackPitch, trackRailOffset } from "./track.js";
 
 const data = JSON.parse(document.getElementById("home-data").textContent);
+const assetManifest = JSON.parse(document.getElementById("asset-manifest").textContent);
 const trains = data.trains;
 const stage = document.getElementById("fleet-stage");
 const visual = document.getElementById("fleet-visual");
@@ -581,7 +582,7 @@ function addGuidewayExtensions(group, length) {
 function loadSceneAssets() {
   if (deferredStarted) return;
   deferredStarted = true;
-  import("three/addons/loaders/RGBELoader.js").then(({ RGBELoader }) => new RGBELoader().loadAsync("/assets/railway.hdr")).then(hdr => {
+  import("three/addons/loaders/RGBELoader.js").then(({ RGBELoader }) => new RGBELoader().loadAsync(assetManifest.railwayHdr)).then(hdr => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     void uploadTexturesWhenIdle([hdr, ballastFade, contactShadowTexture, groundGlowTexture, haloMaterial?.map], () => {
       scene.environment = hdr;

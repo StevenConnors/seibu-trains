@@ -1,3 +1,4 @@
+import { assetUrl } from "../assets.js";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -23,7 +24,7 @@ export const modelInfo = id => MODELS.find(model => model.id === id);
 function loadModel(id) {
   let entry = cache.get(id);
   if (!entry) {
-    entry = { users: 0, promise: loader.loadAsync(`/models/sim/${id}.glb`).then(gltf => {
+    entry = { users: 0, promise: loader.loadAsync(assetUrl(`/models/sim/${id}.glb`)).then(gltf => {
       const meshes = new Map();
       let atlas = null;
       gltf.scene.traverse(node => {
