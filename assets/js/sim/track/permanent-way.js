@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { poseOnEdge } from "../core/network.js";
 import { at, edgeFrame, frameAt, Geo, matrixOf, rgb, seeded, v3 } from "./geo.js";
 
 export const RAIL = 4.95, BASE = -7, TOP = -2.62;

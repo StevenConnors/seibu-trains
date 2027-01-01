@@ -109,7 +109,7 @@ diffuseColor.rgb*=mix(1.-${wear.toFixed(2)},1.+${wear.toFixed(2)},tMacro);
 { float w=max(fwidth(vTie.x),.015),d=vTie.z>.5?.40:.43,x=vTie.x-.5+d*.5;
   float cover=(tPulse(x+w*.5,d)-tPulse(x-w*.5,d))/w;
   float ew=max(fwidth(vTie.y),.03),inside=clamp(vTie.y/ew+.5,0.,1.)*step(.001,abs(vTie.x)+abs(vTie.z));
-  float rust=smoothstep(3.2,0.,abs(abs(vTie.y-${"9."})-4.9))*inside;
+  float rust=smoothstep(3.2,0.,abs(abs(vTie.y-9.)-4.9))*inside;
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.86,.77,.68),rust*.55);
   diffuseColor.rgb=mix(diffuseColor.rgb,vTie.z>.5?uCrete:uWood,clamp(cover,0.,1.)*inside); }`);
     };
@@ -149,14 +149,14 @@ float streak=tNoise(vec2(vW.x+vW.z,vW.x-vW.z)*vec2(.35,.5)); diffuseColor.rgb*=.
 
   const stoneChip = own(new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: .95, flatShading: true }));
 
-  const wire = own(new THREE.MeshBasicMaterial({ color: 0x2b2d2c, transparent: true, side: THREE.DoubleSide }));
+  const wire = own(new THREE.MeshBasicMaterial({ color: 0x3d3c38, transparent: true, side: THREE.DoubleSide }));
   wire.onBeforeCompile = shader => {
     shader.uniforms.uHeight = uniforms.uHeight;
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aRun; varying float vAlpha; uniform float uHeight;")
       .replace("#include <project_vertex>", `vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);
 vec3 along=normalize(mat3(modelViewMatrix)*aRun.xyz), across=normalize(cross(along,normalize(mvPosition.xyz)));
-float px=-2.*mvPosition.z/(projectionMatrix[1][1]*uHeight), wide=max(abs(aRun.w),px*.55);
-vAlpha=min(1.,abs(aRun.w)/wide*1.25); mvPosition.xyz+=across*sign(aRun.w)*wide; gl_Position=projectionMatrix*mvPosition;`);
+float px=-2.*mvPosition.z/(projectionMatrix[1][1]*uHeight), wide=max(abs(aRun.w),px*.8);
+vAlpha=min(1.,abs(aRun.w)/wide*1.5); mvPosition.xyz+=across*sign(aRun.w)*wide; gl_Position=projectionMatrix*mvPosition;`);
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vAlpha;")
       .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a*=vAlpha;");
   };

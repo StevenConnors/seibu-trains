@@ -93,8 +93,8 @@ if(wKind==0){lit*=step(h3,.72);lit=max(lit,step(.6,h2)*smoothstep(5.3+h1,5.4+h1,
 if(wKind==4)lit*=step(h3,.3);
 if(wKind==1)lit=max(lit*step(h1,.85),.28*step(.4,h1)*smoothstep(8.,8.5,uHour)*(1.-uNight));
 if(wKind==2||wKind==3)lit=max(lit,.5*smoothstep(6.,7.,uHour)*(1.-uNight));
-vec3 lampC=wKind==0?mix(vec3(1.,.66,.34),vec3(1.,.86,.66),h2):wKind==2?vec3(1.,.93,.8):mix(vec3(1.,.9,.76),vec3(.9,.97,1.),step(.35,h1));
-vec3 room3=inside*lit*lampC*(wKind==2?1.0:wKind==0?.62:.56)*mix(.7,1.15,h3)*mix(1.,.72,fabric*step(float(wKind),.5));
+vec3 lampC=wKind==0?(h2<.45?vec3(1.,.6,.28):h2<.8?vec3(1.,.77,.5):vec3(.96,.95,.88)):wKind==2?vec3(1.,.93,.8):(h1<.45?vec3(1.,.84,.62):h1<.8?vec3(1.,.95,.86):vec3(.86,.95,1.));
+vec3 room3=inside*lit*lampC*(wKind==2?1.0:wKind==0?.58:.44)*mix(.45,1.15,fract(wSeed*57.1))*mix(1.,.62,fabric);
 diffuseColor.rgb=inside*mix(.16,.5,fabric)*toLinear(vColor.rgb);`;
 
 function patch(material, uniforms, { color, glass }) {

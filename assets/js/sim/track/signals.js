@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RailPath, poseOnEdge } from "../core/network.js";
-import { at, edgeFrame, frameAt, rgb, v3 } from "./geo.js";
+import { at, frameAt, rgb, v3 } from "./geo.js";
 
 // Follows each running train round its route to learn the usual direction of every
 // edge, then places a signal at the entry to straight blocks about 600 mm apart.
