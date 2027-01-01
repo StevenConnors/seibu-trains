@@ -104,7 +104,7 @@ document.documentElement.dataset.simReady = "true";
 if (!capture) {
   let last = performance.now();
   renderer.setAnimationLoop(now => {
-    const dt = Math.min((now - last) / 1000, .05);
+    const dt = Math.min(Math.max(now - last, 0) / 1000, .05);
     last = now;
     if (app.loading) return;
     app.step(app.paused ? 0 : dt * app.rate);
