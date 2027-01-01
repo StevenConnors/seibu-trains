@@ -35,9 +35,12 @@ main.chains = [
     id: "yard-lead", start: { from: "beforeYard.out", dy: 16.5 },
     pieces: [{ p: "20-202", tag: "y1", exit: "through" }],
   },
+  // Plain single track beside the first yard curve, which a double roadbed would overlap.
+  { id: "back-up", start: { from: "y1.through" }, pieces: ["20-040"] },
+  { id: "back-down", start: { from: "beforeYard.out", dx: 186, dy: -16.5 }, pieces: ["20-040"] },
   {
-    id: "back", start: { from: "beforeYard.out", dx: 186 },
-    pieces: [{ p: "20-043", tag: "feed" }, ...many(4, "20-004"), "20-012", ...main180],
+    id: "back", start: { from: "beforeYard.out", dx: 248 },
+    pieces: [...many(4, "20-004"), "20-023", { p: "20-043", tag: "feed" }, ...main180],
   },
   {
     id: "yard-1", start: { from: "y1.diverge" },
@@ -85,3 +88,19 @@ LAYOUTS["one-tatami"] = {
     { id: "t3", model: "2000", at: { chain: "viaduct", piece: 1, route: "main" }, direction: 1, speed: 0.4 },
   ],
 };
+
+// Station, buildings, vehicles and figures, as Kato item numbers and packs to buy.
+const list = text => text.trim().split(/\s+/).map(entry => {
+  const [item, quantity = "1"] = entry.split("*");
+  return { item, quantity: Number(quantity) };
+});
+main.structures = list(`
+  23-170 23-122 23-300 23-315
+  23-437C 23-436C 23-433A 23-431A 23-435A 23-408A 23-408B 23-406
+  23-402A 23-402D 23-403A 23-404A 23-405A 23-405D
+  23-506 23-505 24-204 24-207
+`);
+LAYOUTS["one-tatami"].structures = list(`
+  23-408A 23-408B 23-454 23-406 23-402A 23-402D 23-403A 23-403D 23-404A 23-405A
+  23-505 24-212
+`);
