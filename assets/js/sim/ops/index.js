@@ -440,7 +440,7 @@ const dark = hour < 6.5 || hour > 17, lead = train.parked ? "off" : "head", trai
     train.consist.setLights?.({ front: train.reversed ? trail : lead, rear: train.reversed ? lead : trail, interior: train.parked ? 0 : dark ? 1 : .35 });
   }
 
-  // track.signals entries carry a position ({ x, y } plan, or edge) and heading.
+  // track.signals entries carry { edgeId, direction }.
   function updateSignals() {
     const track = ctx.sim?.track;
     if (!track?.setSignal || !track.signals) return;
@@ -448,12 +448,12 @@ const dark = hour < 6.5 || hour > 17, lead = train.parked ? "off" : "head", trai
     for (const entry of signalMap) {
       if (!entry.at) continue;
       const aspect = ops.aspect(entry.at.edge, entry.at.direction);
-      if (aspect !== entry.last) { entry.last = aspect; track.setSignal(entry.signal.id ?? entry.signal, aspect); }
+      if (aspect !== entry.last) { entry.last = aspect; track.setSignal(entry.signal.edgeId, { G: "green", Y: "yellow", R: "red" }[aspect]); }
     }
   }
   function locate(signal) {
-    if (signal.edge !== undefined) return { edge: typeof signal.edge === "number" ? network.edges[signal.edge] : signal.edge, direction: signal.direction ?? 1 };
-    return null;
+    const edge = network.edges[signal.edgeId];
+    return edge ? { edge, direction: signal.direction ?? 1 } : null;
   }
 }
 

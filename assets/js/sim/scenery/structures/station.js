@@ -39,7 +39,7 @@ export function buildPlatform(k, length) {
   }
   // patched asphalt, drains and boarding marks
   for (let i = 0; i < 16; i++) { const x = r.range(-L + 20, L - 30), w = r.range(5, 20), s = r.pick([1, -1]); if (Math.abs(x + 15) > 75) k.plane([x, TOP + .12, s * 7 + 3], [w, 0, 0], [0, 0, -r.range(2, 6)], { color: 0x6f7172, pattern: P.asphalt, rough: .95, glow: lit(x) ? .6 : .1 }); }
-  for (const s of [1, -1]) for (let x = -330; x <= 335; x += 133) for (const o of [20, 53, 87, 120]) if (x + o < L - 6) {
+  for (const s of [1, -1]) for (let x = -330; x <= 335; x += 133) for (const o of [20, 53, 87, 120]) if (x + o < L - 6 && x + o - 133 > 6 - L) {
     for (const q of [-4.4, 4]) k.box(x + o + q - 133, TOP, s > 0 ? 16 : -18.4, .4, .13, 2.4, { color: 0xeeece4, rough: .7, glow: .4 });
   }
   // end ramps, fences and staff steps
@@ -47,8 +47,8 @@ export function buildPlatform(k, length) {
     k.push(0, 0, 0, e > 0 ? 0 : 180);
     k.plane([L, -7, 21], [0, 0, -42], [0, TOP + 7, 0], side);
     k.railing([L - 1, TOP, 12], [L - 1, TOP, -12], 7.2, { color: 0xe2e2dc, rough: .4 }, { gap: 4, rails: 3 });
-    for (let i = 0; i < 7; i++) k.box(L, -7, -14.5, 12 - i * 1.7, 2 * (i + 1), 5, { color: 0xaeaba1, rough: .9, grime: .9 });
-    k.railing([L + .5, 6.5, -9.2], [L + 11.5, -4.5, -9.2], 6, STEEL, { gap: 6 });
+    for (let i = 0; i < 7; i++) k.box(L, -7, -18.5, 12 - i * 1.7, 2 * (i + 1), 5, { color: 0xaeaba1, rough: .9, grime: .9 });
+    k.railing([L + .5, 6.5, -13.2], [L + 11.5, -4.5, -13.2], 6, STEEL, { gap: 6 });
     k.push(L - 2, TOP + 7.4, 0, 90).decal("name", [-6, 2, .4], [12, 0, 0], [0, 4.5, 0], .9); k.pop();
     k.pop();
   }
