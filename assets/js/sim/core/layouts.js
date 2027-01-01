@@ -91,17 +91,19 @@ LAYOUTS["one-tatami"] = {
 };
 
 // Station, buildings, vehicles and figures, as Kato item numbers and packs to buy.
+// Building counts match itemsUsed() in scenery/structures/index.js.
 const list = text => text.trim().split(/\s+/).map(entry => {
   const [item, quantity = "1"] = entry.split("*");
   return { item, quantity: Number(quantity) };
 });
 main.structures = list(`
-  23-170 23-122 23-300 23-315
-  23-437C 23-436C 23-433A 23-431A 23-435A 23-408A 23-408B 23-406
-  23-402A 23-402D 23-403A 23-404A 23-405A 23-405D
+  23-170 23-122 23-300*2 23-315*3
+  23-437C*2 23-436C*4 23-433A 23-431A*8 23-435A*16 23-408A*8 23-408B*8 23-406
+  23-402A*2 23-402D*2 23-403A*8 23-403D*3 23-404A*7 23-405A*3 23-405D*2
   23-506 23-505 24-204 24-207
 `);
 LAYOUTS["one-tatami"].structures = list(`
-  23-408A 23-408B 23-454 23-406 23-402A 23-402D 23-403A 23-403D 23-404A 23-405A
+  23-437C 23-436C*2 23-431A*2 23-435A*8 23-408A*6 23-408B*5 23-454*2 23-406
+  23-402A 23-402D 23-403A*5 23-403D*2 23-404A*5 23-405A*2 23-405D*2
   23-505 24-212
 `);
