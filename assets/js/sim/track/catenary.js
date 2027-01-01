@@ -13,13 +13,17 @@ export function planMasts(network, site) {
   const overhead = network.edges.filter(e => e.piece.z > 20).flatMap(e => e.points);
   const order = [...network.pieces].filter(p => p.def.deck !== "truss" && p.def.kind !== "turnout").sort((a, b) => b.def.tracks - a.def.tracks || a.index - b.index);
   for (const piece of network.pieces.filter(p => p.def.deck === "truss")) for (const edge of piece.edges) supports.get(edge).push(24, edge.length - 24);
-  const covered = (x, y, z, d) => masts.some(m => Math.abs(m.z - z) < 5 && m.hits.some(h => Math.hypot(h.x - x, h.y - y) < d));
+  // Is this very track already held up nearby? Parallel neighbours do not count.
+  const covered = ({ x, y, h: heading }, z, d) => masts.some(m => Math.abs(m.z - z) < 5 && m.hits.some(h => {
+    const a = heading * Math.PI / 180, dx = h.x - x, dy = h.y - y;
+    return Math.hypot(dx, dy) < d && Math.abs(-Math.sin(a) * dx + Math.cos(a) * dy) < 20;
+  }));
   for (const piece of order) {
     const length = piece.edges[0].length, elevated = piece.def.deck === "viaduct", n = length < 120 ? 0 : piece.def.kind === "widening" ? 2 : 1;
     stationLoop: for (let i = 0; i < n; i++) for (const nudge of [0, 16, -16, 32, -32, 48, -48, 64, -64, 80, -80, 96, -96]) {
       const t = (i + .5) / n + nudge / length; if (t < .03 || t > .97) continue;
       const f = pieceFrame(piece, t), me = poseOnEdge(piece.edges[0], piece.edges[0].length * t);
-      if (covered(me.x, me.y, piece.z, nudge ? 70 : 118)) continue stationLoop;
+      if (covered(me, piece.z, nudge ? 70 : 118)) continue stationLoop;
       if (!elevated && overhead.some(p => Math.hypot(p.x - f.p.x, p.y + f.p.z) < 62)) continue;
       const hits = [];
       for (const edge of network.edges) {
@@ -28,15 +32,16 @@ export function planMasts(network, site) {
           const a = edge.points[k - 1], b = edge.points[k], da = v3(a.x, 0, -a.y).sub(f.p).setY(0), db = v3(b.x, 0, -b.y).sub(f.p).setY(0), u = da.dot(f.t), v = db.dot(f.t);
           if (u > 0 === v > 0 || angleGap(a.h, me.h) > 20) continue;
           const w = u / (u - v), lat = da.dot(f.l) * (1 - w) + db.dot(f.l) * w;
-          if (Math.abs(lat) < 230) hits.push({ edge, s: a.s + (b.s - a.s) * w, lat, x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w });
+          if (Math.abs(lat) < 230) hits.push({ edge, s: a.s + (b.s - a.s) * w, lat, h: a.h, x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w });
         }
       }
       hits.sort((a, b) => a.lat - b.lat);
       let lo = hits.findIndex(h => h.edge === piece.edges.at(-1)), hi = hits.findIndex(h => h.edge === piece.edges[0]);
       if (lo < 0 || hi < 0) continue; if (lo > hi) [lo, hi] = [hi, lo];
       const off = elevated ? wallOf(piece.def) + 1.7 : 15.2;
-      while (lo > 0 && hits[lo].lat - hits[lo - 1].lat < (piece.def.tracks < 2 ? 70 : off + 14)) lo--;
-      while (hi < hits.length - 1 && hits[hi + 1].lat - hits[hi].lat < (piece.def.tracks < 2 ? 70 : off + 14)) hi++;
+      const joins = (next, gap) => gap < off + 13.4 || piece.def.tracks < 2 && next.edge.piece.def.tracks < 2 && gap < 70 && !covered(next, piece.z, 118);
+      while (lo > 0 && joins(hits[lo - 1], hits[lo].lat - hits[lo - 1].lat)) lo--;
+      while (hi < hits.length - 1 && joins(hits[hi + 1], hits[hi + 1].lat - hits[hi].lat)) hi++;
       const mine = hits.slice(lo, hi + 1), right = mine[0].lat - off, left = mine.at(-1).lat + off;
       const blocked = [left, right].some(lat => { const p = at(f, lat, 0); return !elevated && (site?.roads ?? []).some(r => r.points.slice(1).some((b, k) => between(p.x, -p.z, r.points[k], b) < r.width / 2 + 4)); });
       if (blocked || left - right > 185) continue;

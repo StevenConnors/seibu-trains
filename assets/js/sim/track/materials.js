@@ -24,25 +24,25 @@ function normalCanvas(height, N, strength) {
 // Crushed stone: overlapping faceted domes stamped into one height field.
 function ballast(N, size) {
   const random = seeded(9021), height = new Float32Array(N * N), id = new Uint16Array(N * N);
-  const px = N / size, tones = [[0, 0, 0]], count = Math.round(size * size * 10);
+  const px = N / size, tones = [[104, 103, 100]], count = Math.round(size * size * 15);
   for (let n = 1; n <= count; n++) {
-    const r = (.2 + .2 * random() ** 1.5) * px, cx = random() * N, cy = random() * N, turn = random() * 6.3, squash = .6 + random() * .4;
+    const r = (.16 + .17 * random() ** 1.5) * px, cx = random() * N, cy = random() * N, turn = random() * 6.3, squash = .6 + random() * .4;
     const base = random() * .32, tx = (random() - .5) * .7, ty = (random() - .5) * .7, sides = 5 + (random() * 3 | 0), c = Math.cos(turn), s = Math.sin(turn);
-    const pick = random(), tone = pick < .07 ? 186 + random() * 26 : pick < .17 ? 84 + random() * 22 : 128 + random() * 34, warm = (random() - .5) * 7;
+    const pick = random(), tone = pick < .07 ? 168 + random() * 24 : pick < .2 ? 78 + random() * 20 : 116 + random() * 32, warm = (random() - .5) * 7;
     tones.push([tone + warm, tone + warm * .25 + .5, tone - warm + 1]);
     for (let y = Math.floor(-r); y <= r; y++) for (let x = Math.floor(-r); x <= r; x++) {
       const a = (c * x + s * y) / r, b = (-s * x + c * y) / r / squash;
       const q = Math.atan2(b, a), edge = Math.cos(((q * sides / 6.2832) % 1 + 1.5) % 1 * 6.2832 / sides - 3.1416 / sides);
       const d = Math.hypot(a, b) * edge / .86;
       if (d >= 1) continue;
-      const h = base + Math.min(.52, (1 - d * d) * .72) + (a * tx + b * ty) * .32;
+      const h = base + Math.min(.34, (1 - d * d) * .8) + (a * tx + b * ty) * .5;
       const i = ((cy + y | 0) + N) % N * N + ((cx + x | 0) + N) % N;
       if (h > height[i]) { height[i] = h; id[i] = n; }
     }
   }
   const color = blank(N), g = color.getContext("2d"), image = g.createImageData(N, N), d = image.data;
   for (let i = 0; i < N * N; i++) {
-    const shade = .5 + .5 * Math.min(1, Math.max(0, height[i] - .08) / .55), t = tones[id[i]], grain = (random() - .5) * 12;
+    const shade = .6 + .4 * Math.min(1, Math.max(0, height[i] - .08) / .55), t = tones[id[i]], grain = (random() - .5) * 12;
     for (let k = 0; k < 3; k++) d[i * 4 + k] = (t[k] + grain) * shade;
     d[i * 4 + 3] = 255;
   }
@@ -143,7 +143,7 @@ float streak=tNoise(vec2(vW.x+vW.z,vW.x-vW.z)*vec2(.35,.5)); diffuseColor.rgb*=.
   const skin = canvasTexture(sleeperSkin(), true, 1);
   const sleeper = own(new THREE.MeshStandardMaterial({ map: skin, vertexColors: true, roughness: .86 }));
   const solid = own(new THREE.MeshStandardMaterial({ map: concreteMap, normalMap: concreteNormal, normalScale: new THREE.Vector2(.6, .6), vertexColors: true, roughness: .9 }));
-  const silver = own(new THREE.MeshStandardMaterial({ map: concreteMap, vertexColors: true, metalness: .5, roughness: .42 }));
+  const silver = own(new THREE.MeshStandardMaterial({ normalMap: concreteNormal, normalScale: new THREE.Vector2(.14, .14), vertexColors: true, metalness: .5, roughness: .4 }));
   const plastic = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .58 }));
   const metal = own(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .5 }));
 
