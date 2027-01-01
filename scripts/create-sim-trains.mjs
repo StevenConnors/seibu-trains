@@ -27,9 +27,9 @@ const PAINTED = /apron|skirt|silver|nose|white|pearl|paint|shell|brushed|stainle
 const SIGN = /^(destination|display|sideSign|information)$/;
 // Errors in metres at full size. Near is for a lens a few centimetres away.
 const LEVELS = {
-  near: { exterior: .005, rooftop: .004, interior: .03, under: .01, bogie: .006, wheel: .0018, budget: 24000, bogieBudget: 4800 },
-  mid: { exterior: .016, rooftop: .01, interior: .09, under: .035, bogie: .02, wheel: .008, budget: 8500, bogieBudget: 1100 },
-  far: { exterior: .04, rooftop: .022, interior: Infinity, under: .08, bogie: .07, wheel: .03, budget: 2600, bogieBudget: 300 },
+  near: { exterior: .005, rooftop: .004, interior: .03, under: .01, bogie: .006, wheel: .0018, budget: 22500, bogieBudget: 4800 },
+  mid: { exterior: .016, rooftop: .01, interior: .09, under: .035, bogie: .02, wheel: .02, budget: 8000, bogieBudget: 1100 },
+  far: { exterior: .04, rooftop: .022, interior: Infinity, under: .08, bogie: .07, wheel: .12, budget: 2600, bogieBudget: 300 },
 };
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
@@ -322,7 +322,7 @@ async function convert(id) {
       const { box } = piece.soup, name = piece.name, x = middle(box, 0);
       const atCab = cabs.some(cab => Math.abs(x - cab) < 2.4), nearCab = cabs.some(cab => Math.abs(x - cab) < 2.3);
       const glass = piece.material.getAlphaMode() === "BLEND";
-      piece.zone = box.max[1] < 1.15 ? "under" : box.min[1] > 3.75 && Math.max(box.max[1] - box.min[1], box.max[0] - box.min[0]) > .45 && !/roof|hvac|silver/i.test(name) && piece.soup.index.length < 9000 ? "rooftop" : "exterior";
+      piece.zone = box.max[1] < 1.15 ? "under" : box.min[1] > 3.75 && Math.max(box.max[1] - box.min[1], box.max[0] - box.min[0]) > .9 && !/roof|hvac|silver/i.test(name) && piece.soup.index.length < 9000 ? "rooftop" : "exterior";
       // Door leaves sit inside the body line but are still the outside of the train.
       const tall = box.max[1] - box.min[1];
       const leaf = box.max[0] - box.min[0] < 2.5 && Math.abs(middle(box, 2)) > half - .3 && (tall > 1.4 || (tall < .2 && box.min[1] < 1.35));
