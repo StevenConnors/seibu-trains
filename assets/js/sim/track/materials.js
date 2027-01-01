@@ -147,6 +147,8 @@ float streak=tNoise(vec2(vW.x+vW.z,vW.x-vW.z)*vec2(.35,.5)); diffuseColor.rgb*=.
   const plastic = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .58 }));
   const metal = own(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .5 }));
 
+  const stoneChip = own(new THREE.MeshStandardMaterial({ color: 0xfffdf8, roughness: .95, flatShading: true }));
+
   const wire = own(new THREE.MeshBasicMaterial({ color: 0x2b2d2c, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   wire.onBeforeCompile = shader => {
     shader.uniforms.uHeight = uniforms.uHeight;
@@ -159,6 +161,6 @@ vAlpha=min(1.,abs(aRun.w)/wide*1.25); mvPosition.xyz+=across*sign(aRun.w)*wide; 
       .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a*=vAlpha;");
   };
   const lamp = own(new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  return { bed, deck, rail, sleeper, solid, silver, plastic, metal, wire, lamp, uniforms,
+  return { bed, stone: stoneChip, deck, rail, sleeper, solid, silver, plastic, metal, wire, lamp, uniforms,
     dispose() { for (const m of owned) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } } };
 }

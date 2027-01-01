@@ -113,6 +113,24 @@ export function groundBed(geo, piece, seed) {
   bedRows(geo, rows, { vOffset: random() * 30 });
 }
 
+// Loose relief along both shoulders, so the edge of the bed is stones and not a line.
+export function collectStones(piece, add) {
+  const random = seeded(piece.index * 53 + 29), turn = new THREE.Quaternion(), axis = v3(), size = v3();
+  const outer = piece.edges.slice(0, 2);
+  for (const edge of outer) for (const side of [-1, 1]) {
+    if (outer.length > 1) {
+      const other = outer.find(e => e !== edge), a = edgeFrame(edge, edge.length / 2), b = edgeFrame(other, other.length / 2);
+      if (b.p.clone().sub(a.p).dot(a.l) * side > 0) continue;
+    }
+    for (let s = .8; s < edge.length - .8; s += .2 + random() * .5) {
+      const f = edgeFrame(edge, s), t = random(), r = .24 + .24 * random() ** 2, lat = 9.9 + 2.5 * t, slope = t < .3 ? -.9 * t : -.27 - 4.1 * (t - .3) / .7;
+      const p = at(f, side * lat, TOP + slope + r * .12);
+      axis.set(random() - .5, random() - .5, random() - .5).normalize(); turn.setFromAxisAngle(axis, random() * 6.3); size.set(r, r * (.6 + random() * .4), r * (.75 + random() * .25));
+      const pick = random(); add("stone", new THREE.Matrix4().compose(p, turn, size), pick < .08 ? .62 : pick < .2 ? .11 : .2 + random() * .16);
+    }
+  }
+}
+
 // Sleepers, grouped in cells so near cells get full detail and far ones none.
 export function collectTies(piece, add) {
   const { def } = piece, kind = tieKind(def), n = tieCount(piece), random = seeded(piece.index * 31 + 7);
@@ -138,9 +156,10 @@ export function tieGeometry(kind, detail) {
       g.quad(P(-a, top - chamfer, s * half), P(a, top - chamfer, s * half), P(a, base, s * half), P(-a, base, s * half), nz, uv);
     }
   };
-  if (kind === "wood") body(9.2, 2.15, -2.03, .16, wood, .02);
+  if (kind === "wood" || kind === "timber") body(9.2, 2.15, -2.03, .16, wood, .02);
   if (kind === "concrete") body(8.35, 1.8, -2.03, .22, crete, .53);
   if (kind === "slab") for (const r of [-RAIL, RAIL]) { g.color = crete.map(c => c * .86); g.box(f, [0, -2.35, r], [1.9, .62, 3.3], "b"); }
+  if (kind === "timber") return g.build();
   if (detail) for (const r of [-RAIL, RAIL]) {
     g.color = steel; if (kind === "wood") g.box(f, [0, -1.985, r], [1.5, .1, 2.9], "b");
     for (const s of [-1, 1]) {
@@ -151,6 +170,13 @@ export function tieGeometry(kind, detail) {
       }
     }
   }
+  return g.build();
+}
+
+// Outer half of a sleeper plate with its spikes, for turnout stock rails.
+export function clipGeometry() {
+  const g = new Geo(), f = frameAt({ x: 0, y: 0 }); g.color = rgb(0x4a4038);
+  g.box(f, [0, -1.985, -.95], [1.5, .1, 1], "b"); for (const q of [-.42, .42]) g.box(f, [q, -1.74, -.98], [.3, .42, .34], "b");
   return g.build();
 }
 
@@ -202,6 +228,8 @@ export function buildTurnout(piece, out, materials) {
     if (y < 17.6) out.tie("timber", scaled(L * t, y / 2, a * 90 / Math.PI * .6, 9.2 + y / 2), .95 + random() * .1);
     else { out.tie("timber", scaled(L * t, 0, 0, 9.2), 1); out.tie("timber", scaled(R * Math.sin(a), y, a * 180 / Math.PI, 9.2), 1); }
   }
+
+  for (let i = 0; i < n; i++) for (const [path, span, s] of [[line(-RAIL), L, -1], [curve(RAIL), arcLength, 1]]) out.tie("clip", matrixOf(path(span * (i + .5) / n)).multiply(new THREE.Matrix4().makeScale(1, 1, -s * side)), 1);
 
   // stock rails
   railAlong(rail, run(line(-RAIL), g, L - g, 400));
@@ -322,7 +350,8 @@ export function buildFeeder(piece, out) {
   plastic.color = rgb(0x303234); plastic.box(f0, [0, -5.7, outward * 12.6], [7, 2.3, 2.2], "b");
   [[-.55, 0x2c5fae], [.55, 0xe4e4df]].forEach(([x, color]) => {
     plastic.color = rgb(color);
-    const pts = [[13, -6], [15.5, -6.2], [18, -6.45 + x * .2], [20.5, -6.9], [22, -8.5]].map(([lat, up], i) => at(f0, outward * lat, up, x * (1 + i * .25) + i * i * .25));
-    plastic.tube(pts, .48, 6);
+    const knots = [[13, -5.7, 0], [16, -6, .3], [19, -6.35, 1.6], [21.5, -6.5, 4.4], [23, -6.6, 8.5], [24.4, -6.9, 13], [26, -8.6, 17]];
+    const pts = new THREE.CatmullRomCurve3(knots.map(([lat, up, run], i) => at(f0, outward * (lat + (x < 0 ? .5 : 0) * i * .35), up, x * (1 + i * .12) + run))).getPoints(26);
+    plastic.tube(pts, .42, 7);
   });
 }

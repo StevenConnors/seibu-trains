@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { SITES } from "../scenery/sites.js";
 import { Geo, edgeFrame, matrixOf, v3 } from "./geo.js";
 import { createMaterials } from "./materials.js";
-import { buildBumper, buildFeeder, buildTurnout, collectTies, extended, groundBed, joinerGeometry, RAIL, straightRails, tieGeometry } from "./permanent-way.js";
+import { buildBumper, buildFeeder, buildTurnout, clipGeometry, collectStones, collectTies, extended, groundBed, joinerGeometry, RAIL, straightRails, tieGeometry } from "./permanent-way.js";
 import { buildGirders, buildPier, buildTruss, buildViaduct, planPiers } from "./elevated.js";
 import { buildMast, buildWires, planMasts } from "./catenary.js";
 import { buildSignals, planSignals } from "./signals.js";
@@ -26,11 +26,11 @@ export async function createTrack(ctx, network) {
     if (!cells.has(key)) cells.set(key, { kind, items: [] });
     cells.get(key).items.push({ matrix, shade });
   };
-  out.tie = (kind, matrix, shade) => place("wood", matrix, shade);
+  out.tie = (kind, matrix, shade) => place(kind, matrix, shade);
   const turnouts = [], lamps = [];
   for (const source of network.pieces) {
     const { def } = source, piece = def.bumper ? extended(source) : source;
-    if (def.kind === "turnout") { turnouts.push(buildTurnout(piece, out, materials)); continue; }
+    if (def.kind === "turnout") { turnouts.push(buildTurnout(piece, out, materials)); collectStones(piece, place); continue; }
     for (const edge of piece.edges) straightRails(out.rail, edge, def.kind === "straight");
     collectTies(piece, place);
     if (def.deck === "ground") {
@@ -40,6 +40,7 @@ export async function createTrack(ctx, network) {
     else if (def.deck === "truss") buildTruss(piece, out);
     else if (def.deck === "viaduct") buildViaduct(piece, out);
     else buildGirders(piece, out);
+    if (def.deck === "ground" && def.kind !== "crossing") collectStones(piece, place);
     if (def.bumper) buildBumper(piece, out, lamps);
     if (def.feeder) buildFeeder(piece, out);
   }
@@ -70,10 +71,11 @@ export async function createTrack(ctx, network) {
     group.add(mesh);
   }
 
-  const shapes = { joiner: [joinerGeometry()] };
+  const shapes = { joiner: [joinerGeometry()], timber: [tieGeometry("timber")], clip: [clipGeometry()], stone: [new THREE.IcosahedronGeometry(1, 0)] };
+  const surface = { joiner: materials.plastic, stone: materials.stone };
   for (const kind of ["wood", "concrete", "slab"]) shapes[kind] = [tieGeometry(kind, true), tieGeometry(kind, false)];
   const chunks = [...cells.values()].map(({ kind, items }) => {
-    const mesh = new THREE.InstancedMesh(shapes[kind][0], kind === "joiner" ? materials.plastic : materials.sleeper, items.length), tint = new THREE.Color();
+    const mesh = new THREE.InstancedMesh(shapes[kind][0], surface[kind] ?? materials.sleeper, items.length), tint = new THREE.Color();
     items.forEach(({ matrix, shade }, i) => { mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, tint.setScalar(shade)); });
     mesh.computeBoundingSphere(); mesh.receiveShadow = true; mesh.name = `track-${kind}`; group.add(mesh);
     return { mesh, kind, sphere: mesh.boundingSphere };
@@ -91,8 +93,8 @@ export async function createTrack(ctx, network) {
       ctx.camera.getWorldPosition(eye);
       for (const { mesh, kind, sphere } of chunks) {
         const px = scale / Math.max(20, eye.distanceTo(sphere.center) - sphere.radius);
-        mesh.visible = px > (kind === "joiner" ? 2.2 : 1.35);
-        if (mesh.visible && kind !== "joiner") mesh.geometry = shapes[kind][px > 3.2 ? 0 : 1];
+        mesh.visible = px > ({ joiner: 2.2, clip: 2.6, stone: 3.6 }[kind] ?? 1.35);
+        if (mesh.visible && shapes[kind].length > 1) mesh.geometry = shapes[kind][px > 3.2 ? 0 : 1];
       }
       for (const turnout of turnouts) turnout.update(dt, state?.switches);
     },
