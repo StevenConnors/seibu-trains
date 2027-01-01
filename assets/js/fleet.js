@@ -155,6 +155,7 @@ let haloMaterial;
 let sleeperMaterial;
 let railMaterial;
 let focusIndex = 0;
+let displayedFocusIndex = 0;
 let targetIndex = 0;
 let cameraIndex = 0;
 let cameraVelocity = 0;
@@ -176,6 +177,7 @@ const failedModelLoads = new Set();
 const requestedFocus = Number(params.get("focus"));
 if (Number.isInteger(requestedFocus) && requestedFocus >= 1 && requestedFocus <= trains.length) {
   focusIndex = requestedFocus - 1;
+  displayedFocusIndex = focusIndex;
   targetIndex = focusIndex;
   cameraIndex = focusIndex;
 }
@@ -250,7 +252,7 @@ function updateLighting() {
   if (sleeperMaterial) sleeperMaterial.color.copy(sleeperDayColor).lerp(sleeperNightColor, nightMix);
   if (railMaterial) railMaterial.color.copy(railDayColor).lerp(railNightColor, nightMix);
   for (let index = 0; index < trains.length; index++) {
-    if (headlampPoolMaterials[index]) headlampPoolMaterials[index].opacity = index === focusIndex ? nightMix * .2 : 0;
+    if (headlampPoolMaterials[index]) headlampPoolMaterials[index].opacity = index === displayedFocusIndex ? nightMix * .2 : 0;
     for (const material of windowSpillMaterials[index]) material.opacity = nightMix * .045;
   }
   for (const records of materialRecords) for (const record of records) applyMaterialRecord(record);
@@ -481,22 +483,13 @@ function buildTracks() {
 function loadSceneAssets() {
   if (deferredStarted) return;
   deferredStarted = true;
-  import("three/addons/loaders/RGBELoader.js").then(({ RGBELoader }) => Promise.all([
-    new RGBELoader().loadAsync("/assets/railway.hdr"),
-    new THREE.TextureLoader().loadAsync("/assets/ballast.webp"),
-  ])).then(([hdr, gravel]) => {
+  import("three/addons/loaders/RGBELoader.js").then(({ RGBELoader }) => new RGBELoader().loadAsync("/assets/railway.hdr")).then(hdr => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
-    gravel.wrapS = gravel.wrapT = THREE.RepeatWrapping;
-    gravel.colorSpace = THREE.SRGBColorSpace;
-    gravel.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-    gravel.repeat.set(ballastLength / 12, ballastWidth / 4);
-    void uploadTexturesWhenIdle([hdr, gravel, ballastFade, contactShadowTexture, groundGlowTexture, haloMaterial?.map], () => {
-      ballastMaterial.map = gravel;
-      ballastMaterial.needsUpdate = true;
+    void uploadTexturesWhenIdle([hdr, ballastFade, contactShadowTexture, groundGlowTexture, haloMaterial?.map], () => {
       scene.environment = hdr;
       scheduleRender();
     });
-  }).catch(error => console.error("Could not load railway lighting or ballast.", error));
+    }).catch(error => console.error("Could not load railway lighting.", error));
 }
 
 function uploadTexturesWhenIdle(textures, onComplete = () => {}) {
@@ -561,7 +554,7 @@ function recordMaterialLighting(model, index) {
       records.push({
         material,
         name: material.name.toLowerCase(),
-        focused: index === focusIndex,
+        focused: index === displayedFocusIndex,
         baseColor: material.color?.clone(),
         baseOpacity: material.opacity,
         baseTransparent: material.transparent,
@@ -587,7 +580,7 @@ function setModelFocus(index, focused) {
 
 function loadModel(index) {
   if (modelLoads.has(index)) {
-    if (focusIndex === index && !modelMeshes[index].length) {
+    if (displayedFocusIndex === index && !modelMeshes[index].length) {
       loading.textContent = `[ ${data.lang === "en" ? "LOADING" : "読込中"} ${String(index + 1).padStart(2, "0")} / ${String(trains.length).padStart(2, "0")} ]`;
     }
     return modelLoads.get(index);
@@ -719,12 +712,12 @@ function loadModel(index) {
       imageBitmapMs: Math.round(imageBitmapStats.totalMs - imageMsAtStart),
     });
     document.documentElement.dataset.heroLoadTimeline = JSON.stringify(loadTimeline);
-    if (!firstModelRendered && index === focusIndex) {
+    if (!firstModelRendered && index === displayedFocusIndex) {
       firstModelRendered = true;
       posterLayer.classList.add("is-loaded");
       document.documentElement.dataset.fleetLoadPhase = "first-model-ready";
     }
-    if (focusIndex === index) loading.textContent = "";
+    if (displayedFocusIndex === index) loading.textContent = "";
     if (firstModelRendered) scheduleRender();
     if (currentLoadState?.startedAt === startedAt) currentLoadState.status = "ready";
     return model;
@@ -738,11 +731,11 @@ function loadModel(index) {
       ms: Math.round(performance.now() - pageStart),
     });
     document.documentElement.dataset.heroLoadTimeline = JSON.stringify(loadTimeline);
-    if (focusIndex === index) loading.textContent = "[ MODEL UNAVAILABLE ]";
+    if (displayedFocusIndex === index) loading.textContent = "[ MODEL UNAVAILABLE ]";
     throw error;
   });
   modelLoads.set(index, promise);
-  if (focusIndex === index && !modelMeshes[index].length) {
+  if (displayedFocusIndex === index && !modelMeshes[index].length) {
     loading.textContent = `[ ${data.lang === "en" ? "LOADING" : "読込中"} ${String(index + 1).padStart(2, "0")} / ${String(trains.length).padStart(2, "0")} ]`;
   }
   return promise;
@@ -821,7 +814,7 @@ function fitSettings(indexValue) {
   const horizontalDistance = projectedWidth / ((mobile ? 2 : 1.56) * Math.tan(horizontalFov / 2));
   const verticalDistance = projectedHeight / (1.62 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const noseDistance = mobile ? 0 : (length * .53 + 10) / Math.cos(sideAngle);
-  const distance = Math.max(horizontalDistance, verticalDistance, noseDistance) * (mobile ? 1 : 1.12);
+  const distance = Math.max(horizontalDistance, verticalDistance, noseDistance) * 1.12;
   cameraSettings.length = length;
   cameraSettings.height = height;
   cameraSettings.width = width;
@@ -918,7 +911,10 @@ function publishScreenHeights() {
     });
   }
   document.documentElement.dataset.fleetScreenHeights = JSON.stringify({
-    focus: focusIndex + 1,
+    focus: displayedFocusIndex + 1,
+    target: focusIndex + 1,
+    cameraIndex: Math.round(cameraIndex * 1000) / 1000,
+    targetIndex: Math.round(targetIndex * 1000) / 1000,
     heights,
   });
 }
@@ -969,6 +965,13 @@ function renderFrame(time) {
     } else {
       moving = true;
     }
+  }
+  const cameraFocusIndex = THREE.MathUtils.clamp(Math.round(cameraIndex), 0, trains.length - 1);
+  if (cameraFocusIndex !== displayedFocusIndex) {
+    setModelFocus(displayedFocusIndex, false);
+    displayedFocusIndex = cameraFocusIndex;
+    setModelFocus(displayedFocusIndex, true);
+    setOverlay(displayedFocusIndex);
   }
   cameraForIndex(cameraIndex);
   for (let index = 0; index < groups.length; index++) {
@@ -1042,7 +1045,7 @@ function renderFrame(time) {
 }
 
 function prefetchDossier() {
-  const href = trains[focusIndex].href;
+  const href = trains[displayedFocusIndex].href;
   if (prefetched.has(href)) return;
   prefetched.add(href);
   const link = document.createElement("link");
@@ -1054,12 +1057,7 @@ function prefetchDossier() {
 
 function selectFocus(index, preserveTarget = false) {
   const next = THREE.MathUtils.clamp(index, 0, trains.length - 1);
-  if (next !== focusIndex) {
-    setModelFocus(focusIndex, false);
-    focusIndex = next;
-    setModelFocus(focusIndex, true);
-    setOverlay(focusIndex);
-  }
+  if (next !== focusIndex) focusIndex = next;
   if (!preserveTarget) targetIndex = focusIndex;
   if (renderer) {
     loadModel(focusIndex).catch(error => console.error("Could not load the focused train.", error));
@@ -1292,7 +1290,7 @@ function initializeInteraction() {
   dossierLink.addEventListener("focus", prefetchDossier);
   dossierLink.addEventListener("click", event => {
     event.preventDefault();
-    window.location.href = trains[focusIndex].href;
+    window.location.href = trains[displayedFocusIndex].href;
   });
 
   let wheelTotal = 0;
@@ -1339,10 +1337,7 @@ function initializeInteraction() {
     );
     const nearest = Math.round(targetIndex);
     if (nearest !== focusIndex) {
-      setModelFocus(focusIndex, false);
       focusIndex = nearest;
-      setModelFocus(focusIndex, true);
-      setOverlay(focusIndex);
       loadModel(focusIndex).catch(error => console.error("Could not load the focused train.", error));
       startModelQueue(true);
     }
@@ -1361,7 +1356,7 @@ function initializeInteraction() {
 
 initRenderer();
 initializeInteraction();
-setOverlay(focusIndex, false);
+setOverlay(displayedFocusIndex, false);
 if (params.has("measure")) window.setInterval(publishCurrentLoadDiagnostics, 250);
 
 if (renderer) {
