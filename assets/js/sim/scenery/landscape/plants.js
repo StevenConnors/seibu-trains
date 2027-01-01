@@ -67,7 +67,7 @@ const SPECIES = {
       const u = V(-Math.sin(a), rng.range(-.25, .25), Math.cos(a)).normalize(), v = V(Math.cos(a) * rng.range(-.75, .1), 1, Math.sin(a) * rng.range(-.75, .1)).normalize();
       g.card(V(Math.cos(a) * r, y, Math.sin(a) * r), u.multiplyScalar(size), v.multiplyScalar(size), LEAF.cedar, V(out.x, .38, out.z).normalize(), mix(.5, 1.08, clamp(r / (R * (1 - h ** 1.35) + .6))) * mix(.72, 1.08, h));
     }
-    for (let j = 0; j < 2; j++) g.card(V(0, H * .97, 0), V(Math.cos(j * 1.57) * 2, 0, Math.sin(j * 1.57) * 2), V(0, 5, 0), LEAF.cedar, V(0, 1, 0), 1);
+    for (let j = 0; j < 2; j++) g.card(V(0, H * .94, 0), V(Math.cos(j * 1.57) * 3, 0, Math.sin(j * 1.57) * 3), V(0, 7, 0), LEAF.cedar, V(0, 1, 0), 1);
     return g;
   },
   pine(rng, fine) {
