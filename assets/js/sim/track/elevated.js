@@ -186,9 +186,10 @@ export function buildPier({ f: source, type }, out) {
   const ring = (w, d, y) => Array.from({ length: 24 }, (_, i) => { const a = (i + .5) / 24 * Math.PI * 2, r = d / 2; return { p: at(f, Math.sign(Math.cos(a)) * (w / 2 - r) + Math.cos(a) * r, y, Math.sin(a) * r), n: f.l.clone().multiplyScalar(Math.cos(a)).addScaledVector(f.t, Math.sin(a)) }; });
   const head = type === "pier" ? -10.3 : SOFFIT, [foot, stem, cap] = type === "pier" ? [56, 46, 68] : [28, 21, 30];
   const rings = [ring(foot, 19, ground), ring(foot, 19, ground + 2.4), ring(stem, 13, ground + 2.5), ring(stem, 13, head - 11), ring(cap, 16, head - 4), ring(cap, 16, head)];
+  const spans = [0]; for (let k = 0; k < 24; k++) spans.push(spans[k] + rings[2][k].p.distanceTo(rings[2][(k + 1) % 24].p));
   for (let i = 1; i < rings.length; i++) for (let k = 0; k < 24; k++) {
-    const m = (k + 1) % 24, a = rings[i - 1], b = rings[i], run = k * 4;
-    solid.quad(a[k].p, a[m].p, b[m].p, b[k].p, i === 2 ? UP : [a[k].n, a[m].n, b[m].n, b[k].n], [run, a[k].p.y, run + 4, a[k].p.y, run + 4, b[k].p.y, run, b[k].p.y]);
+    const m = (k + 1) % 24, a = rings[i - 1], b = rings[i], run = spans[k];
+    solid.quad(a[k].p, a[m].p, b[m].p, b[k].p, i === 2 ? UP : [a[k].n, a[m].n, b[m].n, b[k].n], [run, a[k].p.y, spans[k + 1], a[k].p.y, spans[k + 1], b[k].p.y, run, b[k].p.y]);
   }
   for (let k = 1; k < 23; k++) solid.quad(rings[5][0].p, rings[5][k].p, rings[5][k + 1].p, rings[5][k + 1].p, UP);
 }
