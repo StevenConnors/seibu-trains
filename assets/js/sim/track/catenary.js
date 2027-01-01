@@ -3,7 +3,7 @@ import { at, edgeFrame, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
 import { wallOf } from "./elevated.js";
 
 const CONTACT = 34, CARRY = 39.2, BEAM = 42.5, UP = v3(0, 1, 0);
-const POLE = rgb(0xaaa9a2), STEEL = rgb(0x9da3a5), GLASS = rgb(0xe6e7e2), RUST = rgb(0x6c5547);
+const POLE = rgb(0x918f87), STEEL = rgb(0x9da3a5), GLASS = rgb(0xe6e7e2), RUST = rgb(0x6c5547);
 const angleGap = (a, b) => { const d = Math.abs((a - b) % 180); return Math.min(d, 180 - d); };
 const between = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
 

@@ -2,7 +2,7 @@ import { viaductPiers } from "../core/bom.js";
 import { at, edgeFrame, frameAt, pieceFrame, rgb, v3 } from "./geo.js";
 import { BASE, HALF_TIE, RAIL, railAlong, shifted, tieCount, tieKind } from "./permanent-way.js";
 
-const GREY = rgb(0xb9b9b1), PLINTH = rgb(0xaaa9a1), DIRTY = rgb(0x8f8f87), PIER = rgb(0xb0b0a8);
+const GREY = rgb(0xa09f97), PLINTH = rgb(0x96948b), DIRTY = rgb(0x7f7e75), PIER = rgb(0x99978e);
 export const wallOf = def => def.tracks === 2 ? 22 : 16;
 export const SOFFIT = -13; // underside of the girders
 const UP = v3(0, 1, 0);

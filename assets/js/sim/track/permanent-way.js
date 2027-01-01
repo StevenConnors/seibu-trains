@@ -126,7 +126,7 @@ export function collectStones(piece, add) {
       const f = edgeFrame(edge, s), t = random(), r = .24 + .24 * random() ** 2, lat = 9.9 + 2.5 * t, slope = t < .3 ? -.9 * t : -.27 - 4.1 * (t - .3) / .7;
       const p = at(f, side * lat, TOP + slope + r * .12);
       axis.set(random() - .5, random() - .5, random() - .5).normalize(); turn.setFromAxisAngle(axis, random() * 6.3); size.set(r, r * (.6 + random() * .4), r * (.75 + random() * .25));
-      const pick = random(); add("stone", new THREE.Matrix4().compose(p, turn, size), pick < .08 ? .62 : pick < .2 ? .11 : .2 + random() * .16);
+      const pick = random(); add("stone", new THREE.Matrix4().compose(p, turn, size), pick < .07 ? .42 : pick < .2 ? .11 : .2 + random() * .16);
     }
   }
 }
@@ -289,7 +289,7 @@ export function buildTurnout(piece, out, materials) {
     const room = xs.map(s => R - (R) * Math.cos(s / R)); // distance to the adjacent stock rail
     railAlong(geo, xs.map(path), {
       clamp: (lat, i) => { const q = lat * side * sign, w = Math.abs(q); return (q > 0 ? Math.min(q, Math.max(-.3 * (1 - i / xs.length), room[i] - w - .04)) : q) * side * sign; },
-      drop: i => Math.max(0, .35 * (1 - i / 6)),
+      drop: i => .75 * Math.max(0, 1 - i / 6) ** 1.5,
     });
     const mesh = new THREE.Mesh(geo.build(), materials.rail), pivot = path(heel).p;
     mesh.geometry.translate(-pivot.x, -pivot.y, -pivot.z);
