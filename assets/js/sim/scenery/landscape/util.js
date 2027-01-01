@@ -42,18 +42,28 @@ export function fbm(x, y, octaves = 4, seed = 0, period = 0) {
 
 export const rectDistance = (x, y, [x0, y0, x1, y1]) => {
   const dx = Math.max(x0 - x, x - x1), dy = Math.max(y0 - y, y - y1);
-  return dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy);
+  return dx > 0 && dy > 0 ? Math.sqrt(dx * dx + dy * dy) : Math.max(dx, dy);
 };
 export function segmentDistance(x, y, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1));
-  return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t);
+  const ex = x - a[0] - dx * t, ey = y - a[1] - dy * t;
+  return Math.sqrt(ex * ex + ey * ey);
 }
 export const polylineDistance = (x, y, points) => {
   let best = Infinity;
   for (let i = 1; i < points.length; i++) best = Math.min(best, segmentDistance(x, y, points[i - 1], points[i]));
   return best;
 };
+
+// Remembers the last point asked for: callers query several shapes at the same spot.
+export function recall(measure) {
+  let lastX = NaN, lastY = NaN, result;
+  return (x, y) => {
+    if (x !== lastX || y !== lastY) { result = measure(x, y); lastX = x; lastY = y; }
+    return result;
+  };
+}
 
 // Distance to the nearest stamped point, sampled bilinearly from a coarse grid.
 export class DistanceField {
@@ -66,7 +76,7 @@ export class DistanceField {
     const { cell, reach, nx, ny, data } = this, n = Math.ceil(reach / cell);
     const ci = Math.round((x - this.x0) / cell), cj = Math.round((y - this.y0) / cell);
     for (let j = Math.max(0, cj - n); j <= Math.min(ny - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(nx - 1, ci + n); i++) {
-      const d = Math.hypot(this.x0 + i * cell - x, this.y0 + j * cell - y), k = j * nx + i;
+      const dx = this.x0 + i * cell - x, dy = this.y0 + j * cell - y, d = Math.sqrt(dx * dx + dy * dy), k = j * nx + i;
       if (d < data[k]) data[k] = d;
     }
   }

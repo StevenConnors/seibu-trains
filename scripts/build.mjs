@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { groundFingerprint } from "./sim-ground.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -44,6 +45,11 @@ function copyTree(source, destination) {
 
 copyTree(join(root, "assets"), join(dist, "assets"));
 copyTree(join(root, "public"), dist);
+const bakedGround = join(dist, "assets/sim/ground"), groundSource = join(bakedGround, "source.json");
+if (existsSync(groundSource) && JSON.parse(readFileSync(groundSource, "utf8")).fingerprint !== groundFingerprint()) {
+  console.warn("Ground textures are out of date, so the simulator will draw them itself and load slowly. Run: npm run build:ground");
+  rmSync(bakedGround, { recursive: true });
+}
 const partsCatalog = join(root, "content/kato.json");
 if (existsSync(partsCatalog)) {
   mkdirSync(join(dist, "assets/data"), { recursive: true });
@@ -76,9 +82,9 @@ function assetManifest() {
 }
 
 function simulatorManifest() {
-  const list = (folder, extension) => readdirSync(join(dist, folder))
+  const list = (folder, extension) => !existsSync(join(dist, folder)) ? [] : readdirSync(join(dist, folder))
     .filter(file => file.endsWith(extension)).map(file => `/${folder}/${file}`);
-  const paths = ["/assets/data/kato.json", ...list("models/sim", ".glb"), ...list("posters", ".webp")];
+  const paths = ["/assets/data/kato.json", ...list("assets/sim/ground", ".webp"), ...list("models/sim", ".glb"), ...list("posters", ".webp")];
   return Object.fromEntries(paths.map(path => [path, assetUrl(path)]));
 }
 

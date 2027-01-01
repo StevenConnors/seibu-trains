@@ -1,4 +1,4 @@
-import { DistanceField, clamp, fbm, noise, polylineDistance, rectDistance, segmentDistance, smooth, mix, RAD } from "./util.js";
+import { DistanceField, clamp, fbm, noise, polylineDistance, recall, rectDistance, segmentDistance, smooth, mix, RAD } from "./util.js";
 
 // What the landscape adds to each site: plan coordinates in mm, heights above the ground.
 // Gaussian hills are [x, y, spreadX, spreadY, height]. Every shape is clipped against
@@ -84,28 +84,35 @@ export function planLandscape(network, site, layoutId, footprints) {
     const half = plan.kerbed.includes(road.id) ? 17 : road.width / 2 - 1;
     return { points: road.points, half };
   });
-  plan.road = (x, y) => {
+  const apart = (dx, dy) => Math.sqrt(dx * dx + dy * dy);
+  plan.road = recall((x, y) => {
     let d = 1e3;
     for (const { points, half } of lines) d = smin(d, polylineDistance(x, y, points) - half, 16);
-    for (const [bx, by] of plan.bulbs) d = smin(d, Math.hypot(x - bx, y - by) - 37, 14);
-    for (const [bx, by] of plan.bulbs) d = Math.max(d, 9 - Math.hypot(x - bx, y - by));
+    for (const [bx, by] of plan.bulbs) d = smin(d, apart(x - bx, y - by) - 37, 14);
+    for (const [bx, by] of plan.bulbs) d = Math.max(d, 9 - apart(x - bx, y - by));
     if (plan.carpark) { d = Math.min(d, rectDistance(x, y, plan.carpark.rect)); d = smin(d, rectDistance(x, y, plan.carpark.drive), 8); }
     return d;
-  };
+  });
   // Road, kerb and pavement, for keeping other things off.
-  plan.street = (x, y) => {
+  const kerbs = plan.kerbs.flatMap(k => k.spans.map(([a, b]) => [a, k.y + Math.min(17 * k.side, 26 * k.side), b, k.y + Math.max(17 * k.side, 26 * k.side)]));
+  plan.street = recall((x, y) => {
     let d = plan.road(x, y);
-    for (const k of plan.kerbs) for (const [a, b] of k.spans) d = Math.min(d, rectDistance(x, y, [a, k.y + Math.min(17 * k.side, 26 * k.side), b, k.y + Math.max(17 * k.side, 26 * k.side)]));
+    for (const kerb of kerbs) d = Math.min(d, rectDistance(x, y, kerb));
     return d;
-  };
+  });
   const built = Object.entries(site.zones).filter(([, zone]) => zone.owner === "structures");
   const open = kind => kind === "platform" || kind?.endsWith("plaza");
+  const blocks = footprints.map(f => {
+    const a = (f.h ?? 0) * RAD;
+    return { x: f.x, y: f.y, c: Math.cos(a), s: Math.sin(a), rect: [-f.w / 2, -f.d / 2, f.w / 2, f.d / 2], reach: Math.hypot(f.w, f.d) / 2 + .01, open: open(f.kind) };
+  });
   plan.building = (x, y, walking = false) => {
     let d = 1e3;
-    for (const f of footprints) {
-      if (walking && open(f.kind)) continue;
-      const a = (f.h ?? 0) * RAD, dx = x - f.x, dy = y - f.y, u = Math.cos(a) * dx + Math.sin(a) * dy, v = Math.cos(a) * dy - Math.sin(a) * dx;
-      d = Math.min(d, rectDistance(u, v, [-f.w / 2, -f.d / 2, f.w / 2, f.d / 2]));
+    for (const f of blocks) {
+      if (walking && f.open) continue;
+      const dx = x - f.x, dy = y - f.y, far = d + f.reach;
+      if (far < 0 || dx * dx + dy * dy > far * far) continue; // cannot be nearer than the best so far
+      d = Math.min(d, rectDistance(f.c * dx + f.s * dy, f.c * dy - f.s * dx, f.rect));
     }
     return d;
   };
@@ -116,13 +123,20 @@ export function planLandscape(network, site, layoutId, footprints) {
     const r = rectDistance(x, y, field.rect);
     return r > 14 ? r : Math.max(r, 37 - plan.track(x, y), 40 - plan.viaduct(x, y), 9 - plan.street(x, y));
   };
-  plan.field = (x, y) => { let best = null, d = 1e3; for (const field of plan.fields) { const s = field.sdf(x, y); if (s < d) { d = s; best = field; } } return [d, best]; };
+  plan.field = recall((x, y) => {
+    let best = null, d = 1e3;
+    for (const field of plan.fields) {
+      if (rectDistance(x, y, field.rect) >= d) continue;
+      const s = field.sdf(x, y); if (s < d) { d = s; best = field; }
+    }
+    return [d, best];
+  });
   for (const pond of plan.ponds) pond.sdf = (x, y) => {
     const dx = (x - pond.x) / pond.rx, dy = (y - pond.y) / pond.ry, a = Math.atan2(dy, dx);
     const edge = (Math.hypot(dx, dy) - (.86 + .2 * noise(3 + Math.cos(a) * 1.7, 3 + Math.sin(a) * 1.7, 5))) * Math.min(pond.rx, pond.ry);
     return Math.max(edge, 46 - plan.track(x, y));
   };
-  plan.pond = (x, y) => plan.ponds.reduce((d, pond) => Math.min(d, pond.sdf(x, y)), 1e3);
+  plan.pond = recall((x, y) => plan.ponds.reduce((d, pond) => Math.min(d, pond.sdf(x, y)), 1e3));
 
   const bare = (x, y) => {
     let h = 0;

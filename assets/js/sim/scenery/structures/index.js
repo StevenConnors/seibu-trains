@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GROUND } from "../sites.js";
+import { breathe } from "../../pace.js";
 import { buildPlaza, buildNorthPlaza } from "./plaza.js";
 import { Kit, P, random } from "./kit.js";
 import { createMaterials } from "./materials.js";
@@ -34,10 +35,11 @@ export async function createStructures(ctx, network, site) {
   const group = new THREE.Group(); group.name = "structures";
   const atlas = createAtlas(), materials = createMaterials(atlas), plan = planTown(network.layout), chunks = new Map();
   const chunk = id => { if (!chunks.has(id)) chunks.set(id, new Kit(atlas)); return chunks.get(id); };
-  plan.buildings.forEach((b, i) => {
+  for (const [i, b] of plan.buildings.entries()) {
+    await breathe();
     const s = b.h ? -1 : 1, k = chunk(`${b.row.split("-")[0]}-${b.x < (plan.station ? -200 : 0) ? "w" : "e"}`);
     k.push(b.x, GROUND + 1, -(b.y - s * b.d / 2), b.h); b.model.build(k, random(7001 + i * 131)); k.pop();
-  });
+  }
   if (plan.station) {
     const { center: c, length } = plan.station, k = chunk("station");
     k.push(c.x, 0, -c.y, c.h); buildPlatform(k, length); buildStation(k); k.pop();
@@ -46,9 +48,10 @@ export async function createStructures(ctx, network, site) {
   const lanes = chunk("front-w");
   for (const p of plan.paving) if (p.kind === "alley") lanes.box(p.x - p.w / 2, GROUND, -p.y - p.d / 2, p.w, .7, p.d, { color: 0x6b6c6b, pattern: P.asphalt, rough: .95, grime: .7, top: { glow: .06 } });
   let triangles = 0;
-  for (const [id, k] of chunks) for (const mesh of k.meshes(materials, id)) { triangles += mesh.geometry.index.count / 3; group.add(mesh); }
+  for (const [id, k] of chunks) { await breathe(); for (const mesh of k.meshes(materials, id)) { triangles += mesh.geometry.index.count / 3; group.add(mesh); } }
   const coarse = new THREE.BufferGeometry(); coarse.setAttribute("position", new THREE.Float32BufferAttribute([...chunks.values()].flatMap(k => k.shadow), 3));
   const caster = new THREE.Mesh(coarse, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); caster.name = "structures-shadow"; caster.castShadow = true; caster.matrixAutoUpdate = false; group.add(caster);
+  chunks.clear();
   group.userData.stats = { shadowTriangles: coarse.attributes.position.count / 3, meshes: group.children.length, triangles, atlas: atlas.used };
   return {
     group,

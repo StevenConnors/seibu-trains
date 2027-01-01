@@ -159,7 +159,7 @@ export function createUI(app) {
   }
 
   addEventListener("keydown", event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.("input, select, textarea")) return;
+    if (app.loading || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.("input, select, textarea")) return;
     const key = event.key.toLowerCase();
     const panelKey = { t: "trains", p: "plan", l: "parts", b: "build", c: "desk" }[key];
     if (key === "escape") { if (open) show(null); else if (hidden) setHidden(false); return; }

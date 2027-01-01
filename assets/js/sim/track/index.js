@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { SITES } from "../scenery/sites.js";
+import { breathe } from "../pace.js";
 import { Geo, edgeFrame, matrixOf, v3 } from "./geo.js";
 import { createMaterials } from "./materials.js";
 import { buildBumper, buildFeeder, buildTurnout, clipGeometry, collectStones, collectTies, extended, groundBed, joinerGeometry, RAIL, straightRails, tieGeometry } from "./permanent-way.js";
@@ -15,7 +16,7 @@ const CELL = 320;
 // setCatenary(bool), piers, masts }.
 export async function createTrack(ctx, network) {
   const group = new THREE.Group(); group.name = "track";
-  const materials = createMaterials(), site = SITES[ctx.sim?.layoutId];
+  const materials = await createMaterials(), site = SITES[ctx.sim?.layoutId];
   const out = {
     group, bed: new Geo({ aTie: 3 }), deck: new Geo({ aTie: 3 }), rail: new Geo({ aSide: 4 }), solid: new Geo(), silver: new Geo(),
     plastic: new Geo(), metal: new Geo(), mast: new Geo(), wire: new Geo({ aRun: 4 }),
@@ -29,6 +30,7 @@ export async function createTrack(ctx, network) {
   out.tie = (kind, matrix, shade) => place(kind, matrix, shade);
   const turnouts = [], lamps = [];
   for (const source of network.pieces) {
+    await breathe();
     const { def } = source, piece = def.bumper ? extended(source) : source;
     if (def.kind === "turnout") { turnouts.push(buildTurnout(piece, out, materials)); collectStones(piece, place); continue; }
     for (const edge of piece.edges) straightRails(out.rail, edge, def.kind === "straight");
@@ -50,9 +52,9 @@ export async function createTrack(ctx, network) {
     for (const side of [-RAIL, RAIL]) place("joiner", matrixOf(f, side, 0), 1);
   }
   const { piers, skipped } = planPiers(network, site);
-  for (const pier of piers) buildPier(pier, out);
+  for (const pier of piers) { await breathe(); buildPier(pier, out); }
   const masts = planMasts(network, site);
-  for (const mast of masts.masts) buildMast(mast, out);
+  for (const mast of masts.masts) { await breathe(); buildMast(mast, out); }
   buildWires(network, masts, out.wire);
   const signals = planSignals(network), lights = buildSignals(network, signals, out, materials.lamp);
   group.add(lights.mesh);
@@ -60,6 +62,7 @@ export async function createTrack(ctx, network) {
   const overhead = new THREE.Group(); group.add(overhead);
   for (const [name, material, cast, parent] of [["bed", materials.bed, false], ["deck", materials.deck, true], ["rail", materials.rail, false], ["solid", materials.solid, true], ["silver", materials.silver, true], ["plastic", materials.plastic, true], ["metal", materials.metal, true], ["mast", materials.metal, true, overhead], ["wire", materials.wire, false, overhead]]) {
     if (out[name].empty) continue;
+    await breathe();
     const mesh = new THREE.Mesh(out[name].build(), material); mesh.name = `track-${name}`;
     mesh.castShadow = cast; mesh.receiveShadow = name !== "wire"; if (name === "wire") { mesh.renderOrder = 5; mesh.frustumCulled = false; }
     (parent ?? group).add(mesh); out[name] = null;
@@ -80,6 +83,8 @@ export async function createTrack(ctx, network) {
     mesh.computeBoundingSphere(); mesh.receiveShadow = true; mesh.name = `track-${kind}`; group.add(mesh);
     return { mesh, kind, sphere: mesh.boundingSphere };
   });
+
+  cells.clear();
 
   const size = new THREE.Vector2(), eye = new THREE.Vector3();
   const track = {

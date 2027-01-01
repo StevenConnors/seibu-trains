@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breathe } from "../../pace.js";
 import { GROUND } from "../sites.js";
 import { GLASS, GLOSS, Kit, LAMP, MATTE, METAL, PAINT, RAD, RUBBER, noise, random, shadowOnly, smooth } from "./util.js";
 import { SIGN, glowTexture, signAtlas, signCell } from "./textures.js";
@@ -24,13 +25,14 @@ export function kitMaterial(lamps) {
   return material;
 }
 
-export function createProps(ctx, plan, network, planting) {
+export async function createProps(ctx, plan, network, planting) {
   const rng = random(311), group = new THREE.Group(), lamps = { value: new Float32Array(8) }, material = kitMaterial(lamps);
   const flat = new Kit(), kit = new Kit(), people = new Kit(), pools = [];
   const at = (k, x, y, h = 0, heading = 0, scale = 1) => k.at(x, y, GROUND + h, heading, scale);
   const floor = (x, y) => plan.height(x, y);
 
   // ---------- road surface ----------
+  await breathe();
   const roadTop = (x, y) => { for (const c of plan.crossings) if (Math.abs(x - c.x) < c.half && y > c.south - 94 && y < c.north + 94) return c.height(y) - GROUND; return 0; };
   const stripe = (x, y, along, length, width, tint, lift = .14) => {
     const a = along * RAD, ux = Math.cos(a) * length / 2, uy = Math.sin(a) * length / 2, vx = -Math.sin(a) * width / 2, vy = Math.cos(a) * width / 2;
@@ -91,6 +93,7 @@ export function createProps(ctx, plan, network, planting) {
   }
 
   // ---------- poles, wires, lamps, signs ----------
+  await breathe();
   const ok = (x, y, r = 1.5) => plan.track(x, y) > 17 && plan.viaduct(x, y) > 27 && plan.road(x, y) > r - .5 && plan.building(x, y) > r && plan.pond(x, y) > 2;
   for (const line of plan.poles) {
     let last = null; const vertical = line.x !== undefined;
@@ -143,6 +146,7 @@ export function createProps(ctx, plan, network, planting) {
   if (plan.kerbed.length) { guard(720, -628.5, 850, -628.5); guard(-1180, 538.5, -880, 538.5); guard(760, -673, 900, -673); guard(-470, 537.5, -250, 537.5); }
 
   // ---------- field furniture ----------
+  await breathe();
   for (const field of plan.fields) if (field.kind === "stubble") {
     const [x0, y0, x1, y1] = field.rect, rows = Math.max(1, Math.floor((y1 - y0) / 62)); // はざかけ rice racks
     for (let r = 0; r < rows; r++) {
@@ -170,6 +174,7 @@ export function createProps(ctx, plan, network, planting) {
   }
 
   // ---------- rocks ----------
+  await breathe();
   const boulders = (x, y, r) => { at(flat, x, y, floor(x, y) - r * .35, rng() * 360); const v = []; for (let i = 0; i <= 4; i++) { v.push([]); for (let j = 0; j < 7; j++) { const a = i / 4 * Math.PI - Math.PI / 2, b = j / 7 * 6.283, q = r * rng.range(.72, 1.12); v[i].push([Math.cos(a) * Math.cos(b) * q * 1.3, Math.sin(a) * q * .8, -Math.cos(a) * Math.sin(b) * q]); } } for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const t = rng.range(.15, .25); flat.quad(v[i][j], v[i][(j + 1) % 7], v[i + 1][(j + 1) % 7], v[i + 1][j], new THREE.Color(t, t * .96, t * .87), STONE); } };
   for (const p of plan.ponds) for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283 + rng() * .06; for (let r = .7; r < 1.3; r += .012) { const x = p.x + Math.cos(a) * p.rx * r, y = p.y + Math.sin(a) * p.ry * r; if (p.sdf(x, y) > 0) { if (rng() < .8) boulders(x, y, rng.range(1.8, 4.6)); break; } } }
   for (const p of plan.ponds) for (let i = 0; i < 420; i++) { // lotus pads in drifts
@@ -179,6 +184,7 @@ export function createProps(ctx, plan, network, planting) {
   for (let i = 0; i < 900; i++) { const x = rng.range(-.5, .5) * plan.width, y = rng.range(-.5, .5) * plan.depth; if (plan.height(x, y) > 8 && plan.slope(x, y) > .95 && plan.open(x, y, 6, 10)) boulders(x, y, rng.range(3, 8)); }
 
   // ---------- people ----------
+  await breathe();
   const shade = new Kit(), crowd = new Kit();
   const stand = (x, y, h, heading, pose) => {
     people.at(x, y, h, heading, 1); const { k, top, legs, hair } = addPerson(people, rng, pose), low = pose === "sit" ? .6 : 1;
@@ -200,7 +206,8 @@ export function createProps(ctx, plan, network, planting) {
   for (const [line, from, to] of plan.walks ?? []) for (let x = from; x < to; x += rng.range(30, 90)) { const y = line + (rng() < .5 ? 1 : -1) * 17.2; stand(x, y, GROUND + .1, rng() < .5 ? 0 : 180, "walk"); }
 
   const meshes = [], solid = (k, cast) => { if (!k.p.length) return null; const mesh = new THREE.Mesh(k.build(), material); mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh); meshes.push(mesh); return mesh; };
-  flat.split(plan.width, 4).forEach(k => solid(k, false)); kit.split(plan.width, 4).forEach(k => solid(k, true));
+  await breathe();
+  for (const [parts, cast] of [[flat, false], [kit, true]]) for (const k of parts.split(plan.width, 4)) { solid(k, cast); await breathe(); }
   // Figures swap to simple ones when they are only a few pixels tall.
   const near = people.split(plan.width, 6), figures = crowd.split(plan.width, 6).map((k, i) => { const far = solid(k, false), fine = solid(near[i], false); far?.geometry.computeBoundingBox(); return far && { far, fine, box: far.geometry.boundingBox }; }).filter(Boolean);
   if (shade.p.length) { const proxy = shadowOnly(shade.build(), material, [new THREE.Matrix4()]); group.add(proxy); meshes.push(proxy); }

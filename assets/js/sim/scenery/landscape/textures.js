@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SHEETS, readSheet } from "./baked.js";
 import { clamp, fbm, mix, noise, random, smooth } from "./util.js";
 
 const canvas = (w, h = w) => Object.assign(document.createElement("canvas"), { width: w, height: h });
@@ -38,8 +39,8 @@ function stones(rng, cells, palette, gap, soilTone) {
   };
 }
 
-// Two array textures: albedo + height, and tangent normal + roughness.
-export function groundLayers() {
+// Two arrays of 8 layers: albedo + height, and tangent normal + roughness.
+export function drawLayers() {
   const rng = random(71), albedo = new Uint8Array(SIZE * SIZE * 4 * 8), normal = new Uint8Array(SIZE * SIZE * 4 * 8);
   const f = (x, y, scale, oct, seed) => fbm(x / SIZE * scale, y / SIZE * scale, oct, seed, scale);
   const grassA = fibres(rng, "#2f3a16", [[116, 132, 58], [98, 120, 48], [132, 140, 70], [86, 106, 44], [146, 142, 84]], 26000, 15, 2.2).getImageData(0, 0, SIZE, SIZE).data;
@@ -73,6 +74,11 @@ export function groundLayers() {
       normal[o] = 127.5 + 127.5 * dx / l; normal[o + 1] = 127.5 + 127.5 * dy / l; normal[o + 2] = 127.5 + 127.5 / l; normal[o + 3] = rough[n] * 255;
     }
   });
+  return { width: SIZE, height: SIZE * 8, data: [albedo, normal] };
+}
+export async function groundLayers() {
+  const baked = await readSheet("layers", SHEETS.layers), [albedo, normal] = (baked ?? drawLayers()).data;
+  if (baked) for (let i = 0; i < normal.length; i += 4) { const x = normal[i] / 127.5 - 1, y = normal[i + 1] / 127.5 - 1; normal[i + 2] = 127.5 + 127.5 * Math.sqrt(Math.max(0, 1 - x * x - y * y)); }
   const make = (data, space) => {
     const t = new THREE.DataArrayTexture(data, SIZE, SIZE, 8);
     Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8, colorSpace: space });
@@ -94,7 +100,7 @@ export function rippleNormal() {
 // Foliage atlas, 4 x 2 cells of 512.
 export const LEAF = { broad: 0, open: 1, cedar: 2, pine: 3, bamboo: 4, grass: 5, bark: 6, weed: 7 };
 export const leafCell = n => { const u = n % 4 / 4, v = 1 - (Math.floor(n / 4) + 1) / 2, e = .004; return [u + e, v + e, u + .25 - e, v + .5 - e]; };
-export function foliageAtlas() {
+export function drawFoliage() {
   const c = canvas(2048, 1024), g = c.getContext("2d"), rng = random(97);
   const tone = (k, warm = 0) => { k = clamp(k * 255, 0, 255); return `rgb(${clamp(k * (1 + warm), 0, 255)},${k},${k * (1 - Math.abs(warm) * .9 - .06)})`; };
   const cell = (n, draw) => { g.save(); g.beginPath(); g.rect(n % 4 * 512 + 2, Math.floor(n / 4) * 512 + 2, 508, 508); g.clip(); g.translate(n % 4 * 512 + 256, Math.floor(n / 4) * 512 + 256); draw(); g.restore(); };
@@ -151,7 +157,11 @@ export function foliageAtlas() {
   // Bleed leaf colour into the transparent surround so mipmaps keep their hue.
   const img = g.getImageData(0, 0, 2048, 1024), d = img.data;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 96; d[i + 1] = 100; d[i + 2] = 88; d[i + 3] = 0; }
-  const t = new THREE.DataTexture(d, 2048, 1024); t.flipY = true;
+  return { width: 2048, height: 1024, data: [d] };
+}
+export async function foliageAtlas() {
+  const { width, height, data: [pixels] } = await readSheet("foliage", SHEETS.foliage) ?? drawFoliage();
+  const t = new THREE.DataTexture(pixels, width, height); t.flipY = true;
   Object.assign(t, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
   return t;
 }

@@ -36,6 +36,7 @@ export async function createStage(ctx) {
     timeOfDay: 10, group, cameras,
     get quality() { return level; }, get isAuto() { return auto; },
     get cameraMode() { return cameras.mode; }, get touring() { return Boolean(cameras.tour); }, get tourTime() { return cameras.tour?.time ?? 0; }, get tourSeconds() { return cameras.tour?.seconds ?? 0; },
+    get moving() { return Boolean(glide || cameras.moving); }, // on its way to a new hour or view
     get stats() { return post.sceneInfo; },
     set onCameraChange(listener) { cameras.onChange = listener; }, set onTourEnd(listener) { cameras.onTourEnd = listener; },
     setTimeOfDay(hour, seconds = 0) {
@@ -73,6 +74,10 @@ export async function createStage(ctx) {
       const night = smooth(.3, 1, state.lamp);
       post.render({ focus: pose.focus, aperture: pose.pupil * (1 - .4 * night * smooth(1000, 350, pose.focus)), exposure: state.exposure, bloom: .05 + .09 * night });
     },
+    // Starts every shader the scene needs at once and resolves when the driver has them ready.
+    compile: () => Promise.race([post.compile(), new Promise(resolve => setTimeout(resolve, 8000))]),
+    // Call when frames were skipped or unusual, so their timing is not taken for a slow device.
+    rest() { timing.sum = timing.count = 0; timing.skip = Math.max(timing.skip, 3); },
     resize(width, height) { cameras.resize(width, height); post.resize(); },
     dispose() { cameras.dispose(); post.dispose(); room.dispose(); lighting.dispose(); scene.remove(group); },
   };
