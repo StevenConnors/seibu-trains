@@ -1,0 +1,5353 @@
+{
+  "retrieved": "2027-01-01",
+  "currencyNotes": {
+    "usd": "Kato USA list price, before tax and shipping",
+    "jpy": "Kato Japan list price, including 10% consumption tax"
+  },
+  "units": "mm",
+  "packQtyNote": "Model pieces per pack; null where the count was not found. `contents` lists the exact contents when a pack holds more than one kind of piece.",
+  "parts": {
+    "20-000": {
+      "item": "20-000",
+      "name": {
+        "en": "248mm Straight Track",
+        "ja": "直線線路 248mm"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-57/"
+      },
+      "priceJPY": 1056,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-57/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-010": {
+      "item": "20-010",
+      "name": {
+        "en": "186mm Straight Track",
+        "ja": "直線線路 186mm"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-60/"
+      },
+      "priceJPY": 935,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [
+        "The supplied PDF prints 168 mm; the piece is 186 mm."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-60/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-020": {
+      "item": "20-020",
+      "name": {
+        "en": "124mm Straight Track",
+        "ja": "直線線路 124mm"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 9.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-66/"
+      },
+      "priceJPY": 935,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-66/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-030": {
+      "item": "20-030",
+      "name": {
+        "en": "64mm Straight Track",
+        "ja": "直線線路 64mm"
+      },
+      "category": "single-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 5.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-71/"
+      },
+      "priceJPY": 495,
+      "dimensions": {
+        "tracks": 1,
+        "length": 64
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-71/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-040": {
+      "item": "20-040",
+      "name": {
+        "en": "62mm Straight Track",
+        "ja": "直線線路 62mm"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 9,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-73/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-73/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-041": {
+      "item": "20-041",
+      "name": {
+        "en": "62mm Feeder Straight Track",
+        "ja": "フィーダー線路 62mm"
+      },
+      "category": "feeder",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 7,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-74/"
+      },
+      "priceJPY": 605,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [
+        "Kato USA's title says 4 pcs, but its contents list and Kato Japan both say one feeder track."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-74/",
+        "https://unitrack.katomodels.com/products/control_equipment",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-045": {
+      "item": "20-045",
+      "name": {
+        "en": "62mm Snap Track Conversion Straight Track",
+        "ja": "ジョイント線路 62mm"
+      },
+      "category": "single-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 5.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-78/"
+      },
+      "priceJPY": 495,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-78/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-032": {
+      "item": "20-032",
+      "name": {
+        "en": "64mm Magnet Uncoupler Straight Track",
+        "ja": "アンカプラー線路64mm"
+      },
+      "category": "single-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 7.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-72/"
+      },
+      "priceJPY": 660,
+      "dimensions": {
+        "tracks": 1,
+        "length": 64
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-72/",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-021": {
+      "item": "20-021",
+      "name": {
+        "en": "124mm Road Crossing Track",
+        "ja": null
+      },
+      "category": "single-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 3,
+        "year": null,
+        "source": "Kato USA N/HO track catalog (PDF supplied by the user)"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [
+        "Found only in the supplied PDF; not on Kato USA's current list."
+      ],
+      "sources": [
+        "Kato USA N/HO track catalog (PDF supplied by the user)"
+      ],
+      "verified": false
+    },
+    "20-605": {
+      "item": "20-605",
+      "name": {
+        "en": "124mm Automatic Three-Color Signal Track",
+        "ja": "3灯式自動信号機(国内仕様)"
+      },
+      "category": "single-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 46.5,
+        "year": null,
+        "source": "Kato USA N/HO track catalog (PDF supplied by the user)"
+      },
+      "priceJPY": 3850,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [
+        "Listed in the supplied PDF only as the US version; current US signal track is 20-606-1. The yen price is for the Japanese-market version."
+      ],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8606&page=8"
+      ],
+      "verified": false
+    },
+    "20-050": {
+      "item": "20-050",
+      "name": {
+        "en": "78-108mm Straight Expansion Track",
+        "ja": "スライド線路 78mm"
+      },
+      "category": "single-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 8.25,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-83/"
+      },
+      "priceJPY": 770,
+      "dimensions": {
+        "tracks": 1,
+        "length": 78
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-83/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-091": {
+      "item": "20-091",
+      "name": {
+        "en": "29mm, 45mm Assortment Straight Track",
+        "ja": "端数線路セット"
+      },
+      "category": "single-track",
+      "packQty": 10,
+      "msrpUSD": {
+        "amount": 18,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-88/"
+      },
+      "priceJPY": 1760,
+      "dimensions": {
+        "tracks": 1,
+        "lengths": [29, 45.5]
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-88/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true,
+      "contents": {
+        "20-091:29": 8,
+        "20-091:45.5": 2
+      }
+    },
+    "20-046": {
+      "item": "20-046",
+      "name": {
+        "en": "62mm Straight Track With Bumper A",
+        "ja": "車止め線路A 62mm"
+      },
+      "category": "bumper",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 9,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-79/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-79/",
+        "https://unitrack.katomodels.com/products/line_single/car_stop",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-047": {
+      "item": "20-047",
+      "name": {
+        "en": "62mm Straight Track With Bumper B",
+        "ja": "車止め線路B 62mm"
+      },
+      "category": "bumper",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 9,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-80/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-80/",
+        "https://unitrack.katomodels.com/products/line_single/car_stop",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-048": {
+      "item": "20-048",
+      "name": {
+        "en": "50.5mm Straight Track With Bumper C",
+        "ja": "車止め線路C 50mm"
+      },
+      "category": "bumper",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 8.25,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-81/"
+      },
+      "priceJPY": 660,
+      "dimensions": {
+        "tracks": 1,
+        "length": 50
+      },
+      "notes": [
+        "Kato USA gives 50.5 mm and Kato Japan 50 mm. The simulator uses 50 mm."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-81/",
+        "https://unitrack.katomodels.com/products/line_single/car_stop",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-875": {
+      "item": "20-875",
+      "name": {
+        "en": "Concrete Tie Single Track Extension 248mm",
+        "ja": "複線駅構内延長線路"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-196/"
+      },
+      "priceJPY": 1100,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [
+        "Concrete-sleeper single track for the spread roads beside an island platform."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-196/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8607"
+      ],
+      "verified": true
+    },
+    "20-100": {
+      "item": "20-100",
+      "name": {
+        "en": "249mm Radius 45º Curve Track",
+        "ja": "曲線線路 R249-45"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-90/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 249,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-90/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-101": {
+      "item": "20-101",
+      "name": {
+        "en": "249mm Radius 15º Curve Track",
+        "ja": "曲線線路 R249-15"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 9.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-91/"
+      },
+      "priceJPY": 825,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 249,
+        "angle": 15
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-91/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-110": {
+      "item": "20-110",
+      "name": {
+        "en": "282mm Radius 45º Curve Track",
+        "ja": "曲線線路 R282-45"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 11,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-92/"
+      },
+      "priceJPY": 1045,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 282,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-92/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-111": {
+      "item": "20-111",
+      "name": {
+        "en": "282mm Radius 15º Curve Track",
+        "ja": "曲線線路 R282-15"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-93/"
+      },
+      "priceJPY": 825,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 282,
+        "angle": 15
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-93/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-120": {
+      "item": "20-120",
+      "name": {
+        "en": "315mm Radius 45º Curve Track",
+        "ja": "曲線線路 R315-45"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 11,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-94/"
+      },
+      "priceJPY": 1100,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 315,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-94/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-121": {
+      "item": "20-121",
+      "name": {
+        "en": "315mm Radius 15º Curve Track",
+        "ja": "曲線線路 R315-15"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-95/"
+      },
+      "priceJPY": 825,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 315,
+        "angle": 15
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-95/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-130": {
+      "item": "20-130",
+      "name": {
+        "en": "348mm Radius 30º Curve Track",
+        "ja": "曲線線路 R348-30"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 11.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-96/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 348,
+        "angle": 30
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-96/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-132": {
+      "item": "20-132",
+      "name": {
+        "en": "348mm Radius 45º Curve Track",
+        "ja": "曲線線路 R348-45"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 13,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-97/"
+      },
+      "priceJPY": 1155,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 348,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-97/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-140": {
+      "item": "20-140",
+      "name": {
+        "en": "381mm Radius 30º Curve Track",
+        "ja": "曲線線路 R381-30"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 11.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-98/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 381,
+        "angle": 30
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-98/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-150": {
+      "item": "20-150",
+      "name": {
+        "en": "718mm Radius 15º Curve Track",
+        "ja": "曲線線路 R718-15"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 11.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-99/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 718,
+        "angle": 15
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-99/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-160": {
+      "item": "20-160",
+      "name": {
+        "en": "481mm Radius 15º Curve Track",
+        "ja": "曲線線路 R481-15"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 9.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-100/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 481,
+        "angle": 15
+      },
+      "notes": [
+        "The supplied PDF prints R381; the piece is R481."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-100/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-170": {
+      "item": "20-170",
+      "name": {
+        "en": "216mm Radius 45º Curve Track",
+        "ja": "曲線線路 R216-45"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-101/"
+      },
+      "priceJPY": 935,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 216,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-101/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-171": {
+      "item": "20-171",
+      "name": {
+        "en": "216mm Radius 15º Curve Track",
+        "ja": "曲線線路 R216-15"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 9.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-102/"
+      },
+      "priceJPY": 935,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 216,
+        "angle": 15
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-102/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-202": {
+      "item": "20-202",
+      "name": {
+        "en": "#6 Electric Turnout Left with 718mm Radius Curves 15º",
+        "ja": "電動ポイント6番(左)"
+      },
+      "category": "turnout",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 27,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-114/"
+      },
+      "priceJPY": 2200,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186,
+        "radius": 718,
+        "angle": 15
+      },
+      "notes": [
+        "The pack is the turnout only: the R718-15 curve (20-150) and the control switch (24-840) are bought separately."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-114/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-203": {
+      "item": "20-203",
+      "name": {
+        "en": "#6 Electric Turnout Right with 718mm Radius Curves 15º",
+        "ja": "電動ポイント6番(右)"
+      },
+      "category": "turnout",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 27,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-115/"
+      },
+      "priceJPY": 2200,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186,
+        "radius": 718,
+        "angle": 15
+      },
+      "notes": [
+        "The pack is the turnout only: the R718-15 curve (20-150) and the control switch (24-840) are bought separately."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-115/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-220": {
+      "item": "20-220",
+      "name": {
+        "en": "#4 Electric Turnout Left with 481mm Radius Curves 15º",
+        "ja": "電動ポイント4番(左)"
+      },
+      "category": "turnout",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 37.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-117/"
+      },
+      "priceJPY": 3300,
+      "dimensions": {
+        "tracks": 1,
+        "length": 126,
+        "radius": 481,
+        "angle": 15
+      },
+      "notes": [
+        "The pack also holds one R481-15 curve, two 64 mm straights and a pair of 60 mm auxiliary straights (S60L, S60R). The control switch is separate."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-117/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true,
+      "contents": {
+        "20-220": 1,
+        "20-030": 2,
+        "20-160": 1
+      }
+    },
+    "20-221": {
+      "item": "20-221",
+      "name": {
+        "en": "#4 Electric Turnout Right with 481mm Radius Curves 15º",
+        "ja": "電動ポイント4番(右)"
+      },
+      "category": "turnout",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 37.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-118/"
+      },
+      "priceJPY": 3300,
+      "dimensions": {
+        "tracks": 1,
+        "length": 126,
+        "radius": 481,
+        "angle": 15
+      },
+      "notes": [
+        "The pack also holds one R481-15 curve, two 64 mm straights and a pair of 60 mm auxiliary straights (S60L, S60R). The control switch is separate."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-118/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true,
+      "contents": {
+        "20-221": 1,
+        "20-030": 2,
+        "20-160": 1
+      }
+    },
+    "20-210": {
+      "item": "20-210",
+      "name": {
+        "en": "310mm #6 Electric Turnout Double Crossover",
+        "ja": "複線両渡りポイント"
+      },
+      "category": "turnout",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 75,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-116/"
+      },
+      "priceJPY": 6600,
+      "dimensions": {
+        "tracks": 2,
+        "length": 310,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-116/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-300": {
+      "item": "20-300",
+      "name": {
+        "en": "186mm 15º Crossing Left",
+        "ja": "交差線路15゜(左)"
+      },
+      "category": "crossing",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 16,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-129/"
+      },
+      "priceJPY": 1485,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186,
+        "angle": 15
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-129/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true
+    },
+    "20-301": {
+      "item": "20-301",
+      "name": {
+        "en": "186mm 15º Crossing Right",
+        "ja": "交差線路15゜(右)"
+      },
+      "category": "crossing",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 16,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-130/"
+      },
+      "priceJPY": 1485,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186,
+        "angle": 15
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-130/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true
+    },
+    "20-320": {
+      "item": "20-320",
+      "name": {
+        "en": "124mm 90º Crossing",
+        "ja": "交差線路90°(補助線路付)"
+      },
+      "category": "crossing",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 21,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-131/"
+      },
+      "priceJPY": 1980,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124,
+        "angle": 90
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-131/",
+        "https://unitrack.katomodels.com/products/line_single/branch_cross",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true,
+      "contents": {
+        "20-320": 1,
+        "20-091:45.5": 4
+      }
+    },
+    "20-004": {
+      "item": "20-004",
+      "name": {
+        "en": "Concrete Tie 248mm Double Straight Track",
+        "ja": "複線直線線路 248mm"
+      },
+      "category": "double-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-58/"
+      },
+      "priceJPY": 1210,
+      "dimensions": {
+        "tracks": 2,
+        "length": 248,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-58/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-012": {
+      "item": "20-012",
+      "name": {
+        "en": "Concrete Tie 186mm Double Straight Track",
+        "ja": "複線直線線路 186mm"
+      },
+      "category": "double-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-61/"
+      },
+      "priceJPY": 1100,
+      "dimensions": {
+        "tracks": 2,
+        "length": 186,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-61/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-023": {
+      "item": "20-023",
+      "name": {
+        "en": "Concrete Tie 124mm Double Straight Track",
+        "ja": "複線直線線路 124mm"
+      },
+      "category": "double-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-67/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 2,
+        "length": 124,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-67/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-042": {
+      "item": "20-042",
+      "name": {
+        "en": "Concrete Tie 62mm Double Straight Track",
+        "ja": "複線直線線路 62mm"
+      },
+      "category": "double-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 11,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-75/"
+      },
+      "priceJPY": 825,
+      "dimensions": {
+        "tracks": 2,
+        "length": 62,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-75/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-043": {
+      "item": "20-043",
+      "name": {
+        "en": "Concrete Tie 62mm Double Straight Feeder Track",
+        "ja": "複線フィーダー線路セット"
+      },
+      "category": "feeder",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 17,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-76/"
+      },
+      "priceJPY": 1375,
+      "dimensions": {
+        "tracks": 2,
+        "length": 62,
+        "trackPitch": 33
+      },
+      "notes": [
+        "Sold as one feeder track and one plain 62 mm double track."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-76/",
+        "https://unitrack.katomodels.com/products/control_equipment",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true,
+      "contents": {
+        "20-043": 1,
+        "20-042": 1
+      }
+    },
+    "20-181": {
+      "item": "20-181",
+      "name": {
+        "en": "Concrete Tie Double Track Superelevated Curve 414/381mm Radius 45º Curve Track",
+        "ja": "複線曲線線路R414/381mm45°"
+      },
+      "category": "double-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 15,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-106/"
+      },
+      "priceJPY": 1430,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [414, 381],
+        "angle": 45,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-106/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-182": {
+      "item": "20-182",
+      "name": {
+        "en": "Concrete Tie Double Track Superelevated Easement Curve Left, Right 414/381mm",
+        "ja": "複線アプローチ線路セットR414/381mm(左・右)"
+      },
+      "category": "double-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-107/"
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [414, 381],
+        "angle": 22.5,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-107/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true,
+      "contents": {
+        "20-182:L": 1,
+        "20-182:R": 1
+      }
+    },
+    "20-183": {
+      "item": "20-183",
+      "name": {
+        "en": "Concrete Tie Double Track Superelevated Curve 315/282mm Radius 45º Curve Track",
+        "ja": "複線曲線線路R315/282mm45°"
+      },
+      "category": "double-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 15,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-108/"
+      },
+      "priceJPY": 1210,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [315, 282],
+        "angle": 45,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-108/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-184": {
+      "item": "20-184",
+      "name": {
+        "en": "Concrete Tie Double Track Superelevated Easement Curve Left, Right 315/282mm",
+        "ja": "複線アプローチ線路セットR315/282mm(左・右)"
+      },
+      "category": "double-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-109/"
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [315, 282],
+        "angle": 22.5,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-109/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true,
+      "contents": {
+        "20-184:L": 1,
+        "20-184:R": 1
+      }
+    },
+    "20-185": {
+      "item": "20-185",
+      "name": {
+        "en": "Concrete Tie Double Track Superelevated Curve 480/447mm Radius 45º Curve Track",
+        "ja": "複線曲線線路R480/447mm45°"
+      },
+      "category": "double-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 19,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-110/"
+      },
+      "priceJPY": 1760,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [480, 447],
+        "angle": 45,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-110/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-186": {
+      "item": "20-186",
+      "name": {
+        "en": "Concrete Tie Double Track Superelevated Easement Curve Left, Right 480/447mm",
+        "ja": "複線アプローチ線路セットR480/447mm(左・右)"
+      },
+      "category": "double-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 16,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-111/"
+      },
+      "priceJPY": 1540,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [480, 447],
+        "angle": 22.5,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-111/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true,
+      "contents": {
+        "20-186:L": 1,
+        "20-186:R": 1
+      }
+    },
+    "20-051": {
+      "item": "20-051",
+      "name": {
+        "en": "Concrete Tie 310mm Double Track Widening Section Left",
+        "ja": "複線間隔変換線路310mm左"
+      },
+      "category": "widening",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 18,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-84/"
+      },
+      "priceJPY": 1430,
+      "dimensions": {
+        "tracks": 2,
+        "length": 310,
+        "trackPitch": [33, 66]
+      },
+      "notes": [
+        "Only the left track moves, by 33 mm. Opens 33 mm pitch to 66 mm for an island platform. Mirror image of 20-052."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-84/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-052": {
+      "item": "20-052",
+      "name": {
+        "en": "Concrete Tie 310mm Double Track Widening Section Right",
+        "ja": "複線間隔変換線路310mm右"
+      },
+      "category": "widening",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 18,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-85/"
+      },
+      "priceJPY": 1430,
+      "dimensions": {
+        "tracks": 2,
+        "length": 310,
+        "trackPitch": [33, 66]
+      },
+      "notes": [
+        "Only the right track moves, by 33 mm. Opens 33 mm pitch to 66 mm for an island platform. Mirror image of 20-051."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-85/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-006": {
+      "item": "20-006",
+      "name": {
+        "en": "Concrete Slab 248mm Double Straight Track",
+        "ja": "複線スラブ軌道直線線路248mm"
+      },
+      "category": "slab",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-59/"
+      },
+      "priceJPY": 1155,
+      "dimensions": {
+        "tracks": 2,
+        "length": 248,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-59/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-014": {
+      "item": "20-014",
+      "name": {
+        "en": "Concrete Slab 186mm Double Straight Track",
+        "ja": "複線スラブ軌道直線線路186mm"
+      },
+      "category": "slab",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-62/"
+      },
+      "priceJPY": 1045,
+      "dimensions": {
+        "tracks": 2,
+        "length": 186,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-62/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-025": {
+      "item": "20-025",
+      "name": {
+        "en": "Concrete Slab 124mm Double Straight Track",
+        "ja": "複線スラブ軌道直線線路124mm"
+      },
+      "category": "slab",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-68/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 2,
+        "length": 124,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-68/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-044": {
+      "item": "20-044",
+      "name": {
+        "en": "Concrete Slab 62mm Double Straight Track",
+        "ja": "複線スラブ軌道直線線路62mm"
+      },
+      "category": "slab",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 11,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-77/"
+      },
+      "priceJPY": 935,
+      "dimensions": {
+        "tracks": 2,
+        "length": 62,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-77/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-187": {
+      "item": "20-187",
+      "name": {
+        "en": "Concrete Slab Double Track Superelevated Curve 414/381mm Radius 45º Curve Track",
+        "ja": "スラブ曲線R414/38-45"
+      },
+      "category": "slab",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 15,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-112/"
+      },
+      "priceJPY": 1430,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [414, 381],
+        "angle": 45,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-112/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true
+    },
+    "20-188": {
+      "item": "20-188",
+      "name": {
+        "en": "Concrete Slab Double Track Superelevated Easement Curve Left, Right 414/381mm",
+        "ja": "スラブアプローチR414/381"
+      },
+      "category": "slab",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-113/"
+      },
+      "priceJPY": 1265,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [414, 381],
+        "angle": 22.5,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-113/",
+        "https://unitrack.katomodels.com/products/line_single/double_track_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=4"
+      ],
+      "verified": true,
+      "contents": {
+        "20-188:L": 1,
+        "20-188:R": 1
+      }
+    },
+    "20-400": {
+      "item": "20-400",
+      "name": {
+        "en": "248mm Viaduct Straight Track",
+        "ja": "単線高架線路  直線 248mm"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-132/"
+      },
+      "priceJPY": 1210,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-132/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true
+    },
+    "20-410": {
+      "item": "20-410",
+      "name": {
+        "en": "186mm Viaduct Straight Track",
+        "ja": "単線高架線路  直線 186mm"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-134/"
+      },
+      "priceJPY": 1155,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [
+        "The supplied PDF prints 248 mm; the piece is 186 mm."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-134/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true
+    },
+    "20-420": {
+      "item": "20-420",
+      "name": {
+        "en": "124mm Viaduct Straight Track",
+        "ja": "単線高架線路  直線 124mm"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 12.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-136/"
+      },
+      "priceJPY": 1100,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-136/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-440": {
+      "item": "20-440",
+      "name": {
+        "en": "Single Viaduct Straight 62mm",
+        "ja": "単線高架線路 直線 62mm"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 12.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-148/"
+      },
+      "priceJPY": 1045,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-148/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-505": {
+      "item": "20-505",
+      "name": {
+        "en": "Viaduct 249mm Radius 45º Curve Track",
+        "ja": "単線高架線路 曲線R249-45"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-168/"
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 249,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-168/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-510": {
+      "item": "20-510",
+      "name": {
+        "en": "Viaduct 282mm Radius 45º Curve Track",
+        "ja": "単線高架線路 曲線R282-45"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-169/"
+      },
+      "priceJPY": 1375,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 282,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-169/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-520": {
+      "item": "20-520",
+      "name": {
+        "en": "Viaduct 315mm Radius 45º Curve Track",
+        "ja": "単線高架線路 曲線R315-45"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-170/"
+      },
+      "priceJPY": 1430,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 315,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-170/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-530": {
+      "item": "20-530",
+      "name": {
+        "en": "Viaduct 348mm Radius 45º Curve Track",
+        "ja": "単線高架線路 曲線R348-45"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 14.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-171/"
+      },
+      "priceJPY": 1485,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 348,
+        "angle": 45
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-171/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-531": {
+      "item": "20-531",
+      "name": {
+        "en": "Viaduct 348mm Radius 30º Curve Track",
+        "ja": "単線高架線路 曲線R348-30"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-172/"
+      },
+      "priceJPY": 1210,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 348,
+        "angle": 30
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-172/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-540": {
+      "item": "20-540",
+      "name": {
+        "en": "Viaduct 381mm Radius 30º Curve Track",
+        "ja": "単線高架線路 曲線R381-30"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-173/"
+      },
+      "priceJPY": 1265,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 381,
+        "angle": 30
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-173/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=8"
+      ],
+      "verified": true
+    },
+    "20-401": {
+      "item": "20-401",
+      "name": {
+        "en": "Concrete Slab 248mm Double Straight Viaduct Track",
+        "ja": "複線高架直線線路 248mm"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 22,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-133/"
+      },
+      "priceJPY": 1650,
+      "dimensions": {
+        "tracks": 2,
+        "length": 248,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-133/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true
+    },
+    "20-411": {
+      "item": "20-411",
+      "name": {
+        "en": "Concrete Slab 186mm Double Straight Viaduct Track",
+        "ja": "複線高架直線線路 186mm"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 21,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-135/"
+      },
+      "priceJPY": 1540,
+      "dimensions": {
+        "tracks": 2,
+        "length": 186,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-135/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=5"
+      ],
+      "verified": true
+    },
+    "20-422": {
+      "item": "20-422",
+      "name": {
+        "en": "Concrete Slab 124mm Double Straight Viaduct Track",
+        "ja": "複線高架直線線路 124mm"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 20,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-138/"
+      },
+      "priceJPY": 1430,
+      "dimensions": {
+        "tracks": 2,
+        "length": 124,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-138/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-544": {
+      "item": "20-544",
+      "name": {
+        "en": "Concrete Tie Double Viaduct Track Superelevated Curve 414/381mm Radius 45º Curve Track",
+        "ja": "複線高架曲線414/381-45"
+      },
+      "category": "viaduct",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 24,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-174/"
+      },
+      "priceJPY": 2090,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [414, 381],
+        "angle": 45,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-174/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=8"
+      ],
+      "verified": true
+    },
+    "20-545": {
+      "item": "20-545",
+      "name": {
+        "en": "Concrete Tie Double Viaduct Track Superelevated Easement Curve Left, Right 414/381mm",
+        "ja": "複線高架アプローチ線路R414"
+      },
+      "category": "viaduct",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 16,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-175/"
+      },
+      "priceJPY": 1650,
+      "dimensions": {
+        "tracks": 2,
+        "radius": [414, 381],
+        "angle": 22.5,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-175/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=8"
+      ],
+      "verified": true,
+      "contents": {
+        "20-545:L": 1,
+        "20-545:R": 1
+      }
+    },
+    "20-430": {
+      "item": "20-430",
+      "name": {
+        "en": "Single Truss Bridge 248mm Red",
+        "ja": "単線トラス鉄橋(朱)"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-139/"
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-139/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-431": {
+      "item": "20-431",
+      "name": {
+        "en": "Single Truss Bridge 248mm Green",
+        "ja": "単線トラス鉄橋(緑)"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-140/"
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-140/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-432": {
+      "item": "20-432",
+      "name": {
+        "en": "Single Truss Bridge 248mm Gray",
+        "ja": "単線トラス鉄橋(灰)"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-141/"
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-141/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-433": {
+      "item": "20-433",
+      "name": {
+        "en": "Single Truss Bridge 248mm Silver",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-142/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-142/"
+      ],
+      "verified": true
+    },
+    "20-434": {
+      "item": "20-434",
+      "name": {
+        "en": "Single Truss Bridge 248mm Black",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 14,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-143/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-143/"
+      ],
+      "verified": true
+    },
+    "20-435": {
+      "item": "20-435",
+      "name": {
+        "en": "Double Truss Bridge 248mm Green",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 22,
+        "year": null,
+        "source": "Kato USA N/HO track catalog (PDF supplied by the user)"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 2,
+        "length": 248,
+        "trackPitch": 33
+      },
+      "notes": [
+        "Found only in the supplied PDF; not on Kato USA's current list."
+      ],
+      "sources": [
+        "Kato USA N/HO track catalog (PDF supplied by the user)"
+      ],
+      "verified": false
+    },
+    "20-436": {
+      "item": "20-436",
+      "name": {
+        "en": "Double Truss Bridge 248mm Light Blue",
+        "ja": "複線トラス鉄橋(ライトブルー)"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 22,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-144/"
+      },
+      "priceJPY": 1980,
+      "dimensions": {
+        "tracks": 2,
+        "length": 248,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-144/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-437": {
+      "item": "20-437",
+      "name": {
+        "en": "Double Truss Bridge 248mm Silver",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 22,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-145/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 2,
+        "length": 248,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-145/"
+      ],
+      "verified": true
+    },
+    "20-438": {
+      "item": "20-438",
+      "name": {
+        "en": "Double Truss Bridge 248mm Black",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 22,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-146/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 2,
+        "length": 248,
+        "trackPitch": 33
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-146/"
+      ],
+      "verified": true
+    },
+    "20-450": {
+      "item": "20-450",
+      "name": {
+        "en": "Plate Girder Bridge 186mm Red",
+        "ja": "単線プレートガーダー鉄橋(朱)"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-149/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-149/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-451": {
+      "item": "20-451",
+      "name": {
+        "en": "Plate Girder Bridge 186mm Green",
+        "ja": "単線プレートガーダー鉄橋(緑)"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-150/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-150/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-452": {
+      "item": "20-452",
+      "name": {
+        "en": "Plate Girder Bridge 186mm Gray",
+        "ja": "単線プレートガーダー鉄橋(灰)"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-151/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-151/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=6"
+      ],
+      "verified": true
+    },
+    "20-453": {
+      "item": "20-453",
+      "name": {
+        "en": "Plate Girder Bridge 186mm Silver",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-152/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-152/"
+      ],
+      "verified": true
+    },
+    "20-454": {
+      "item": "20-454",
+      "name": {
+        "en": "Plate Girder Bridge 186mm Black",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 13.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-153/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-153/"
+      ],
+      "verified": true
+    },
+    "20-460": {
+      "item": "20-460",
+      "name": {
+        "en": "Deck Plate Girder Bridge 124mm Red",
+        "ja": "単線デッキガーダー鉄橋124 朱"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-158/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-158/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-461": {
+      "item": "20-461",
+      "name": {
+        "en": "Deck Plate Girder Bridge 124mm Green",
+        "ja": "単線デッキガーダー鉄橋124 緑"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-159/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-159/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-462": {
+      "item": "20-462",
+      "name": {
+        "en": "Deck Plate Girder Bridge 124mm Gray",
+        "ja": "単線デッキガーダー鉄橋124 灰"
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-160/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-160/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=7"
+      ],
+      "verified": true
+    },
+    "20-464": {
+      "item": "20-464",
+      "name": {
+        "en": "Deck Plate Girder Bridge 124mm Black",
+        "ja": null
+      },
+      "category": "bridge",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-161/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-161/"
+      ],
+      "verified": true
+    },
+    "20-007": {
+      "item": "20-007",
+      "name": {
+        "en": "Concrete Tie 248mm Straight Track",
+        "ja": "PC直線線路248mm<S248PC> (4本入)"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 12.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/n-concrete-tie-248mm-9-3-4-straight-track-4-pcs/"
+      },
+      "priceJPY": 1056,
+      "dimensions": {
+        "tracks": 1,
+        "length": 248
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/n-concrete-tie-248mm-9-3-4-straight-track-4-pcs/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-017": {
+      "item": "20-017",
+      "name": {
+        "en": "Concrete Tie 186mm Straight Track",
+        "ja": "PC直線線路186mm (4本入) <S186PC>"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/concrete-tie-186mm-7-5-16-straight-tracks186pc/"
+      },
+      "priceJPY": 935,
+      "dimensions": {
+        "tracks": 1,
+        "length": 186
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/concrete-tie-186mm-7-5-16-straight-tracks186pc/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-028": {
+      "item": "20-028",
+      "name": {
+        "en": "Concrete Tie 124mm Straight Track",
+        "ja": "PC直線線路124mm<S124PC> (4本入)"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 11,
+        "year": 2027,
+        "source": "https://katousa.com/product/n-concrete-tie-124mm-4-7-8-straight-track-4-pcs/"
+      },
+      "priceJPY": 935,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/n-concrete-tie-124mm-4-7-8-straight-track-4-pcs/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-054": {
+      "item": "20-054",
+      "name": {
+        "en": "Concrete Tie 62mm Straight Track",
+        "ja": "PC直線線路62mm<S62PC> (4本入)"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 10.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/n-concrete-tie-62mm-2-7-16-straight-track-4-pcs/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/n-concrete-tie-62mm-2-7-16-straight-track-4-pcs/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-055": {
+      "item": "20-055",
+      "name": {
+        "en": "Concrete Tie 62mm Feeder Track",
+        "ja": "PCフィーダー線路62mm<S62FPC> (1本入)"
+      },
+      "category": "feeder",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 7,
+        "year": 2027,
+        "source": "https://katousa.com/product/n-concrete-tie-62mm-2-7-16-feeder-track-1-pc/"
+      },
+      "priceJPY": 605,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/n-concrete-tie-62mm-2-7-16-feeder-track-1-pc/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=2"
+      ],
+      "verified": true
+    },
+    "20-066": {
+      "item": "20-066",
+      "name": {
+        "en": "Concrete Tie 62mm Straight Track With Bumper A",
+        "ja": "PC車止め線路A 62mm (2本入)<S62B-APC>"
+      },
+      "category": "bumper",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 10,
+        "year": 2027,
+        "source": "https://katousa.com/product/concrete-tie-62mm-2-7-16-straight-track-with-bumper-a-s62b-apc/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/concrete-tie-62mm-2-7-16-straight-track-with-bumper-a-s62b-apc/",
+        "https://unitrack.katomodels.com/products/line_single/car_stop",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-067": {
+      "item": "20-067",
+      "name": {
+        "en": "Concrete Tie 62mm Straight Track With Bumper B",
+        "ja": "PC車止め線路B 62mm (2本入) <S62B-BPC>"
+      },
+      "category": "bumper",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 10,
+        "year": 2027,
+        "source": "https://katousa.com/product/concrete-tie-62mm-2-7-16-straight-track-with-bumper-b-s62b-bpc/"
+      },
+      "priceJPY": 880,
+      "dimensions": {
+        "tracks": 1,
+        "length": 62
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/concrete-tie-62mm-2-7-16-straight-track-with-bumper-b-s62b-bpc/",
+        "https://unitrack.katomodels.com/products/line_single/car_stop",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-114": {
+      "item": "20-114",
+      "name": {
+        "en": "Concrete Tie 282mm Radius 45º Curve Track",
+        "ja": "PC曲線線路R282-45°(4本入) <R282-45PC>"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/concrete-tie-282mm-11-radius-45-curve-track/"
+      },
+      "priceJPY": 1045,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 282,
+        "angle": 45
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/concrete-tie-282mm-11-radius-45-curve-track/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-124": {
+      "item": "20-124",
+      "name": {
+        "en": "Concrete Tie 315mm Radius 45º Curve Track",
+        "ja": "PC曲線線路R315-45 °<R315-45PC>(4本入)"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 13,
+        "year": 2027,
+        "source": "https://katousa.com/product/n-concrete-tie-315mm-12-3-8-radius-45-curve-track-4-pcs/"
+      },
+      "priceJPY": 1100,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 315,
+        "angle": 45
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/n-concrete-tie-315mm-12-3-8-radius-45-curve-track-4-pcs/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-152": {
+      "item": "20-152",
+      "name": {
+        "en": "Concrete Tie 718mm Radius 15º Curve Track",
+        "ja": "PC曲線線路R718-15°(4本入) <R718-15PC>"
+      },
+      "category": "single-track",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": 11.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/concrete-tie-718mm-28-1-4-radius-15-curve-track/"
+      },
+      "priceJPY": 990,
+      "dimensions": {
+        "tracks": 1,
+        "radius": 718,
+        "angle": 15
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/concrete-tie-718mm-28-1-4-radius-15-curve-track/",
+        "https://unitrack.katomodels.com/products/line_single/curve_line",
+        "https://www.katomodels.com/stock/result?main_category=8606&page=3"
+      ],
+      "verified": true
+    },
+    "20-026": {
+      "item": "20-026",
+      "name": {
+        "en": "Concrete Slab 124mm Rerailer Track",
+        "ja": "リレーラー線路124mm(2本入)"
+      },
+      "category": "single-track",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": 7,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-69/"
+      },
+      "priceJPY": 605,
+      "dimensions": {
+        "tracks": 1,
+        "length": 124
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-69/",
+        "https://unitrack.katomodels.com/products/line_single/straight_line",
+        "https://www.katomodels.com/stock/result?main_category=8606"
+      ],
+      "verified": true
+    },
+    "20-606-1": {
+      "item": "20-606-1",
+      "name": {
+        "en": "64mm Straight Automatic Signal Track",
+        "ja": null
+      },
+      "category": "single-track",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 75,
+        "year": 2027,
+        "source": "https://katousa.com/product/automatic-3-color-signal-sx-right-handed-straight-track-2-1-2-us-version/"
+      },
+      "priceJPY": null,
+      "dimensions": {
+        "tracks": 1,
+        "length": 64
+      },
+      "notes": [
+        "Catalog only: no geometry in the simulator yet."
+      ],
+      "sources": [
+        "https://katousa.com/product/automatic-3-color-signal-sx-right-handed-straight-track-2-1-2-us-version/"
+      ],
+      "verified": true
+    },
+    "20-861": {
+      "item": "20-861",
+      "name": {
+        "en": "V2 Single Track Viaduct Set",
+        "ja": "V2 立体交差線路セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 120,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-185/"
+      },
+      "priceJPY": 10450,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-185/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v2_set"
+      ],
+      "verified": true,
+      "contents": {
+        "23-015-1": 1,
+        "20-520": 8,
+        "20-420": 2,
+        "20-400": 4,
+        "20-430": 1,
+        "20-000": 4
+      }
+    },
+    "20-862": {
+      "item": "20-862",
+      "name": {
+        "en": "V3 – Rail Yard Switching Track Set",
+        "ja": "V3 車庫用引込線電動ポイントセット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 145,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-186/"
+      },
+      "priceJPY": 11000,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-186/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v3_set"
+      ],
+      "verified": true,
+      "contents": {
+        "24-840": 3,
+        "20-150": 3,
+        "20-046": 3,
+        "20-010": 2,
+        "20-000": 6,
+        "20-030": 2,
+        "20-202": 2,
+        "20-203": 1
+      }
+    },
+    "20-870": {
+      "item": "20-870",
+      "name": {
+        "en": "V11 DOUBLE TRACK SET",
+        "ja": "V11 複線線路セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 185,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-191/"
+      },
+      "priceJPY": 16500,
+      "dimensions": {},
+      "notes": [
+        "Power pack not included."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-191/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v11_set"
+      ],
+      "verified": true,
+      "contents": {
+        "20-004": 7,
+        "20-023": 1,
+        "20-042": 1,
+        "20-043": 1,
+        "20-181": 8,
+        "20-182:L": 4,
+        "20-182:R": 4
+      }
+    },
+    "20-871": {
+      "item": "20-871",
+      "name": {
+        "en": "V12 Double Track Viaduct Set",
+        "ja": "V12 複線線路立体交差セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 225,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-192/"
+      },
+      "priceJPY": 24090,
+      "dimensions": {},
+      "notes": [
+        "Holds concrete-sleeper viaduct and incline pieces that are not sold loose, so it is not matched against layouts."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-192/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v12_set"
+      ],
+      "verified": true
+    },
+    "20-872": {
+      "item": "20-872",
+      "name": {
+        "en": "V13 Double Track Elevated Loop Set",
+        "ja": "V13 複線高架線路基本セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 240,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-193/"
+      },
+      "priceJPY": 21450,
+      "dimensions": {},
+      "notes": [
+        "Power pack not included; two are needed to run both tracks."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-193/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v13_set"
+      ],
+      "verified": true,
+      "contents": {
+        "20-401": 8,
+        "20-544": 6,
+        "20-545:L": 2,
+        "20-545:R": 2,
+        "23-020": 18,
+        "24-828": 2
+      }
+    },
+    "20-873": {
+      "item": "20-873",
+      "name": {
+        "en": "V14 Double Track Inner Loop",
+        "ja": "V14 内側複線線路セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 180,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-194/"
+      },
+      "priceJPY": 16500,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-194/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v14_set"
+      ],
+      "verified": true,
+      "contents": {
+        "20-004": 7,
+        "20-023": 1,
+        "20-042": 1,
+        "20-043": 1,
+        "20-183": 8,
+        "20-184:L": 4,
+        "20-184:R": 4
+      }
+    },
+    "20-874": {
+      "item": "20-874",
+      "name": {
+        "en": "V15 – Double Track set for Station",
+        "ja": "V15 複線駅構内線路セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 65,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-195/"
+      },
+      "priceJPY": 6050,
+      "dimensions": {},
+      "notes": [
+        "Also holds two platform-end bases and two wide arch catenary poles."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-195/",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v15_set"
+      ],
+      "verified": true,
+      "contents": {
+        "20-875": 4,
+        "20-028": 4,
+        "20-051": 1,
+        "20-052": 1
+      }
+    },
+    "20-876": {
+      "item": "20-876",
+      "name": {
+        "en": "V16 Outside Double Track",
+        "ja": "V16 外側複線線路セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 210,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-197/"
+      },
+      "priceJPY": 19250,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-197/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607",
+        "https://www.katomodels.com/product/n/v16_set"
+      ],
+      "verified": true,
+      "contents": {
+        "20-004": 7,
+        "20-023": 1,
+        "20-042": 1,
+        "20-043": 1,
+        "20-185": 8,
+        "20-186:L": 4,
+        "20-186:R": 4
+      }
+    },
+    "20-877": {
+      "item": "20-877",
+      "name": {
+        "en": "V17 Concrete Slab Double Track Oval Set",
+        "ja": "V17 複線スラブ軌道線路セット"
+      },
+      "category": "set",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 120,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-198/"
+      },
+      "priceJPY": 10780,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-198/",
+        "https://unitrack.katomodels.com/products/line_set/v_line_set_series",
+        "https://www.katomodels.com/stock/result?main_category=8607&page=2",
+        "https://www.katomodels.com/product/n/v17_set"
+      ],
+      "verified": true
+    },
+    "23-015-1": {
+      "item": "23-015-1",
+      "name": {
+        "en": "Single Track Incline Pier Set",
+        "ja": "勾配橋脚基本セット"
+      },
+      "category": "pier",
+      "packQty": 10,
+      "msrpUSD": {
+        "amount": 20,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-203/"
+      },
+      "priceJPY": 1760,
+      "dimensions": {
+        "heights": "No. 1 to No. 5, up to 50 mm"
+      },
+      "notes": [
+        "Two each of piers No. 1 to No. 5."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-203/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier"
+      ],
+      "verified": true,
+      "contents": {
+        "23-015-1": 1
+      }
+    },
+    "23-016-1": {
+      "item": "23-016-1",
+      "name": {
+        "en": "Gradual Single Track Incline Pier Set",
+        "ja": "勾配橋脚補助セット"
+      },
+      "category": "pier",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": 16,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-204/"
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-204/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier"
+      ],
+      "verified": true
+    },
+    "23-017-1": {
+      "item": "23-017-1",
+      "name": {
+        "en": "Single Track Pier No. 5, 50 mm",
+        "ja": "橋脚NO5 (5ケ入)"
+      },
+      "category": "pier",
+      "packQty": 5,
+      "msrpUSD": {
+        "amount": 15,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-205/"
+      },
+      "priceJPY": 1210,
+      "dimensions": {
+        "height": 50,
+        "tracks": 1
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-205/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier"
+      ],
+      "verified": true
+    },
+    "23-019": {
+      "item": "23-019",
+      "name": {
+        "en": "Double Track Bridge Pier No. 5, 50 mm",
+        "ja": "複線橋脚 No.5"
+      },
+      "category": "pier",
+      "packQty": 6,
+      "msrpUSD": {
+        "amount": 19,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-206/"
+      },
+      "priceJPY": 1540,
+      "dimensions": {
+        "height": 50,
+        "tracks": 2
+      },
+      "notes": [
+        "Made for the double-track truss bridges; also fits viaducts."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-206/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier",
+        "https://www.e-katomodels2.com/thuhangazo/notice_reprice_unitrace_taxin.pdf"
+      ],
+      "verified": true
+    },
+    "23-020": {
+      "item": "23-020",
+      "name": {
+        "en": "Double Track Viaduct Pier",
+        "ja": "複線高架橋脚（ワイド架線柱台入）"
+      },
+      "category": "pier",
+      "packQty": 6,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1430,
+      "dimensions": {
+        "tracks": 2
+      },
+      "notes": [
+        "Six-legged concrete frame with six bases for wide catenary poles. Kato's product text does not state a height; the simulator takes it as 50 mm like the other level piers."
+      ],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier",
+        "https://www.e-katomodels2.com/thuhangazo/notice_reprice_unitrace_taxin.pdf"
+      ],
+      "verified": true
+    },
+    "23-047": {
+      "item": "23-047",
+      "name": {
+        "en": "Single Track Bridge Pier No. 5, 50 mm",
+        "ja": "単線鉄橋用橋脚No.5 50mm"
+      },
+      "category": "pier",
+      "packQty": 5,
+      "msrpUSD": {
+        "amount": 13,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-207/"
+      },
+      "priceJPY": 1210,
+      "dimensions": {
+        "height": 50,
+        "tracks": 1
+      },
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-207/",
+        "https://unitrack.katomodels.com/products/line_single/iron_bridge",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier"
+      ],
+      "verified": true
+    },
+    "23-048": {
+      "item": "23-048",
+      "name": {
+        "en": "Double Track Incline Pier Basic Set",
+        "ja": "複線勾配橋脚基本セット"
+      },
+      "category": "pier",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": 50,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-208/"
+      },
+      "priceJPY": 3850,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-208/",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier"
+      ],
+      "verified": true
+    },
+    "23-049": {
+      "item": "23-049",
+      "name": {
+        "en": "Double Track Incline Pier Supplementary Set",
+        "ja": "複線勾配橋脚補助セット"
+      },
+      "category": "pier",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2200,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/pier"
+      ],
+      "verified": true
+    },
+    "23-056": {
+      "item": "23-056",
+      "name": {
+        "en": "Catenary Pole Bases",
+        "ja": "架線柱台セット"
+      },
+      "category": "catenary",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": 5,
+        "year": null,
+        "source": "Kato USA N/HO track catalog (PDF supplied by the user)"
+      },
+      "priceJPY": null,
+      "dimensions": {},
+      "notes": [
+        "Holds 16 bases for ground track and 16 for single-track viaduct. Recent pole packs such as 23-060-1 include their own bases."
+      ],
+      "sources": [
+        "https://www.katomodels.com/product/n/catenary_pole",
+        "Kato USA N/HO track catalog (PDF supplied by the user)"
+      ],
+      "verified": false
+    },
+    "23-057-1": {
+      "item": "23-057-1",
+      "name": {
+        "en": "Double Track Arch Catenary Poles",
+        "ja": "複線アーチ架線柱"
+      },
+      "category": "catenary",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 715,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-058-1": {
+      "item": "23-058-1",
+      "name": {
+        "en": "Single Track Rigid-Frame Catenary Poles",
+        "ja": "単線ラーメン架線柱(12本入)"
+      },
+      "category": "catenary",
+      "packQty": 12,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2200,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-059-1": {
+      "item": "23-059-1",
+      "name": {
+        "en": "Single Track Catenary Poles",
+        "ja": "単線架線柱(16本入)"
+      },
+      "category": "catenary",
+      "packQty": 16,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 825,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-060-1": {
+      "item": "23-060-1",
+      "name": {
+        "en": "Double Track Catenary Poles, Truss Beam",
+        "ja": "複線架線柱(8本入)"
+      },
+      "category": "catenary",
+      "packQty": 8,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-211/"
+      },
+      "priceJPY": 825,
+      "dimensions": {},
+      "notes": [
+        "33 mm pitch. Kato markets the wide types (23-061 to 23-063) for canted curves."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-211/",
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-061": {
+      "item": "23-061",
+      "name": {
+        "en": "Double Track Wide Catenary Poles",
+        "ja": "複線ワイド架線柱"
+      },
+      "category": "catenary",
+      "packQty": 10,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1210,
+      "dimensions": {},
+      "notes": [
+        "Concrete poles mounted outside the side wall; wide enough for canted double track, on the ground or a viaduct."
+      ],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-062": {
+      "item": "23-062",
+      "name": {
+        "en": "Double Track Wide Arch Catenary Poles",
+        "ja": "複線ワイドアーチ架線柱"
+      },
+      "category": "catenary",
+      "packQty": 10,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-063": {
+      "item": "23-063",
+      "name": {
+        "en": "Double Track Wide Rigid-Frame Catenary Poles",
+        "ja": "複線ワイドラーメン架線柱"
+      },
+      "category": "catenary",
+      "packQty": 6,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1870,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-064": {
+      "item": "23-064",
+      "name": {
+        "en": "Four Track Wide Catenary Poles",
+        "ja": "4線式ワイド架線柱"
+      },
+      "category": "catenary",
+      "packQty": 10,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1650,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "23-067-1": {
+      "item": "23-067-1",
+      "name": {
+        "en": "Double Track Wide Steel-Tube Beam Catenary Poles, Gray",
+        "ja": "複線ワイド鋼管ビーム架線柱 (灰・12本入)"
+      },
+      "category": "catenary",
+      "packQty": 12,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1980,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/line_single/wiring_post",
+        "https://www.katomodels.com/stock/result?main_category=8620",
+        "https://www.katomodels.com/product/n/catenary_pole"
+      ],
+      "verified": true
+    },
+    "24-815": {
+      "item": "24-815",
+      "name": {
+        "en": "UniJoiner",
+        "ja": "ユニジョイナー"
+      },
+      "category": "track-accessory",
+      "packQty": 20,
+      "msrpUSD": {
+        "amount": 6.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/unijoiner/"
+      },
+      "priceJPY": 440,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/unijoiner/",
+        "https://unitrack.katomodels.com/products/line_single/accessory"
+      ],
+      "verified": true
+    },
+    "24-816": {
+      "item": "24-816",
+      "name": {
+        "en": "Insulated UniJoiner",
+        "ja": "絶縁ジョイナー"
+      },
+      "category": "track-accessory",
+      "packQty": 20,
+      "msrpUSD": {
+        "amount": 6.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/insulated-unijoiner/"
+      },
+      "priceJPY": 440,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/insulated-unijoiner/",
+        "https://unitrack.katomodels.com/products/line_single/accessory"
+      ],
+      "verified": true
+    },
+    "24-817": {
+      "item": "24-817",
+      "name": {
+        "en": "S-Joiner",
+        "ja": "Sジョイナー"
+      },
+      "category": "track-accessory",
+      "packQty": 20,
+      "msrpUSD": {
+        "amount": 6.5,
+        "year": 2027,
+        "source": "https://katousa.com/product/viaduct-s-joiner/"
+      },
+      "priceJPY": 440,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/viaduct-s-joiner/",
+        "https://unitrack.katomodels.com/products/line_single/elevated_line"
+      ],
+      "verified": true
+    },
+    "24-818": {
+      "item": "24-818",
+      "name": {
+        "en": "Terminal UniJoiners",
+        "ja": "ターミナル・ユニジョイナー"
+      },
+      "category": "feeder",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 5,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-228/"
+      },
+      "priceJPY": 385,
+      "dimensions": {
+        "cable": 900
+      },
+      "notes": [
+        "Replaces a joint's UniJoiners to feed track where a feeder piece does not fit."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-228/",
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx"
+      ],
+      "verified": true
+    },
+    "24-825": {
+      "item": "24-825",
+      "name": {
+        "en": "DC Extension Cord",
+        "ja": "延長コード(DC)青白"
+      },
+      "category": "feeder",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 4,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-229/"
+      },
+      "priceJPY": 275,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-229/",
+        "https://unitrack.katomodels.com/products/control_equipment"
+      ],
+      "verified": true
+    },
+    "24-828": {
+      "item": "24-828",
+      "name": {
+        "en": "Double Track Viaduct Feeder",
+        "ja": "複線高架線路フィーダー"
+      },
+      "category": "feeder",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 10,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-232/"
+      },
+      "priceJPY": 726,
+      "dimensions": {
+        "cable": 900
+      },
+      "notes": [
+        "Feeds one track from under the viaduct. V13 includes two, one per track."
+      ],
+      "sources": [
+        "https://katousa.com/product/product-232/",
+        "https://unitrack.katomodels.com/products/control_equipment"
+      ],
+      "verified": true
+    },
+    "24-840": {
+      "item": "24-840",
+      "name": {
+        "en": "Turnout Control Switch",
+        "ja": "ポイントスイッチ"
+      },
+      "category": "control",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 12,
+        "year": 2027,
+        "source": "https://katousa.com/product/turnout-control-switch-black/"
+      },
+      "priceJPY": 770,
+      "dimensions": {},
+      "notes": [
+        "Currently sold as 24-840BK (black)."
+      ],
+      "sources": [
+        "https://katousa.com/product/turnout-control-switch-black/",
+        "https://www.e-katomodels2.com/shop/g/g24-840BK/"
+      ],
+      "verified": true
+    },
+    "24-841": {
+      "item": "24-841",
+      "name": {
+        "en": "Turnout Extension Cord",
+        "ja": "ポイント延長コード"
+      },
+      "category": "control",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 4,
+        "year": 2027,
+        "source": "https://katousa.com/product/product-237/"
+      },
+      "priceJPY": 275,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/product-237/",
+        "https://unitrack.katomodels.com/products/line_single/accessory"
+      ],
+      "verified": true
+    },
+    "22-018BK": {
+      "item": "22-018BK",
+      "name": {
+        "en": "Power Pack Standard SX",
+        "ja": "パワーパック スタンダードSX (ACアダプター別売)"
+      },
+      "category": "power",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 80,
+        "year": 2027,
+        "source": "https://katousa.com/product/kato-power-pack-sx-w-ac-adapter/"
+      },
+      "priceJPY": 6600,
+      "dimensions": {
+        "output": "DC 0-16 V"
+      },
+      "notes": [
+        "The US version is 22-018BK-1. In Japan the AC adapter (22-082, 2,860 yen) is sold separately and is not in the yen price."
+      ],
+      "sources": [
+        "https://katousa.com/product/kato-power-pack-sx-w-ac-adapter/",
+        "https://www.katomodels.com/stock/result?main_category=8616"
+      ],
+      "verified": true
+    },
+    "22-019": {
+      "item": "22-019",
+      "name": {
+        "en": "Smart Controller",
+        "ja": "スマートコントローラー(ACアダプター別売)"
+      },
+      "category": "power",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 170,
+        "year": 2027,
+        "source": "https://katousa.com/product/kato-smart-device-controller/"
+      },
+      "priceJPY": 14850,
+      "dimensions": {},
+      "notes": [
+        "In Japan the AC adapter is sold separately."
+      ],
+      "sources": [
+        "https://katousa.com/product/kato-smart-device-controller/",
+        "https://unitrack.katomodels.com/products/control_equipment",
+        "https://www.katomodels.com/stock/result?main_category=8616"
+      ],
+      "verified": true
+    },
+    "22-082": {
+      "item": "22-082",
+      "name": {
+        "en": "AC Adapter for N Gauge",
+        "ja": "N用ACアダプター"
+      },
+      "category": "power",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": 40,
+        "year": 2027,
+        "source": "https://katousa.com/product/kato-power-supply-12v-n-scale/"
+      },
+      "priceJPY": 2860,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://katousa.com/product/kato-power-supply-12v-n-scale/",
+        "https://unitrack.katomodels.com/products/control_equipment",
+        "https://www.katomodels.com/stock/result?main_category=8616"
+      ],
+      "verified": true
+    },
+    "23-122": {
+      "item": "23-122",
+      "name": {
+        "en": "Suburban Overhead Station",
+        "ja": "近郊形橋上駅舎"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 6380,
+      "dimensions": {
+        "length": 248,
+        "width": 149
+      },
+      "notes": [
+        "Fits the standard island platform 23-171. Needs modifying to fit the DX platforms."
+      ],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621"
+      ],
+      "verified": true
+    },
+    "23-123": {
+      "item": "23-123",
+      "name": {
+        "en": "Suburban Overhead Station Extension",
+        "ja": "近郊形橋上駅舎 拡張セット"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4400,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621"
+      ],
+      "verified": true
+    },
+    "23-125": {
+      "item": "23-125",
+      "name": {
+        "en": "Viaduct Station Set",
+        "ja": "高架駅セット"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 9790,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/elevated_station",
+        "https://www.katomodels.com/stock/result?main_category=8621"
+      ],
+      "verified": true
+    },
+    "23-150": {
+      "item": "23-150",
+      "name": {
+        "en": "Suburban Island Platform DX A",
+        "ja": "近郊形ホームDX 島式A"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621"
+      ],
+      "verified": true
+    },
+    "23-151": {
+      "item": "23-151",
+      "name": {
+        "en": "Suburban Island Platform DX B",
+        "ja": "近郊形ホームDX 島式B"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621"
+      ],
+      "verified": true
+    },
+    "23-152": {
+      "item": "23-152",
+      "name": {
+        "en": "Suburban Island Platform DX Ends B",
+        "ja": "近郊形ホームDX 島式エンドB"
+      },
+      "category": "station",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1980,
+      "dimensions": {
+        "length": 200
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-160": {
+      "item": "23-160",
+      "name": {
+        "en": "Suburban Island Platform DX Set",
+        "ja": "近郊形ホームDX 島式セット"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 6820,
+      "dimensions": {
+        "length": 896
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-163": {
+      "item": "23-163",
+      "name": {
+        "en": "Platform Doors for 4-Door Cars",
+        "ja": "ホームドア 4ドア用(6両分×2組入)"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1980,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-165": {
+      "item": "23-165",
+      "name": {
+        "en": "Platform Waiting Room and Elevator",
+        "ja": "近郊形ホーム待合室・エレベーター"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1100,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home_dx",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-170": {
+      "item": "23-170",
+      "name": {
+        "en": "Island Platform Set",
+        "ja": "島式ホームセット"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {
+        "length": 896
+      },
+      "notes": [
+        "Platform A, platform B and two 200 mm ends, for six-car trains on both sides."
+      ],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-171": {
+      "item": "23-171",
+      "name": {
+        "en": "Island Platform A",
+        "ja": "島式ホームA"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1540,
+      "dimensions": {
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-172": {
+      "item": "23-172",
+      "name": {
+        "en": "Island Platform B with Stairs",
+        "ja": "島式ホームB(階段付)"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1540,
+      "dimensions": {
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-173": {
+      "item": "23-173",
+      "name": {
+        "en": "Island Platform C, No Roof",
+        "ja": "島式ホームC(屋根なし 2本入)"
+      },
+      "category": "station",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "length": 248
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-174": {
+      "item": "23-174",
+      "name": {
+        "en": "Island Platform Ends A",
+        "ja": "島式ホームエンドA(2本入)"
+      },
+      "category": "station",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1100,
+      "dimensions": {
+        "length": 200
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-175": {
+      "item": "23-175",
+      "name": {
+        "en": "Island Platform Ends B, for R718-15",
+        "ja": "島式ホームエンドB(左右各1本入)"
+      },
+      "category": "station",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1100,
+      "dimensions": {
+        "length": 200
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-177": {
+      "item": "23-177",
+      "name": {
+        "en": "Side Platform Set",
+        "ja": "対向式ホームセット"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8621&page=2"
+      ],
+      "verified": true
+    },
+    "23-200": {
+      "item": "23-200",
+      "name": {
+        "en": "Overhead Station",
+        "ja": "橋上駅舎"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {
+        "length": 338,
+        "width": 137
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-210": {
+      "item": "23-210",
+      "name": {
+        "en": "Ground-Level Station",
+        "ja": "地上駅舎"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {
+        "length": 125,
+        "width": 73
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-211": {
+      "item": "23-211",
+      "name": {
+        "en": "Suburban Ground-Level Station",
+        "ja": "近郊形地上駅舎"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 6050,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-234": {
+      "item": "23-234",
+      "name": {
+        "en": "Suburban Footbridge",
+        "ja": "近郊形跨線橋"
+      },
+      "category": "station",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2970,
+      "dimensions": {
+        "length": 111,
+        "width": 119
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/station_home",
+        "https://www.katomodels.com/stock/result?main_category=8622&page=2"
+      ],
+      "verified": true
+    },
+    "23-300": {
+      "item": "23-300",
+      "name": {
+        "en": "Electric Train Depot",
+        "ja": "電車庫"
+      },
+      "category": "railway",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2420,
+      "dimensions": {
+        "length": 187,
+        "width": 96
+      },
+      "notes": [
+        "Two-track kit; fits 33 mm and 49.5 mm pitch."
+      ],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/railway_facility",
+        "https://www.katomodels.com/stock/result?main_category=8622&page=2"
+      ],
+      "verified": true
+    },
+    "23-310": {
+      "item": "23-310",
+      "name": {
+        "en": "Trackside Crew Room",
+        "ja": "詰所"
+      },
+      "category": "railway",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3960,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/railway_facility",
+        "https://www.katomodels.com/stock/result?main_category=8622&page=2"
+      ],
+      "verified": true
+    },
+    "23-315": {
+      "item": "23-315",
+      "name": {
+        "en": "Signal Tower and Station Office",
+        "ja": "信号所・駅事務所"
+      },
+      "category": "railway",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3080,
+      "dimensions": {
+        "signalTower": [61.5, 40],
+        "stationOffice": [58, 28]
+      },
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/railway_facility",
+        "https://www.katomodels.com/stock/result?main_category=8622&page=2"
+      ],
+      "verified": true
+    },
+    "23-225": {
+      "item": "23-225",
+      "name": {
+        "en": "Wooden Engine House",
+        "ja": "木造機関庫"
+      },
+      "category": "railway",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3740,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/railway_facility",
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-214": {
+      "item": "23-214",
+      "name": {
+        "en": "Signals and Route Signs",
+        "ja": "信号・方向板"
+      },
+      "category": "railway",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1210,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-227": {
+      "item": "23-227",
+      "name": {
+        "en": "Trackside Drains",
+        "ja": "側溝(4枚入)"
+      },
+      "category": "railway",
+      "packQty": 4,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 605,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://unitrack.katomodels.com/products/station_yard/railway_facility",
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-402A": {
+      "item": "23-402A",
+      "name": {
+        "en": "Two-Storey Apartments, Blue",
+        "ja": "二階建アパート (ブルー)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-402D": {
+      "item": "23-402D",
+      "name": {
+        "en": "Two-Storey Apartments, Navy",
+        "ja": "二階建アパート(ネイビー)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-403A": {
+      "item": "23-403A",
+      "name": {
+        "en": "House with Garden 1, Beige",
+        "ja": "庭のある家1 (ベージュ)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-403D": {
+      "item": "23-403D",
+      "name": {
+        "en": "House with Garden 1, Charcoal",
+        "ja": "庭のある家1(チャコールグレー)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-404A": {
+      "item": "23-404A",
+      "name": {
+        "en": "House with Garden 2, Brown",
+        "ja": "庭のある家2 (ブラウン)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-404D": {
+      "item": "23-404D",
+      "name": {
+        "en": "House with Garden 2, White",
+        "ja": "庭のある家2(ホワイト)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-405A": {
+      "item": "23-405A",
+      "name": {
+        "en": "Two-Family House, Gray",
+        "ja": "二世帯住宅 (グレー)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-405D": {
+      "item": "23-405D",
+      "name": {
+        "en": "Two-Family House, Dark Gray",
+        "ja": "二世帯住宅(ダークグレー)"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3300,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-406": {
+      "item": "23-406",
+      "name": {
+        "en": "Family Restaurant A",
+        "ja": "ファミリーレストランＡ"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4950,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-407": {
+      "item": "23-407",
+      "name": {
+        "en": "Family Restaurant, Denny's",
+        "ja": "ファミリーレストラン　デニーズ"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4950,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-408A": {
+      "item": "23-408A",
+      "name": {
+        "en": "Town Shop 1, Red",
+        "ja": "タウンショップ1（レッド）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3850,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623"
+      ],
+      "verified": true
+    },
+    "23-408B": {
+      "item": "23-408B",
+      "name": {
+        "en": "Town Shop 1, Blue",
+        "ja": "タウンショップ1（ブルー）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3850,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-431A": {
+      "item": "23-431A",
+      "name": {
+        "en": "Office Building 1, Brick",
+        "ja": "オフィスビル１（レンガ）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4180,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-432A": {
+      "item": "23-432A",
+      "name": {
+        "en": "Business Building 1, Gray",
+        "ja": "ビジネスビル１（グレー）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4620,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-433A": {
+      "item": "23-433A",
+      "name": {
+        "en": "Shopping Building 1, Blue",
+        "ja": "ショッピングビル１ブルー"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4620,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-434A": {
+      "item": "23-434A",
+      "name": {
+        "en": "Office Building 2, Gray",
+        "ja": "オフィスビル２グレー"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4620,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=3"
+      ],
+      "verified": true
+    },
+    "23-435A": {
+      "item": "23-435A",
+      "name": {
+        "en": "Business Building 2, Ivory",
+        "ja": "ビジネスビル２（アイボリー）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 4620,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=3"
+      ],
+      "verified": true
+    },
+    "23-436C": {
+      "item": "23-436C",
+      "name": {
+        "en": "Tenant Building 1, Gray",
+        "ja": "テナントビル1（グレー）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 5280,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=3"
+      ],
+      "verified": true
+    },
+    "23-437C": {
+      "item": "23-437C",
+      "name": {
+        "en": "Fashion Building 1, Beige",
+        "ja": "ファッションビル1（ベージュ）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 5280,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=3"
+      ],
+      "verified": true
+    },
+    "23-438C": {
+      "item": "23-438C",
+      "name": {
+        "en": "Brand Building 1, Silver",
+        "ja": "ブランドビル1（シルバー）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 5280,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=3"
+      ],
+      "verified": true
+    },
+    "23-439B": {
+      "item": "23-439B",
+      "name": {
+        "en": "Brand Building 2, Brown",
+        "ja": "ブランドビル2（ブラウン）"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 5280,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=3"
+      ],
+      "verified": true
+    },
+    "23-454": {
+      "item": "23-454",
+      "name": {
+        "en": "Local Post Office",
+        "ja": "地方郵便局"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2640,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=4"
+      ],
+      "verified": true
+    },
+    "23-456": {
+      "item": "23-456",
+      "name": {
+        "en": "Station Taxi Office",
+        "ja": "駅前タクシー営業所"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2695,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=4"
+      ],
+      "verified": true
+    },
+    "23-458": {
+      "item": "23-458",
+      "name": {
+        "en": "Local Bank",
+        "ja": "地方銀行"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3850,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=4"
+      ],
+      "verified": true
+    },
+    "23-460": {
+      "item": "23-460",
+      "name": {
+        "en": "Local Police Station",
+        "ja": "地方警察署"
+      },
+      "category": "building",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3080,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=4"
+      ],
+      "verified": true
+    },
+    "23-411": {
+      "item": "23-411",
+      "name": {
+        "en": "Station Square Road Set",
+        "ja": "駅前道路セット"
+      },
+      "category": "town",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 5500,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-416": {
+      "item": "23-416",
+      "name": {
+        "en": "Station Square Accessories",
+        "ja": "駅前アクセサリーセット"
+      },
+      "category": "town",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2750,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-418": {
+      "item": "23-418",
+      "name": {
+        "en": "Park and Car Park Set",
+        "ja": "公園・駐車場セット"
+      },
+      "category": "town",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 3960,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-421": {
+      "item": "23-421",
+      "name": {
+        "en": "Town Accessories",
+        "ja": "タウンアクセサリーセット"
+      },
+      "category": "town",
+      "packQty": 1,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1980,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8623&page=2"
+      ],
+      "verified": true
+    },
+    "23-215": {
+      "item": "23-215",
+      "name": {
+        "en": "Utility Poles and Street Lights",
+        "ja": "電柱・街路灯"
+      },
+      "category": "town",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1650,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-216": {
+      "item": "23-216",
+      "name": {
+        "en": "Bus Stops",
+        "ja": "バス停"
+      },
+      "category": "town",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 880,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-213": {
+      "item": "23-213",
+      "name": {
+        "en": "Guard Rails",
+        "ja": "ガードレール"
+      },
+      "category": "town",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1100,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8622"
+      ],
+      "verified": true
+    },
+    "23-505": {
+      "item": "23-505",
+      "name": {
+        "en": "Cars 1, 1990s Toyota",
+        "ja": "乗用車セット1 (90年代トヨタ車)  6台入"
+      },
+      "category": "vehicle",
+      "packQty": 6,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1540,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8624"
+      ],
+      "verified": true
+    },
+    "23-520": {
+      "item": "23-520",
+      "name": {
+        "en": "Cars 2, 1990s Nissan",
+        "ja": "乗用車セット2 (90年代日産車) 8台入"
+      },
+      "category": "vehicle",
+      "packQty": 8,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1650,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8624"
+      ],
+      "verified": true
+    },
+    "23-506": {
+      "item": "23-506",
+      "name": {
+        "en": "City Buses",
+        "ja": "路線バス(2台入)"
+      },
+      "category": "vehicle",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8624"
+      ],
+      "verified": true
+    },
+    "23-519": {
+      "item": "23-519",
+      "name": {
+        "en": "Taxis 1",
+        "ja": "タクシーセット1"
+      },
+      "category": "vehicle",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8624"
+      ],
+      "verified": true
+    },
+    "23-508": {
+      "item": "23-508",
+      "name": {
+        "en": "Kei Vans and Kei Trucks",
+        "ja": "軽バン・軽トラ"
+      },
+      "category": "vehicle",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2420,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8624"
+      ],
+      "verified": true
+    },
+    "23-600A": {
+      "item": "23-600A",
+      "name": {
+        "en": "Hino Poncho Community Buses, Yellow and Blue",
+        "ja": "日野ポンチョ イエロー・あおぞら(2台入)"
+      },
+      "category": "vehicle",
+      "packQty": 2,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 2640,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8624&page=3"
+      ],
+      "verified": true
+    },
+    "24-201": {
+      "item": "24-201",
+      "name": {
+        "en": "Train Crew",
+        "ja": "乗務員"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    },
+    "24-202": {
+      "item": "24-202",
+      "name": {
+        "en": "Station Staff",
+        "ja": "駅員"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    },
+    "24-203": {
+      "item": "24-203",
+      "name": {
+        "en": "Track Workers",
+        "ja": "鉄道作業員"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    },
+    "24-204": {
+      "item": "24-204",
+      "name": {
+        "en": "Standing Passengers",
+        "ja": "立っている乗客"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    },
+    "24-205": {
+      "item": "24-205",
+      "name": {
+        "en": "Seated Passengers",
+        "ja": "座っている乗客"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    },
+    "24-207": {
+      "item": "24-207",
+      "name": {
+        "en": "Walking Passengers",
+        "ja": "歩いている乗客"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    },
+    "24-210": {
+      "item": "24-210",
+      "name": {
+        "en": "Students",
+        "ja": "学生"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    },
+    "24-212": {
+      "item": "24-212",
+      "name": {
+        "en": "Passers-by",
+        "ja": "通行人"
+      },
+      "category": "people",
+      "packQty": null,
+      "msrpUSD": {
+        "amount": null,
+        "year": null,
+        "source": null
+      },
+      "priceJPY": 1320,
+      "dimensions": {},
+      "notes": [],
+      "sources": [
+        "https://www.katomodels.com/stock/result?main_category=8629"
+      ],
+      "verified": true
+    }
+  }
+}
