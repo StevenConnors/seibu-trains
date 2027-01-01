@@ -71,6 +71,9 @@ export function createSurface({ atlas, headColor, unit, kind }) {
         if (part == 3) diffuseColor.rgb *= .62;`)
       .replace("#include <roughnessmap_fragment>", `float roughnessFactor = clamp(vFx.y + .05 + (below ? .12 : 0.) + (speck - .5) * .07, .1, 1.);`)
       .replace("#include <metalnessmap_fragment>", `float metalnessFactor = vFx.x * (below ? .45 : .82);`)
+      .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>
+        // Opposed normals can cancel on thin parts; a NaN here would bloom into a black spot.
+        if (!(dot(vNormal, vNormal) > 1e-6)) { normal = normalize(vViewPosition); nonPerturbedNormal = normal; }`)
       .replace("#include <emissivemap_fragment>", `
         vec3 saloon = mix(vec3(1., .78, .52), vec3(1., .95, .86), .55) * simLamp.z;
         if (part == 1) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6), simLamp.x * .5); totalEmissiveRadiance += simHead * simLamp.x * 7. * vFx.w; }
