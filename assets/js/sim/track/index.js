@@ -15,7 +15,7 @@ const CELL = 320;
 // setCatenary(bool), piers, masts }.
 export async function createTrack(ctx, network) {
   const group = new THREE.Group(); group.name = "track";
-  const materials = createMaterials(), site = SITES[network.layout === undefined ? "" : ctx.sim?.layoutId];
+  const materials = createMaterials(), site = SITES[ctx.sim?.layoutId];
   const out = {
     group, bed: new Geo({ aTie: 3 }), deck: new Geo({ aTie: 3 }), rail: new Geo({ aSide: 4 }), solid: new Geo(), silver: new Geo(),
     plastic: new Geo(), metal: new Geo(), mast: new Geo(), wire: new Geo({ aRun: 4 }),

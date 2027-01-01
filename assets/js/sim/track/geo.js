@@ -45,10 +45,9 @@ export class Geo {
     if (g.lengthSq() < 1e-12) g.copy(c).sub(b).cross(d.clone().sub(c));
     const ns = Array.isArray(n) ? n : null;
     const flat = ns ? ns[0] : n ?? g.clone().normalize();
-    const w = (e, i) => e?.[i];
     const auto = [0, 0, a.distanceTo(b), 0, a.distanceTo(b), b.distanceTo(c), 0, b.distanceTo(c)];
     const q = uvs ?? auto;
-    const k = [a, b, c, d].map((p, i) => this.vert(p, ns ? ns[i] : flat, q[i * 2], q[i * 2 + 1], w(extras, i)));
+    const k = [a, b, c, d].map((p, i) => this.vert(p, ns ? ns[i] : flat, q[i * 2], q[i * 2 + 1], extras?.[i]));
     if (g.dot(flat) >= 0) this.idx.push(k[0], k[1], k[2], k[0], k[2], k[3]);
     else this.idx.push(k[0], k[2], k[1], k[0], k[3], k[2]);
   }
