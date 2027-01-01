@@ -95,7 +95,7 @@ LAYOUTS["one-tatami"] = {
 // The yard ladder runs at 15 degrees, so No. 6 turnouts set the roads 48 mm apart.
 const quarter = (curve, easement) => [easement, curve, { p: easement, at: "out", exit: "in", mirror: true }];
 const express90 = quarter("20-185", "20-186"), main90 = quarter("20-181", "20-182"), viaduct90 = quarter("20-544", "20-545");
-const ROADS = [8, 7, 7, 6, 5, 5, 4, 3, 2, 2];
+const ROADS = [8, 7, 7, 6, 5, 5, 4, 3, 3, 3];
 const grand = LAYOUTS["six-tatami"] = {
   name: { en: "Six tatami", ja: "六畳レイアウト" },
   board: { width: 3640, depth: 2730 },
@@ -164,4 +164,8 @@ LAYOUTS["one-tatami"].structures = list(`
   23-402A 23-402D 23-403A*5 23-403D*2 23-404A*5 23-405A*2 23-405D*2
   23-505 24-212
 `);
-grand.structures = main.structures;
+grand.structures = list(`
+  23-170 23-122 23-300*2 23-315*4 23-402A*2 23-402D*7 23-403A*12 23-403D*5 23-404A*10 23-405A*7 23-405D*4
+  23-406*2 23-408A*16 23-408B*17 23-431A*20 23-433A*2 23-435A*27 23-436C*13 23-437C*6 23-454*3
+  23-506 23-505 24-204 24-207
+`);

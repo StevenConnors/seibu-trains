@@ -132,7 +132,7 @@ export function createProps(ctx, plan, network, planting) {
   for (const z of plan.zebras) if (!z.along) for (const d of [-1, 1]) sign(z.x - d * 13, z.y + d * (plan.kerbed.length ? 24 : 21), d > 0 ? 180 : 0, [SIGN.crossing], 4.4, 16);
   if (plan.kerbed.length) for (const [x, y, h, c] of [[-900, -626, 180, [SIGN.limit, SIGN.noPark]], [180, -674, 0, [SIGN.limit]], [860, -626, 180, [SIGN.noPark]], [-1000, 584, 180, [SIGN.thirty, SIGN.noPark]], [280, 536, 0, [SIGN.thirty]], [296, -612, -90, [SIGN.parking]], [596, -300, 90, [SIGN.thirty]]]) sign(x, y, h, c, 4.2, 17);
   const mirror = (x, y, heading) => { if (!ok(x, y, .8)) return; at(kit, x, y, floor(x, y), heading); kit.tube([0, -1, 0], [0, 17, 0], .45, .45, 0xe4701e, PAINT, 7); const c = signCell(SIGN.mirror), r = 3; kit.quad([.8, 14.5, r], [.8, 14.5, -r], [.8, 14.5 + 2 * r, -r], [.8, 14.5 + 2 * r, r], 0xffffff, [.05, .6, 0], c); kit.box(.4, 20.8, 0, 1.8, .35, 4, 0xe4701e, PAINT); };
-  if (kx) { mirror(592, -676, 45); mirror(648, -624, 225); mirror(-612, -622, 250); mirror(646, -97, 225); }
+  if (plan.kerbed.length) { mirror(592, -676, 45); mirror(648, -624, 225); mirror(-612, -622, 250); mirror(646, -97, 225); }
 
   // White guard rails (ガードレール) where roads meet the railway or a pond.
   const guard = (ax, ay, bx, by) => {
@@ -197,7 +197,7 @@ export function createProps(ctx, plan, network, planting) {
   for (const [list, pose, n] of [[plan.fields.filter(f => f.kind !== "flooded"), "stand", 11]]) for (let i = 0; i < n && list.length; i++) { const f = list[i * 3 % list.length], x = rng.range(f.rect[0] + 20, f.rect[2] - 20), y = rng.range(f.rect[1] + 12, f.rect[3] - 12); if (f.sdf(x, y) < -6) stand(x, y, GROUND + floor(x, y), rng() * 360, i % 2 ? "bend" : pose); }
   for (let i = 0; i < (plan.ponds.length ? 7 : 0); i++) { const p = plan.ponds[0], a = i * .9 + .4; for (let r = .9; r < 1.5; r += .02) { const x = p.x + Math.cos(a) * p.rx * r, y = p.y + Math.sin(a) * p.ry * r; if (p.sdf(x, y) > 6) { stand(x, y, GROUND + floor(x, y), a / RAD + 180, i % 2 ? "stand" : "sit"); break; } } }
   if (plan.shrine) for (const [dx, dy, h] of [[-8, -6, 90], [7, -12, 80], [0, -72, 90], [18, 10, 200]]) { const x = plan.shrine.x + dx, y = plan.shrine.y + dy; stand(x, y, GROUND + floor(x, y) + .8, h, "walk"); }
-  if (!plan.kerbed.length) for (let x = -560; x < 560; x += rng.range(30, 90)) { const y = (rng() < .5 ? 1 : -1) * 17.2; stand(x, y, GROUND + .1, rng() < .5 ? 0 : 180, "walk"); }
+  for (const [line, from, to] of plan.walks ?? []) for (let x = from; x < to; x += rng.range(30, 90)) { const y = line + (rng() < .5 ? 1 : -1) * 17.2; stand(x, y, GROUND + .1, rng() < .5 ? 0 : 180, "walk"); }
 
   const meshes = [], solid = (k, cast) => { if (!k.p.length) return null; const mesh = new THREE.Mesh(k.build(), material); mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh); meshes.push(mesh); return mesh; };
   flat.split(plan.width, 4).forEach(k => solid(k, false)); kit.split(plan.width, 4).forEach(k => solid(k, true));

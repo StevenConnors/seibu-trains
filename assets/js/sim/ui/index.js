@@ -3,6 +3,7 @@ import { modelInfo } from "./fleet.js";
 import { KMH } from "../ops/index.js";
 import { createPlan } from "./plan.js";
 import { createTrainsPanel, stateText } from "./trains-panel.js";
+import { createMaps } from "./maps.js";
 import { createPartsPanel } from "./parts.js";
 import { createEditor } from "./editor.js";
 import { createSound } from "./sound.js";
@@ -19,7 +20,7 @@ const clockText = hour => { const minutes = Math.round(hour * 60) % 1440; return
 // Page controls. `app` is the object built in ../main.js.
 export function createUI(app) {
   const root = document.getElementById("sim-ui"), { query, capture } = app.ctx;
-  const ui = { selected: null, select, changeLayout, update };
+  const ui = { selected: null, select, changeLayout, update, startCustom: () => view("build").start() };
   const sound = createSound(app);
   let camera = store.get("camera", "orbit"), open = null, age = 1, hidden = false, lastNetwork = null;
   if (!CAMERAS.includes(camera)) camera = "orbit";
@@ -72,21 +73,22 @@ export function createUI(app) {
     el("div.dock-tools", {}, pauseButton, soundButton, hideButton));
 
   // ---- Header and panels
-  const layoutSelect = el("select", { "aria-label": t("layout"), onchange: () => layoutSelect.value === "custom" && !app.layouts.custom ? panels.build.view.start() : changeLayout(layoutSelect.value) });
+  const mapName = el("span"), mapButton = el("button.layout-picker", { type: "button", "aria-expanded": "false", onclick: () => show(open === "maps" ? null : "maps") }, mapName, icon("hide"));
   const other = lang === "ja" ? "en" : "ja";
   const language = el("a.sim-language.mono", { href: lang === "ja" ? "/simulator/" : "/ja/simulator/", lang: other, hreflang: other, onclick: () => { language.href = language.getAttribute("href").split(/[?#]/)[0] + `?layout=${app.layoutId === "custom" ? "three-tatami" : app.layoutId}` + location.hash; } }, lang === "ja" ? "EN" : "日本語");
   const panels = {};
   const tabs = el("nav.sim-tabs", { "aria-label": t("settings") });
   const title = el("h2", { tabindex: "-1" }), content = el("div.panel-body"), panel = el("aside.sim-panel", { hidden: true, "aria-labelledby": "panel-title" }, el("header", {}, title, iconButton("close", t("close"), () => show(null))), content);
   title.id = "panel-title";
-  const views = { trains: () => createTrainsPanel(app, ui), plan: () => createPlan(app, ui), parts: () => createPartsPanel(app), build: () => createEditor(app, ui), settings: settingsPanel };
+  const views = { maps: () => createMaps(app, ui), trains: () => createTrainsPanel(app, ui), plan: () => createPlan(app, ui), parts: () => createPartsPanel(app), build: () => createEditor(app, ui), settings: settingsPanel };
   for (const id of Object.keys(views)) {
+    if (id === "maps") { panels.maps = { button: mapButton, view: null }; continue; }
     const button = el("button", { type: "button", "aria-expanded": "false", onclick: () => show(open === id ? null : id) }, t(id));
     panels[id] = { button, view: null };
     tabs.append(button);
   }
   const reveal = el("button.reveal", { type: "button", "aria-label": t("show"), hidden: true, onclick: () => setHidden(false) }, icon("show"));
-  root.replaceChildren(el("header.sim-header", {}, el("a.brand", { href: lang === "ja" ? "/ja/" : "/", "aria-label": t("home") }, "Seibu ", el("i", {}, "trains")), el("label.layout-picker", {}, layoutSelect), language), tabs, panel, dock, reveal);
+  root.replaceChildren(el("header.sim-header", {}, el("a.brand", { href: lang === "ja" ? "/ja/" : "/", "aria-label": t("home") }, "Seibu ", el("i", {}, "trains")), mapButton, language), tabs, panel, dock, reveal);
 
   function view(id) { return panels[id].view ??= views[id](); }
   function show(id) {
@@ -145,9 +147,8 @@ export function createUI(app) {
   }
   function refreshLayout() {
     lastNetwork = app.network;
-    const entries = Object.entries(app.layouts).map(([id, layout]) => [id, pick(layout.name)]);
-    if (!app.layouts.custom && store.get("build", "")) entries.push(["custom", t("custom")]);
-    layoutSelect.replaceChildren(...entries.map(([id, text]) => el("option", { value: id, selected: id === app.layoutId }, text)));
+    mapName.textContent = pick(app.network.layout.name);
+    mapButton.setAttribute("aria-label", `${t("layout")}: ${mapName.textContent}`);
     select(app.ops.trains.find(train => !train.parked) ?? app.ops.trains[0]);
     applyCamera();
   }

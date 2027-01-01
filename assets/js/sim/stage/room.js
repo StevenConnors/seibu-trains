@@ -193,7 +193,7 @@ export function createRoom() {
   timberBatch.box(x0, floor, z0, 2605, 22, 90, cedar);
 
   // Bookshelf: books below, train cases and display boxes above.
-  const pick = random(77), sx = 590, sw = 1120, sd = 300, sh = 1640, sz = z0 + 4, rows = 5;
+  const pick = random(77), sx = 590, sw = 1120, sd = 270, sh = 1640, sz = z0 + 4, rows = 5;
   const walnut = 0x6d5544;
   timberBatch.box(sx, floor, sz, 24, sh, sd, walnut).box(sx + sw - 24, floor, sz, 24, sh, sd, walnut).box(sx, floor, sz, sw, sh, 8, 0x50402f).box(sx + sw / 2 - 10, floor, sz, 20, sh, sd - 4, walnut);
   const shelfY = Array.from({ length: rows + 1 }, (_, i) => floor + 50 + i * (sh - 74) / rows);
@@ -256,7 +256,7 @@ export function createRoom() {
   }
 
   // Rubber plant by the window.
-  const px = -1690, pz = -1230, leaves = [];
+  const px = -1850, pz = 1860, leaves = [];
   lathe([[0, 0], [110, 0], [150, 250], [158, 262], [146, 262], [138, 232], [0, 230]], px, floor, pz, plain, 0xd8d2c4);
   for (let k = 0; k < 3; k++) {
     const turn = k * 2.1 + .4, lean = .1 + k * .07, high = 1180 - k * 210;

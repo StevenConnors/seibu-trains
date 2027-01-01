@@ -26,7 +26,7 @@ export function standing(layout) {
   const station = layout.stations[0]; if (!station) return [];
   const r = random(24204), spots = [], { x, y } = station.center;
   for (let i = 0; i < 60; i++) { const px = r.range(-330, 330); if (px > -150 && px < 120) continue; spots.push({ x: x + px, y: y + r.pick([-1, 1]) * r.range(9.5, 12.5), z: 7.3, h: r.range(0, 360), on: "platform" }); }
-  for (let i = 0; i < 30; i++) spots.push({ x: r.range(-318, 48), y: r.range(-506, -490), z: GROUND + 1, h: r.range(0, 360), on: "plaza" });
+  for (let i = 0; i < 30; i++) spots.push({ x: x + r.range(-194, 172), y: y + r.range(-125, -109), z: GROUND + 1, h: r.range(0, 360), on: "plaza" });
   return spots;
 }
 

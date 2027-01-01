@@ -103,6 +103,7 @@ export function createOperations(ctx, network) {
     stable(train, sidingId) {
       if (train.parked || train.task) return { ok: false, reason: "busy" };
       const free = sidings.filter(siding => (!sidingId || siding.id === sidingId) && !blockOf.get(siding.edge).holder
+        && !siding.steps.some(step => blockOf.get(step.edge).holder?.parked)
         && capacity(siding) >= train.consist.length && reaches(train, siding.throat));
       if (!free.length) return { ok: false, reason: sidings.some(siding => reaches(train, siding.throat)) ? "full" : "unreachable" };
       const siding = free.sort((a, b) => capacity(a) - capacity(b))[0];

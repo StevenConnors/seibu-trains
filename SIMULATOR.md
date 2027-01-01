@@ -22,3 +22,7 @@ python3 scripts/shot.py out.png --run 10 --js "sim.stage.setCamera('table')"
 ```
 
 `?capture` stops the clock so scripts can drive frames with `sim.step(dt)`.
+
+Maps are the entries of `LAYOUTS` in `core/layouts.js`; the map picker lists every one. A new map also needs its roads
+and zones in `scenery/sites.js`, a landscape in `scenery/landscape/plan.js` and building rows in `scenery/structures/town.js`.
+`node assets/js/sim/ops/check.mjs` runs the trains on every map and proves that they keep apart and the yards work.

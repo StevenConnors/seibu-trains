@@ -263,7 +263,7 @@ export function createCameras(ctx) {
   }
   function settle() {
     const want = orbit.want, { width, depth } = board();
-    want.distance = clamp(want.distance, 70, 2900); want.pitch = clamp(want.pitch, .05, 1.5);
+    want.distance = clamp(want.distance, 70, 2900 * Math.max(1, width / 2730)); want.pitch = clamp(want.pitch, .05, 1.5);
     want.target.x = clamp(want.target.x, -width / 2, width / 2); want.target.z = clamp(want.target.z, -depth / 2, depth / 2); want.target.y = clamp(want.target.y, 0, 90);
     // Keep the lens above the scenery: low angles are only for short distances.
     const floor = want.distance > 400 ? .1 : .05;

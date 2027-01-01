@@ -5,6 +5,7 @@ const words = {
   previous: ["Previous train", "前の列車"], next: ["Next train", "次の列車"], camera: ["Camera", "カメラ"], time: ["Time of day", "時刻"], pause: ["Pause", "一時停止"], resume: ["Resume", "再開"],
   sound: ["Sound", "サウンド"], hide: ["Hide controls (H)", "操作盤を隠す (H)"], show: ["Show controls", "操作盤を表示"], kmh: ["scale km/h", "スケール km/h"],
   orbit: ["Orbit", "周回"], trackside: ["Lineside", "沿線"], cab: ["Cab", "運転台"], follow: ["Follow", "追跡"], drone: ["Drone", "空撮"], table: ["Table", "全景"],
+  maps: ["Choose a map", "レイアウトを選ぶ"], openMap: ["Open", "開く"], current: ["Showing now", "表示中"], trainsCount: ["trains", "編成"], trackPieces: ["track pieces", "線路部品"], sidings: ["yard roads", "留置線"],
   running: ["Running", "走行中"], stopped: ["Standing", "停車中"], station: ["At the platform", "駅に停車中"], signal: ["Held at a signal", "信号待ち"], buffer: ["At the end of track", "線路終端"], parked: ["In the yard", "留置中"], shunting: ["Running to the yard", "入庫中"],
   nextStop: ["Next stop", "次は"], cars: ["cars", "両"], dispatch: ["Send out", "出庫"], stable: ["To the yard", "入庫"], remove: ["Remove", "撤去"], stops: ["Stop at stations", "駅に停車"], model: ["Series", "形式"], livery: ["Livery", "塗装"],
   add: ["Add a train", "列車を追加"], addButton: ["Place on the track", "線路に載せる"], fewer: ["Fewer cars", "減車"], more: ["More cars", "増車"], drive: ["Drive", "運転する"], driving: ["Driving", "運転中"],

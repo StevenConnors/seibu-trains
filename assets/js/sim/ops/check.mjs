@@ -5,7 +5,7 @@ import { LAYOUTS } from "../core/layouts.js";
 import { compileLayout } from "../core/network.js";
 import { createOperations } from "./index.js";
 
-const MINUTES = Number(process.argv[2] ?? 40), DT = 1 / 30, CAR = 20000 / 150;
+const MINUTES = Number(process.argv[2] ?? 40), DT = 1 / 30, CAR = 140; // the longest car, a Laview over its couplings
 const CLEAR = 18.6; // mm between centre lines: one 2.8 m body width
 let failures = 0;
 const fail = message => { failures++; if (failures < 30) console.error("  FAIL", message); };
@@ -102,6 +102,12 @@ const depot = simulate("six-tatami", {
 for (const key of ["parked e1", "parked e2", "parked y1", "parked y3"]) expect(depot.events[key] === 1, `${key} did not happen`);
 for (const id of ["y9", "e1"]) expect(!find(depot.ops, id).task && depot.distances.get(id) > 30000, `${id} did not get away`);
 for (const train of simulate("six-tatami", {}, " (parking)").ops.trains) if (train.parked) expect(!train.path.steps.some(step => step.edge.piece.def.kind === "turnout"), `${train.id} stands on a turnout`);
+
+const meet = simulate("six-tatami", {
+  5: ops => { order(ops, "y4", "dispatch"); order(ops, "e1", "stable"); },
+}, " (one out, one in)");
+expect(meet.events["parked e1"] === 1, "e1 was not stabled past y4");
+for (const id of ["y4", "e2"]) expect(find(meet.ops, id).state !== "signal", `${id} is stuck`);
 
 // Nose to tail at full power round one loop.
 const ring = LAYOUTS["one-tatami"];
