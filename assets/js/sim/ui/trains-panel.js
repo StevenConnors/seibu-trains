@@ -57,7 +57,7 @@ export function createTrainsPanel(app, ui) {
     const paint = info.liveries.length > 1 && el("select", { "aria-label": t("livery"), onchange: event => change(train, { livery: event.target.value }) },
       ...info.liveries.map(item => el("option", { value: item.id, selected: item.id === spec.livery }, item.name)));
     const stations = app.network.layout.stations?.length;
-    const stops = stations && el("label.check", {}, el("input", { type: "checkbox", checked: train.stopsAt.size > 0, onchange: event => {
+    const stops = stations > 0 && el("label.check", {}, el("input", { type: "checkbox", checked: train.stopsAt.size > 0, onchange: event => {
       train.stopsAt.clear(); if (event.target.checked) for (const station of app.network.layout.stations) train.stopsAt.add(station.id);
     } }), t("stops"));
     const item = el("li.train-row", {}, el("div.train-head", {}, choose, status),

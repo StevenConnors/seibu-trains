@@ -212,6 +212,7 @@ html[data-theme="night"] .editor-status[data-closed="true"] { color: #6cc79f; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 7px 20px; }
 
 @media (max-width: 1180px) {
+  .sim-panel { max-height: calc(100% - 240px); }
   .dock { grid-template-columns: 210px auto auto; }
   .dock-tools { position: absolute; right: -1px; bottom: calc(100% + 7px); border: 1px solid var(--hairline); background: var(--surface); padding-block: 2px !important; }
   .segmented.camera-modes button { padding-inline: 8px; }

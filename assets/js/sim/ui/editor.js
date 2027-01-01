@@ -81,7 +81,7 @@ export function createEditor(app, ui) {
     svg.setAttribute("viewBox", `${-width / 2 - 12} ${-depth / 2 - 12} ${width + 24} ${depth + 24}`);
     svg.replaceChildren(drawTrack(network), ...(result.closed ? [] : [el("path.editor-tip", { d: "M-16 -20L20 0L-16 20Z", transform: `translate(${end.x} ${-end.y}) rotate(${-end.h})` })]));
     status.dataset.closed = String(result.closed);
-    status.textContent = `${result.closed ? t("closed") : `${t("gap")} ${result.gap.toFixed(1)} mm · ${t("angle")} ${result.angle.toFixed(1)}°`} — ${entries.length} × · ${(width / 1000).toFixed(2)} × ${(depth / 1000).toFixed(2)} m${crosses(network) ? ` · ${t("overlap")}` : ""}`;
+    status.textContent = `${result.closed ? t("closed") : `${t("gap")} ${result.gap.toFixed(1)} mm · ${t("angle")} ${result.angle.toFixed(1)}°`} — ${entries.length} ${t("pieces")} · ${(width / 1000).toFixed(2)} × ${(depth / 1000).toFixed(2)} m${crosses(network) ? ` · ${t("overlap")}` : ""}`;
   }
   function tip(network) { const entry = entries.at(-1); return network.chains.main.at(-1).connectors[entry.exit ?? "out"]; }
 
