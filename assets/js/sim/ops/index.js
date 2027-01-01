@@ -436,7 +436,8 @@ export function createOperations(ctx, network) {
     const key = `${train.reversed}|${hour.toFixed(2)}|${train.parked}`;
     if (train.lightKey === key) return;
     train.lightKey = key;
-    train.consist.setLights?.({ direction: train.reversed ? -1 : 1, reversed: train.reversed, hour, parked: train.parked, on: !train.parked });
+const dark = hour < 6.5 || hour > 17, lead = train.parked ? "off" : "head", trail = train.parked ? "off" : "tail";
+    train.consist.setLights?.({ front: train.reversed ? trail : lead, rear: train.reversed ? lead : trail, interior: train.parked ? 0 : dark ? 1 : .35 });
   }
 
   // track.signals entries carry a position ({ x, y } plan, or edge) and heading.
@@ -472,7 +473,8 @@ function pose(train) {
     object.position.set((a.x + b.x) / 2, (a.z + b.z) / 2, -(a.y + b.y) / 2);
     object.rotation.order = "YZX";
     object.rotation.set(-((a.cant + b.cant) / 2) * RAD, Math.atan2(a.y - b.y, a.x - b.x), Math.atan2(a.z - b.z, Math.hypot(a.x - b.x, a.y - b.y)));
-    poseBogies?.(car, a, b, reversed ? -train.odometer : train.odometer);
+    const rail = reversed ? { at: distance => at(2 * middle - distance) } : path;
+    poseBogies?.(car, rail, behind, reversed ? -train.odometer : train.odometer);
     behind += car.length;
   }
 }
