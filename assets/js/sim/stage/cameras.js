@@ -197,7 +197,7 @@ export function createCameras(ctx) {
 
   rig.set = (mode, options = {}) => {
     if (!modes[mode]) mode = "table";
-    const cuts = options.cut ?? (["cab", "trackside", "station", "pose", "path"].includes(mode) || ["cab", "trackside", "station"].includes(rig.mode));
+    const cuts = options.cut ?? (ctx.capture || ["cab", "trackside", "station", "pose", "path"].includes(mode) || ["cab", "trackside", "station"].includes(rig.mode));
     blend = cuts ? null : { from: { ...pose, position: pose.position.clone(), target: pose.target.clone() }, at: 0, seconds: 1.6 };
     if (mode === "orbit" && !options.keep) {
       if (options.target) orbit.want.target.fromArray(options.target.toArray?.() ?? options.target);

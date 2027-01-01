@@ -45,6 +45,7 @@ float stagePcss( sampler2D map, vec4 coord, vec2 mapSize, float bias, float rang
     if ( d < c.z + bias - r * search * slope / range ) { blockers += 1.0; depth += d; }
   }
   if ( blockers < 0.5 ) return 1.0;
+  if ( blockers > float( taps / 2 ) - 0.5 && taps < 24 ) return 0.0;
   float radius = clamp( ( c.z - depth / blockers ) * range * spread, texel * 2.2, texel * 16.0 );
   float lit = 0.0;
   for ( int i = 0; i < taps; i ++ ) {
@@ -66,7 +67,33 @@ float stageShadow( float spread, float slope, int taps ) {
 #endif
 #endif
 `;
-  const source = chunk.lights_fragment_begin;
+  // Soft ambient light comes from nine harmonics instead of a prefiltered-map lookup, which
+  // costs several texture reads per pixel; so do reflections too rough to hold an image.
+  const ibl = chunk.envmap_physical_pars_fragment, from = ibl.indexOf("vec3 getIBLIrradiance"), to = ibl.indexOf("vec3 getIBLRadiance"), after = ibl.indexOf("#ifdef USE_ANISOTROPY");
+  if (from < 0 || to < from || after < to) throw new Error("three.js envmap chunk changed");
+  chunk.envmap_physical_pars_fragment = `${ibl.slice(0, from)}
+uniform vec3 lightProbe[ 9 ];
+vec3 stageHarmonics( vec3 n ) {
+  return max( vec3( 0.0 ), lightProbe[ 0 ] * 0.886227 + lightProbe[ 1 ] * 1.023328 * n.y + lightProbe[ 2 ] * 1.023328 * n.z + lightProbe[ 3 ] * 1.023328 * n.x
+    + lightProbe[ 4 ] * 0.858086 * n.x * n.y + lightProbe[ 5 ] * 0.858086 * n.y * n.z + lightProbe[ 6 ] * ( 0.743125 * n.z * n.z - 0.247708 )
+    + lightProbe[ 7 ] * 0.858086 * n.x * n.z + lightProbe[ 8 ] * 0.429043 * ( n.x * n.x - n.y * n.y ) );
+}
+vec3 getIBLIrradiance( const in vec3 normal ) { return stageHarmonics( inverseTransformDirection( normal, viewMatrix ) ) * envMapIntensity; }
+vec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float roughness ) {
+  #ifdef ENVMAP_TYPE_CUBE_UV
+  vec3 r = reflect( - viewDir, normal );
+  r = inverseTransformDirection( normalize( mix( r, normal, roughness * roughness ) ), viewMatrix );
+  float soft = smoothstep( 0.58, 0.72, roughness );
+  vec3 c = soft > 0.0 ? stageHarmonics( r ) * RECIPROCAL_PI * soft : vec3( 0.0 );
+  if ( soft < 1.0 ) c += textureCubeUV( envMap, r, roughness ).rgb * ( 1.0 - soft );
+  return c * envMapIntensity;
+  #else
+  return vec3( 0.0 );
+  #endif
+}
+${ibl.slice(after)}`;
+  const source = chunk.lights_fragment_begin.replace(/irradiance \+= getLightProbeIrradiance\([^;]*;/, "#ifndef USE_ENVMAP\n irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );\n#endif");
+  chunk.lights_pars_begin = chunk.lights_pars_begin.replace("uniform vec3 lightProbe[ 9 ];", "#if ! ( defined( USE_ENVMAP ) && defined( STANDARD ) )\nuniform vec3 lightProbe[ 9 ];\n#endif");
   const start = source.indexOf("#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )");
   const end = source.indexOf("#if ( NUM_RECT_AREA_LIGHTS > 0 )");
   if (start < 0 || end < 0) throw new Error("three.js lights chunk changed");
@@ -95,6 +122,25 @@ ${source.slice(start, end)}
 ${source.slice(end)}`;
 }
 
+// Radiance around the origin as nine spherical harmonics, in three.js LightProbe order.
+function harmonics(renderer, scene) {
+  const size = 32, target = new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType }), eye = new THREE.PerspectiveCamera(90, 1, 10, 9000);
+  const data = new Uint16Array(size * size * 4), sums = Array.from({ length: 9 }, () => new THREE.Vector3()), old = renderer.getRenderTarget();
+  const x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3(), ray = new THREE.Vector3(), colour = new THREE.Vector3(); let weight = 0;
+  for (const [look, up] of [[[1, 0, 0], [0, 1, 0]], [[-1, 0, 0], [0, 1, 0]], [[0, 1, 0], [0, 0, 1]], [[0, -1, 0], [0, 0, 1]], [[0, 0, 1], [0, 1, 0]], [[0, 0, -1], [0, 1, 0]]]) {
+    eye.up.set(...up); eye.lookAt(...look); eye.updateMatrixWorld(); eye.matrixWorld.extractBasis(x, y, z);
+    renderer.setRenderTarget(target); renderer.render(scene, eye); renderer.readRenderTargetPixels(target, 0, 0, size, size, data);
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+      const u = (i + .5) / size * 2 - 1, v = (j + .5) / size * 2 - 1, w = 4 / ((1 + u * u + v * v) ** 1.5 * size * size), k = (j * size + i) * 4;
+      ray.copy(z).negate().addScaledVector(x, u).addScaledVector(y, v).normalize(); colour.set(...[0, 1, 2].map(c => THREE.DataUtils.fromHalfFloat(data[k + c]))); weight += w;
+      const { x: a, y: b, z: c } = ray;
+      [.282095, .488603 * b, .488603 * c, .488603 * a, 1.092548 * a * b, 1.092548 * b * c, .315392 * (3 * c * c - 1), 1.092548 * a * c, .546274 * (a * a - b * b)].forEach((value, n) => sums[n].addScaledVector(colour, value * w));
+    }
+  }
+  renderer.setRenderTarget(old); target.dispose();
+  return sums.map(sum => sum.multiplyScalar(4 * Math.PI / weight));
+}
+
 // The room's ambient light is a sum of four fixed light fields (window sky, sun bounce,
 // lamps, shoji), each prefiltered once and then mixed by colour as the day goes on.
 function bakeBasis(renderer) {
@@ -115,7 +161,7 @@ function bakeBasis(renderer) {
     add(950, 1500, 1150, 320, z0 + 300, 0, 0, walls.map(v => v * .45)); // bookshelf
     add(2400, 1500, 0, -30, 0, Math.PI / 2, 0, board);
     lights(add, root, basic);
-    const target = generator.fromScene(scene, 0, 10, 9000);
+    const target = generator.fromScene(scene, 0, 10, 9000); target.harmonics = harmonics(renderer, scene);
     made.forEach(item => item.dispose());
     return target;
   };
@@ -147,6 +193,67 @@ function bakeBasis(renderer) {
   return fields;
 }
 
+// Casters that never move are drawn into a map of their own, only when the sun or the map's
+// frame changes. Each frame starts from a copy of it and adds the casters that do move.
+// Which is which is found by watching, so no module has to declare anything.
+function createShadowCache(renderer, scene, lights) {
+  const gl = renderer.getContext(), { shadowMap, properties } = renderer, draw = shadowMap.render;
+  const seen = new Map(), moving = new Set(), stores = new Map(lights.map(light => [light, { target: null, stale: true }]));
+  let fixed = [], movers = [], members = "";
+  function sort() {
+    fixed = []; movers = [];
+    let sum = 0, count = 0, changed = false;
+    scene.traverse(item => {
+      if (!item.castShadow || !item.isMesh) return;
+      const e = item.matrixWorld.elements, small = item.isInstancedMesh && item.instanceMatrix.count <= 16;
+      const past = seen.get(item);
+      if (!past) seen.set(item, { e: Float32Array.from(e), version: small ? item.instanceMatrix.version : 0 });
+      else if (!moving.has(item)) {
+        let moved = small && item.instanceMatrix.version !== past.version;
+        for (let i = 0; i < 16 && !moved; i++) moved = Math.abs(e[i] - past.e[i]) > 1e-3;
+        if (moved) { moving.add(item); changed = true; }
+      }
+      if (moving.has(item)) movers.push(item); else { fixed.push(item); sum += item.id; count++; }
+    });
+    const now = `${count}:${sum}`;
+    if (changed || now !== members) {
+      members = now; for (const store of stores.values()) store.stale = true;
+      if (seen.size > (fixed.length + movers.length) * 2) { const live = new Set([...fixed, ...movers]); for (const item of seen.keys()) if (!live.has(item)) { seen.delete(item); moving.delete(item); } }
+    }
+  }
+  const without = (items, run) => { for (const item of items) item.castShadow = false; try { run(); } finally { for (const item of items) item.castShadow = true; } };
+  function copy(from, to) {
+    const source = properties.get(from).__webglFramebuffer, target = properties.get(to).__webglFramebuffer, { width, height } = to;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, source);
+    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, target);
+  }
+  shadowMap.render = function (list, root, camera) {
+    if (root !== scene || !list.length) return draw.call(shadowMap, list, root, camera);
+    sort();
+    for (const light of list) {
+      const store = stores.get(light), { shadow } = light;
+      if (!store) { draw.call(shadowMap, [light], root, camera); continue; }
+      if (store.stale) {
+        const live = shadow.map;
+        shadow.map = store.target; shadow.needsUpdate = true;
+        without(movers, () => draw.call(shadowMap, [light], root, camera));
+        store.target = shadow.map; shadow.map = live; shadow.needsUpdate = true; store.stale = false;
+      }
+      if (!shadow.needsUpdate) continue;
+      const clear = renderer.clear;
+      renderer.clear = () => copy(store.target, shadow.map);
+      try { without(fixed, () => draw.call(shadowMap, [light], root, camera)); } finally { renderer.clear = clear; }
+    }
+  };
+  return {
+    forget(resized = false, only = null) {
+      for (const [light, store] of stores) { if (only && light !== only) continue; store.stale = true; if (resized) { store.target?.dispose(); store.target = null; } }
+    },
+    dispose() { shadowMap.render = draw; for (const store of stores.values()) store.target?.dispose(); },
+  };
+}
+
 export function createLighting(ctx) {
   patchChunks();
   const { scene, renderer, camera } = ctx;
@@ -176,8 +283,10 @@ export function createLighting(ctx) {
   const quadScene = new THREE.Scene(); quadScene.add(quad);
   const quadCamera = new THREE.OrthographicCamera();
   scene.environment = env.texture;
+  const probe = new THREE.LightProbe(); group.add(probe);
 
-  const direction = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), centre = new THREE.Vector3(), forward = new THREE.Vector3();
+  const cache = createShadowCache(renderer, scene, [near, wide]);
+  const direction = new THREE.Vector3(), exact = new THREE.Vector3(), held = { centre: new THREE.Vector3(1e9, 0, 0), radius: 0, part: new THREE.Vector3() }, right = new THREE.Vector3(), up = new THREE.Vector3(), centre = new THREE.Vector3(), forward = new THREE.Vector3();
   const lighting = { group, state: null, wideEvery: 1 };
   let frame = 0, lastHour = null, mapSize = 0;
 
@@ -202,6 +311,7 @@ export function createLighting(ctx) {
     if (shadowSize !== mapSize) {
       mapSize = shadowSize;
       for (const light of [near, wide]) { light.shadow.mapSize.set(mapSize, mapSize); light.shadow.map?.dispose(); light.shadow.map = null; }
+      cache.forget(true);
     }
     frame = 0;
   };
@@ -211,8 +321,10 @@ export function createLighting(ctx) {
     lastHour = hour;
     const sky = lighting.state = skyAt(hour);
     const el = sky.el * Math.PI / 180, az = sky.az * Math.PI / 180;
-    if (sky.isSun) direction.set(-Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az));
-    else direction.set(LANTERN.x, 1500, LANTERN.z - 200).normalize();
+    if (sky.isSun) exact.set(-Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az));
+    else exact.set(LANTERN.x, 1500, LANTERN.z - 200).normalize();
+    // Steps of a twentieth of a degree are invisible and spare the cached shadow maps.
+    if (exact.distanceTo(direction) > 9e-4) { direction.copy(exact); cache.forget(); }
     const lampKey = sky.isSun ? 0 : smooth(0, .8, sky.lamp - .34) * LAMP_KEY;
     near.color.setRGB(...sky.sun); near.intensity = sky.isSun ? sky.sunI : lampKey;
     if (!sky.isSun) near.color.setRGB(1, .77, .54);
@@ -221,9 +333,9 @@ export function createLighting(ctx) {
     const weights = mix.uniforms.w.value;
     weights[0].set(...sky.sky); weights[1].set(...sky.bounce).multiplyScalar(sky.bounceI);
     weights[2].setScalar(sky.lamp); weights[3].set(...sky.shoji);
+    probe.sh.coefficients.forEach((sum, n) => { sum.set(0, 0, 0); fields.forEach((field, k) => sum.add(held.part.copy(field.harmonics[n]).multiply(weights[k]))); });
     const old = renderer.getRenderTarget();
     renderer.setRenderTarget(env); renderer.render(quadScene, quadCamera); renderer.setRenderTarget(old);
-    wide.shadow.needsUpdate = true;
   };
 
   // `focus` is what the camera looks at; the near map covers it and the ground in between.
@@ -231,16 +343,20 @@ export function createLighting(ctx) {
     camera.getWorldDirection(forward);
     const distance = camera.position.distanceTo(focus);
     const lens = Math.tan(camera.fov * Math.PI / 360) * Math.max(camera.aspect, 1);
-    const wanted = clamp(distance * lens * 1.5 + 60, 150, 1500);
-    const radius = 150 * 2 ** (Math.ceil(Math.log2(wanted / 150) * 2) / 2);
+    const wanted = clamp(distance * lens * 1.7 + 70, 170, 1700);
+    const radius = 170 * 2 ** (Math.ceil(Math.log2(wanted / 170) * 2) / 2);
     centre.copy(camera.position).addScaledVector(forward, Math.max(distance * .9, radius * .8));
     centre.y = clamp(centre.y, -7, 80);
-    place(near, centre, radius); near.shadow.needsUpdate = true;
+    // Hold the map still until the view has clearly left it, so its fixed casters can be reused.
+    if (radius > held.radius || radius < held.radius * .6 || centre.distanceTo(held.centre) > held.radius * .2) { held.centre.copy(centre); held.radius = radius; cache.forget(false, near); }
+    place(near, held.centre, held.radius); near.shadow.needsUpdate = true;
     centre.set(0, 0, 0); place(wide, centre, WIDE);
     if (frame++ % lighting.wideEvery === 0) wide.shadow.needsUpdate = true;
   };
 
+  lighting.forgetShadows = () => cache.forget();
   lighting.dispose = () => {
+    cache.dispose();
     fields.forEach(field => field.dispose()); env.dispose(); mix.dispose(); quad.geometry.dispose();
     near.dispose(); wide.dispose(); glow.dispose();
     if (scene.environment === env.texture) scene.environment = null;
