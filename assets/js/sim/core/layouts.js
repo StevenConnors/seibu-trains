@@ -5,7 +5,7 @@
 const many = (count, piece) => Array(count).fill(piece);
 const bend = (curve, easement) => [easement, curve, curve, curve, { p: easement, at: "out" , exit: "in", mirror: true }];
 const main180 = bend("20-181", "20-182");
-const viaduct180 = bend("TBD-VC45", "TBD-VC22");
+const viaduct180 = bend("20-544", "20-545");
 
 export const LAYOUTS = {
   "three-tatami": {
@@ -15,17 +15,18 @@ export const LAYOUTS = {
   },
 };
 
-// Spread platform roads are single pieces, so the main line is written as a
+// 20-051 and 20-052 move only the up track, so the island sits 16.5 mm above the
+// main line's axis. Spread platform roads are single pieces, so the main line is written as a
 // double chain up to each gap and resumed from an explicit offset.
 const main = LAYOUTS["three-tatami"];
 main.chains = [
   { id: "station-in", start: { x: -806, y: -397.5, h: 0, z: 0 }, pieces: [{ p: "20-051", tag: "wideA" }] },
-  { id: "platform-up", start: { from: "wideA.out", dy: 33 }, pieces: many(3, "20-875") },
-  { id: "platform-down", start: { from: "wideA.out", dy: -33 }, pieces: many(3, "20-875") },
+  { id: "platform-up", start: { from: "wideA.out", dy: 49.5 }, pieces: many(3, "20-875") },
+  { id: "platform-down", start: { from: "wideA.out", dy: -16.5 }, pieces: many(3, "20-875") },
   {
     id: "main", start: { from: "wideA.out", dx: 744 },
     pieces: [
-      { p: "20-051", at: "out", exit: "in", tag: "wideB" }, { p: "20-004", tag: "under" }, ...main180,
+      { p: "20-052", at: "out", exit: "in", tag: "wideB" }, { p: "20-004", tag: "under" }, ...main180,
       { p: "20-012", tag: "beforeYard" },
     ],
   },
@@ -50,15 +51,17 @@ main.chains = [
     id: "yard-3", start: { from: "y3.diverge" },
     pieces: [{ p: "20-150", mirror: true }, "20-000", "20-020", "20-046"],
   },
+  // Trusses carry the west side over the station throat and the yard lead; the
+  // east side runs outside the main loop.
   {
-    id: "viaduct", start: { x: 778.5, y: -527, h: 90, z: 50 },
+    id: "viaduct", start: { x: 1295, y: -465, h: 90, z: 50 },
     pieces: [
-      "20-437", ...many(2, "TBD-V248"), "TBD-V62", "20-437", ...viaduct180,
-      "20-437", ...many(2, "TBD-V248"), "TBD-V62", "20-437", ...viaduct180,
+      ...many(3, "20-401"), "20-411", ...viaduct180,
+      "20-437", "20-411", "20-401", "20-437", ...viaduct180,
     ],
   },
 ];
-main.stations = [{ id: "musashino", name: { en: "Musashino", ja: "武蔵野" }, type: "island", chain: "platform-up", center: { x: -124, y: -397.5, h: 0 }, length: 744, trackGap: 66 }];
+main.stations = [{ id: "musashino", name: { en: "Musashino", ja: "武蔵野" }, type: "island", chain: "platform-up", center: { x: -124, y: -381, h: 0 }, length: 744, trackGap: 66 }];
 main.trains = [
   { id: "t1", model: "001", at: { chain: "platform-down", piece: 2, route: "main" }, direction: 1, speed: 0.55, stops: ["musashino"] },
   { id: "t2", model: "2000", at: { chain: "platform-up", piece: 0, route: "main" }, direction: -1, speed: 0.45, stops: ["musashino"] },
@@ -73,12 +76,12 @@ LAYOUTS["one-tatami"] = {
   board: { width: 1820, depth: 910 },
   chains: [
     { id: "main", start: { x: -465, y: -397.5, h: 0, z: 0 }, pieces: [...many(3, "20-004"), "20-012", ...main180, "20-043", ...many(2, "20-004"), "20-012", "20-012", ...main180] },
-    { id: "viaduct", start: { x: -465, y: -298.5, h: 0, z: 50 }, pieces: [...many(3, "TBD-V248"), "TBD-V186", ...viaduct180, ...many(3, "TBD-V248"), "TBD-V186", ...viaduct180] },
+    { id: "viaduct", start: { x: -465, y: -315, h: 0, z: 50 }, pieces: [...many(3, "20-400"), "20-410", ...many(4, "20-520"), "20-440", ...many(2, "20-400"), ...many(2, "20-410"), ...many(4, "20-520")] },
   ],
   stations: [], yards: [],
   trains: [
     { id: "t1", model: "001", at: { chain: "main", piece: 1, route: "right" }, direction: 1, speed: 0.5 },
     { id: "t2", model: "101", at: { chain: "main", piece: 2, route: "left" }, direction: -1, speed: 0.4 },
-    { id: "t3", model: "2000", at: { chain: "viaduct", piece: 1, route: "right" }, direction: 1, speed: 0.4 },
+    { id: "t3", model: "2000", at: { chain: "viaduct", piece: 1, route: "main" }, direction: 1, speed: 0.4 },
   ],
 };
