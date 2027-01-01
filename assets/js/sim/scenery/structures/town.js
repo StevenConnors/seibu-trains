@@ -25,6 +25,8 @@ const ROWS = {
     { id: "south-lane", x: [-596, 596], y: -230, face: "S", list: "beige old2 charcoal familyDark old brown aptNavy blueroof beigeM family old beige parkingS", low: true },
   ],
 };
+// Back lanes, [x0, y0, x1, y1].
+const ALLEYS = { "three-tatami": [[-896, 25, 396, 40.5], [-604, -899, 396, -887.5], [-1330, -899, -676, -887.5]], "one-tatami": [[-560, 136, 560, 150.5]] };
 const MAKE = { ...CATALOG, parkingS: () => CATALOG.parking({ w: 64, d: 62 }), bikesD: () => CATALOG.bikes({ w: 110, d: 34 }), postal: () => CATALOG.koban() };
 const cache = new WeakMap();
 
@@ -58,6 +60,7 @@ export function planTown(layout) {
   }
   const strip = (x0, y0, x1, y1, kind) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0, h: 0, height: 1, kind });
   if (station) paving.push(strip(-328, -624, 58, -444, "plaza"), strip(-208, -330, -32, -142, "north-plaza"));
+  for (const [x0, y0, x1, y1] of ALLEYS[key]) paving.push(strip(x0, y0, x1, y1, "alley"));
   const plan = { key, buildings, paving, station };
   cache.set(layout, plan); return plan;
 }

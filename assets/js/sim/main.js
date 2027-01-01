@@ -47,7 +47,8 @@ async function buildLayout(id) {
   app.ops = ctx.ops = createOperations(ctx, network);
   [app.track, app.scenery] = await Promise.all([createTrack(ctx, network), createScenery(ctx, network)]);
   scene.add(app.track.group, app.scenery.group);
-  await Promise.all(network.layout.trains.map(spec => app.addTrain(spec)));
+  const specs = network.layout.trains, consists = await Promise.all(specs.map(loadFor));
+  specs.forEach((spec, i) => place(spec, consists[i]));
   app.ops.update(0);
 }
 const loadFor = spec => loadConsist(ctx, spec.model, { cars: spec.cars, livery: spec.livery });
