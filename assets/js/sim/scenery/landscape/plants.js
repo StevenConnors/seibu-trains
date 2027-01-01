@@ -226,6 +226,11 @@ export function createPlants(plan, atlas, { trees, shrubs }, rng) {
     const gold = field.kind === "gold", beds = [[.36, .46, .14], [.27, .41, .2], [.46, .52, .18], [.3, .34, .15]];
     for (let y = y0 + 2; y < y1; y += gold ? 3.6 : 6) { const bed = beds[Math.floor((y - y0) / 24) % 4]; for (let x = x0 + 2; x < x1; x += gold ? 4.1 : 4.4) { const px = x + rng.range(-.7, .7), py = y + rng.range(-.4, .4); if (field.sdf(px, py) > -2.2 || !gold && rng() < .08) continue; blade(px, py, gold ? rng.range(5, 6.4) : rng.range(1.8, 3), gold ? rng.range(4.4, 5.8) : rng.range(3, 4.6), jitter(gold ? [.66, .5, .17] : bed, .1)); } }
   }
+  for (const pond of plan.ponds) for (let i = 0; i < 5200; i++) {
+    const x = pond.x + rng.range(-1.2, 1.2) * pond.rx, y = pond.y + rng.range(-1.2, 1.2) * pond.ry, d = pond.sdf(x, y);
+    if (d > -11 && d < 6 && noise(x / 24, y / 24, 51) > .56) blade(x, y, rng.range(5, 12) - Math.min(0, d) * .3, rng.range(3, 5), jitter(rng() < .25 ? [.55, .44, .2] : [.3, .42, .13]));
+  }
+  for (const field of plan.fields) if (field.kind === "flooded") for (let y = field.rect[1] + 3; y < field.rect[3]; y += 5) for (let x = field.rect[0] + 3; x < field.rect[2]; x += 5) if (field.sdf(x, y) < -4) blade(x + rng.range(-.4, .4), y + rng.range(-.3, .3), rng.range(3, 4.2), 1.6, jitter([.44, .46, .16]));
   const grass = [];
   for (const [id, list] of tiles) {
     const mesh = new THREE.InstancedMesh(tuftGeometry, grassMaterial, list.length), [i, j] = id.split(",").map(Number);

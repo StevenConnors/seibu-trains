@@ -136,6 +136,16 @@ export class Kit {
     const [a, b, c, d] = points.map(([x, z]) => [x, height, z]);
     this.quad(a, b, c, d, tint, surface, cell); return this;
   }
+  // Strips across the board, so off-screen props are culled.
+  split(width, count) {
+    const parts = Array.from({ length: count }, () => new Kit());
+    for (let i = 0; i < this.p.length; i += 9) {
+      const part = parts[Math.floor(clamp((this.p[i] + width / 2) / width, 0, .9999) * count)], t = i / 9;
+      for (let k = 0; k < 9; k++) { part.p.push(this.p[i + k]); part.c.push(this.c[i + k]); part.m.push(this.m[i + k]); }
+      for (let k = 0; k < 6; k++) part.uv.push(this.uv[t * 6 + k]);
+    }
+    return parts;
+  }
   get triangles() { return this.p.length / 9; }
   // Averages normals across faces meeting at less than the crease angle.
   build(crease = 42) {

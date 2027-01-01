@@ -100,7 +100,8 @@ export function planLandscape(network, site, layoutId, footprints) {
   plan.field = (x, y) => { let best = null, d = 1e3; for (const field of plan.fields) { const s = field.sdf(x, y); if (s < d) { d = s; best = field; } } return [d, best]; };
   for (const pond of plan.ponds) pond.sdf = (x, y) => {
     const dx = (x - pond.x) / pond.rx, dy = (y - pond.y) / pond.ry, a = Math.atan2(dy, dx);
-    return (Math.hypot(dx, dy) - (.86 + .2 * noise(3 + Math.cos(a) * 1.7, 3 + Math.sin(a) * 1.7, 5))) * Math.min(pond.rx, pond.ry);
+    const edge = (Math.hypot(dx, dy) - (.86 + .2 * noise(3 + Math.cos(a) * 1.7, 3 + Math.sin(a) * 1.7, 5))) * Math.min(pond.rx, pond.ry);
+    return Math.max(edge, 46 - plan.track(x, y));
   };
   plan.pond = (x, y) => plan.ponds.reduce((d, pond) => Math.min(d, pond.sdf(x, y)), 1e3);
 

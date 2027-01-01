@@ -30,7 +30,7 @@ function paintMasks(plan, trees) {
     if (zone) {
       const inside = smooth(0, -6, plan.zone(x, y));
       if (zone === "plaza" || zone === "shopping") paving = inside;
-      else { const near = plan.footprints.length ? smooth(16, 5, plan.building(x, y) + rough * .4) : .5; soil = Math.max(soil, inside * .8 * near * smooth(.25, .5, n2)); gravel = Math.max(gravel, inside * near * smooth(.38, .6, fbm(x / 18, y / 18, 3, 91)) * .9); }
+      else { const near = plan.footprints.length ? smooth(34, 10, plan.building(x, y) + rough * .4) : .5; soil = Math.max(soil, inside * .8 * near * smooth(.25, .5, n2)); gravel = Math.max(gravel, inside * near * smooth(.38, .6, fbm(x / 18, y / 18, 3, 91)) * .9); }
     }
     const [fd, field] = plan.field(x, y);
     if (fd < 7) {
@@ -91,7 +91,7 @@ const FRAGMENT = /* glsl */`
   land = mix(land, vec4(tile.rgb * mix(.8, 1.02, mid), tile.a), pave); bump = mix(bump, BUMP(plan / 23., 5.), pave);
   // Asphalt, its concrete gutter and the dust along the edge.
   float road = (maskA.r * 255. - 128.) / 4., aa = max(fwidth(road), .12), asphalt = 1. - smoothstep(-aa, aa, road);
-  vec4 tar = LAND(plan / 38., 4.); vec4 tarN = BUMP(plan / 38., 4.);
+  vec4 tar = LAND(plan / 30., 4.); vec4 tarN = BUMP(plan / 30., 4.);
   float stain = smoothstep(.35, .75, texture(landAlbedo, vec3(plan * vec2(.0031, .0057) + .2, 2.)).a);
   tar.rgb *= mix(.72, 1.06, stain) * mix(.9, 1.06, mid);
   float seam = abs(LAND(turned / 260., 6.).a - .46); tar.rgb *= mix(.62, 1., smoothstep(0., .012 + fwidth(seam), seam));
@@ -115,7 +115,7 @@ export function createGround(plan, layers, trees) {
       const x = x0 + (i + u / 4) * cx, y = y0 + (j + v / 4) * cy, h = plan.height(x, y); lo = Math.min(lo, h); hi = Math.max(hi, h);
       if (plan.field(x, y)[0] < 9 || Math.abs(plan.pond(x, y)) < 16) detail = true;
     }
-    if (hi - lo > .05) n = detail ? 8 : 5;
+    if (hi - lo > .05) n = detail ? 5 : 4;
     level[j * nx + i] = n;
   }
   const positions = [], normals = [], index = [], normal = new THREE.Vector3();

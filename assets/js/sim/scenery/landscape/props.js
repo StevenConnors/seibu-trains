@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GROUND } from "../sites.js";
-import { GLASS, GLOSS, Kit, LAMP, MATTE, METAL, PAINT, RAD, RUBBER, clamp, polylineDistance, random, rectDistance, smooth } from "./util.js";
+import { GLASS, GLOSS, Kit, LAMP, MATTE, METAL, PAINT, RAD, RUBBER, noise, random, smooth } from "./util.js";
 import { SIGN, glowTexture, signAtlas, signCell } from "./textures.js";
 import * as structures from "../structures/index.js";
 import { addBicycle, addPerson, addVehicle } from "./figures.js";
@@ -172,6 +172,10 @@ export function createProps(ctx, plan, network, planting) {
   // ---------- rocks ----------
   const boulders = (x, y, r) => { at(kit, x, y, floor(x, y) - r * .35, rng() * 360); const v = []; for (let i = 0; i <= 4; i++) { v.push([]); for (let j = 0; j < 7; j++) { const a = i / 4 * Math.PI - Math.PI / 2, b = j / 7 * 6.283, q = r * rng.range(.72, 1.12); v[i].push([Math.cos(a) * Math.cos(b) * q * 1.3, Math.sin(a) * q * .8, -Math.cos(a) * Math.sin(b) * q]); } } for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const t = rng.range(.34, .46); kit.quad(v[i][j], v[i][(j + 1) % 7], v[i + 1][(j + 1) % 7], v[i + 1][j], new THREE.Color(t, t * .96, t * .87), STONE); } };
   for (const p of plan.ponds) for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283 + rng() * .06; for (let r = .7; r < 1.3; r += .012) { const x = p.x + Math.cos(a) * p.rx * r, y = p.y + Math.sin(a) * p.ry * r; if (p.sdf(x, y) > 0) { if (rng() < .8) boulders(x, y, rng.range(1.8, 4.6)); break; } } }
+  for (const p of plan.ponds) for (let i = 0; i < 420; i++) { // lotus pads in drifts
+    const x = p.x + rng.range(-1, 1) * p.rx, y = p.y + rng.range(-1, 1) * p.ry, d = p.sdf(x, y); if (d > -5 || d < -44 || noise(x / 34 + 9, y / 34, 33) < .6) continue;
+    const r = rng.range(1, 2.3), turn = rng() * 360, t = rng.range(.8, 1.2); at(flat, x, y, -1.9 + rng.range(.12, .3), turn); for (let j = 0; j < 7; j++) { const a = .3 + j * .8, b = a + .8; flat.tri([0, 0, 0], [Math.cos(a) * r, .1, -Math.sin(a) * r], [Math.cos(b) * r, .1, -Math.sin(b) * r], new THREE.Color(.1 * t, .2 * t, .06 * t), [.45, 0, 0]); }
+  }
   for (let i = 0; i < 900; i++) { const x = rng.range(-.5, .5) * plan.width, y = rng.range(-.5, .5) * plan.depth; if (plan.height(x, y) > 8 && plan.slope(x, y) > .95 && plan.open(x, y, 6, 10)) boulders(x, y, rng.range(3, 8)); }
 
   // ---------- people ----------
@@ -190,7 +194,7 @@ export function createProps(ctx, plan, network, planting) {
   if (plan.shrine) for (const [dx, dy, h] of [[-8, -6, 90], [7, -12, 80], [0, -72, 90], [18, 10, 200]]) { const x = plan.shrine.x + dx, y = plan.shrine.y + dy; stand(x, y, GROUND + floor(x, y) + .8, h, "walk"); }
   if (!plan.kerbed.length) for (let x = -560; x < 560; x += rng.range(30, 90)) { const y = (rng() < .5 ? 1 : -1) * 17.2; stand(x, y, GROUND + .1, rng() < .5 ? 0 : 180, "walk"); }
 
-  const meshes = [flat, kit, people].map(k => { const mesh = new THREE.Mesh(k.build(), material); mesh.castShadow = k !== flat; mesh.receiveShadow = true; group.add(mesh); return mesh; });
+  const meshes = [flat, ...kit.split(plan.width, 4), ...people.split(plan.width, 3)].filter(k => k.p.length).map(k => { const mesh = new THREE.Mesh(k.build(), material); mesh.castShadow = k !== flat; mesh.receiveShadow = true; group.add(mesh); return mesh; });
 
   // Soft light on the ground under lamps, fading in at dusk.
   const glow = glowTexture(), poolMaterial = new THREE.MeshBasicMaterial({ map: glow, color: 0xffc98a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -202,7 +206,7 @@ export function createProps(ctx, plan, network, planting) {
     update(dt, state) {
       const night = Math.max(smooth(17.1, 18.3, state.hour), smooth(6.4, 5.4, state.hour)), l = lamps.value;
       l[LAMP.street] = night * 5; l[LAMP.head] = .15 + night * 5; l[LAMP.tail] = .1 + night * 1.6; l[LAMP.glow] = .12 + night * 1.1; l[LAMP.amber] = .1;
-      poolMesh.visible = night > .01; poolMaterial.opacity = night * .34;
+      poolMesh.visible = night > .01; poolMaterial.opacity = night * .1;
     },
     dispose() { meshes.forEach(mesh => mesh.geometry.dispose()); material.dispose(); glow.dispose(); poolMaterial.dispose(); poolMesh.geometry.dispose(); poolMesh.dispose(); },
   };

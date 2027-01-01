@@ -110,7 +110,7 @@ export function createTraffic(ctx, plan, network, props) {
         v.speed = target < v.speed ? Math.max(target, v.speed - 130 * dt) : Math.min(target, v.speed + 26 * dt); v.stuck = v.speed < 2 && !shut ? v.stuck + dt : 0;
         v.s = (v.s + v.speed * dt) % v.path.length; place(v);
       });
-      const night = Math.max(smooth(17.1, 18.3, state.hour), smooth(6.4, 5.4, state.hour)); beams.visible = night > .01; beamMaterial.opacity = night * .5;
+      const night = Math.max(smooth(17.1, 18.3, state.hour), smooth(6.4, 5.4, state.hour)); beams.visible = night > .01; beamMaterial.opacity = night * .16;
       if (beams.visible) { vehicles.forEach((v, i) => beams.setMatrixAt(i, matrix.makeRotationY(Math.atan2(v.uy, v.ux)).setPosition(v.x + v.ux * (v.length / 2 + 24), v.mesh.position.y + .6, -v.y - v.uy * (v.length / 2 + 24)))); beams.instanceMatrix.needsUpdate = true; }
     },
     dispose() { geometries.forEach(g => g.dispose()); beamMaterial.dispose(); beams.dispose(); arms?.dispose(); },
