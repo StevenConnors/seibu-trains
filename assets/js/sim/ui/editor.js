@@ -9,10 +9,11 @@ import { drawTrack } from "./plan.js";
 const OVAL = ["20-000", "20-000", "20-041", "20-120", "20-120", "20-120", "20-120", "20-000", "20-000", "20-040", "20-120", "20-120", "20-120", "20-120"];
 const TILE = 1820;
 
-// Chains are saved in the URL as "20-000.20-120r": r curves right, o enters by its far end.
-export const encode = entries => entries.map(({ p, mirror, at }) => `${p}${mirror ? "r" : ""}${at === "out" ? "o" : ""}`).join(".");
-export const decode = text => text.split(".").slice(0, 200).map(token => /^(.*?\d[A-Z\d-]*)(r?)(o?)$/.exec(token)).filter(match => match && usable(match[1]))
+// Chains are saved in the URL as "20-000_20-120r": r curves right, o enters by its far end.
+export const encode = entries => entries.map(({ p, mirror, at }) => `${p}${mirror ? "r" : ""}${at === "out" ? "o" : ""}`).join("_");
+export const decode = text => text.split("_").slice(0, 200).map(token => /^([^a-z]+)(r?)(o?)$/.exec(token)).filter(match => match && usable(match[1]))
   .map(([, p, mirror, out]) => ({ p, ...(mirror && { mirror: true }), ...(out && { at: "out", exit: "in" }) }));
+const unescaped = text => { try { return decodeURIComponent(text); } catch { return ""; } };
 const usable = item => PIECES[item] && PIECES[item].connectors.in && PIECES[item].connectors.out;
 
 export function customLayout(entries) {
@@ -49,10 +50,10 @@ export function createEditor(app, ui) {
   } }, t("share"));
   const example = el("button.sim-button", { type: "button", onclick: () => set(OVAL.map(p => ({ p }))) }, t("example"));
   for (const [count, label] of [[1, "single"], [2, "double"]]) kind.append(el("button", { type: "button", "data-tracks": count, onclick: () => { if (!entries.length) { tracks = count; draw(); } } }, t(label)));
-  const node = el("div.editor", {}, svg, status, el("div.editor-tools", {}, undo, right, clear, example), kind, palette, note, el("div.editor-tools", {}, run, share));
+  const node = el("div.editor", {}, svg, status, el("div.editor-tools", {}, undo, right, clear, example), el("div.editor-tools", {}, run, share), note, kind, palette);
 
   const fromURL = /#build=([^&]+)/.exec(location.hash)?.[1];
-  set(decode(fromURL ? decodeURIComponent(fromURL) : store.get("build", "")));
+  set(decode(fromURL ? unescaped(fromURL) : store.get("build", "")));
 
   function set(next) { entries = next; if (entries.length) tracks = PIECES[entries[0].p].tracks; store.set("build", encode(entries)); draw(); }
   function append(p) {
