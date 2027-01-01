@@ -29,7 +29,9 @@ export const TOUR = [
   { name: "dusk falls", seconds: 7, hour: [17, 18.5], path: [
     { p: [-760, 330, 1010], t: [-420, 10, -120], fov: 38, focus: "target", pupil: 5 },
     { p: [-430, 250, 890], t: [-250, 14, 100], fov: 38, focus: "target", pupil: 5 }] },
-  { name: "last train in", seconds: 8, hour: 18.7, mode: "station", train: ["t2", "t1"] },
+  { name: "evening departure", seconds: 8, hour: 18.7, path: [
+    { p: [300, 48, 418], t: [60, 12, 370], fov: 36, focus: "target", pupil: 1 },
+    { p: [286, 56, 408], t: [70, 12, 366], fov: 36, focus: "target", pupil: 1 }] },
   { name: "pull back", seconds: 9, hour: [18.8, 19.2], path: [
     { p: [-180, 210, 860], t: [0, 10, 300], fov: 34, focus: "target", pupil: 5 },
     { p: [-880, 860, 2200], t: [120, 30, -100], fov: 46, focus: "target", pupil: 7 }] },
