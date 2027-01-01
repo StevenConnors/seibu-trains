@@ -35,7 +35,7 @@ function rooftop(k, r, x, y, z, w, d, { penthouse = true, sign } = {}) {
   if (sign) {
     const sw = Math.min(w - 4, 42), sh = sw * .52, sz = z - 3;
     for (let i = 0; i <= 4; i++) { const q = x + w / 2 - sw / 2 + sw * i / 4; k.box(q - .35, y, sz - 1.4, .7, sh + 5, .7, metal(0x757b7c)); k.bar([q, y + .2, sz - 9], [q, y + sh * .8, sz - 1.4], .5, metal(0x757b7c)); }
-    k.signBox(sign, x + w / 2 - sw / 2, y + 5, sz - .8, sw, sh, .8, .9);
+    k.signBox(sign, x + w / 2 - sw / 2, y + 5, sz - .8, sw, sh, .8, .9, 0xa9aca8);
   }
 }
 function shopfront(w, r, { h = 15, seed = r() } = {}) {
@@ -60,7 +60,7 @@ function fireStair(k, x, z, floors, fh, w = 7, d = 17, y0 = 0) {
 
 // Commercial block. `style` follows the Kato building named by `item`.
 export function block({ item, w, d, floors, style, color, pattern = P.plain, frame = ALU, blades = 0, sign, fascia, bays }) {
-  const fh = style === "fashion" ? 22 : 20, gh = 23, H = gh + (floors - 1) * fh + 4, front = 4, W = w + 4, D = d + front + 3;
+  const fh = style === "fashion" ? 22 : 20, gh = 23, H = gh + (floors - 1) * fh + 4, front = 4, escape = ["business", "tenant"].includes(style) && floors > 3, W = w + 4, D = d + front + (escape ? 9 : 3);
   return {
     w: W, d: D, h: H + 24, item,
     build(k, r) {
@@ -72,14 +72,15 @@ export function block({ item, w, d, floors, style, color, pattern = P.plain, fra
         const y = at(f), band = r(), o = i => ({ glass: G.office, seed: (band + (r.chance(.3) ? r() * .4 : i * .003)) % 1, frame, mull: 2 });
         if (style === "office") F.push(...row(w, n, 3.6, y + 5.6, 10, o, 3));
         else if (style === "business") F.push(...row(w, n, .9, y + 5.5, 10.4, o, 2.6));
-        else if (style === "tenant") F.push(...row(w, n, 1.2, y + 3.6, 13.6, i => ({ ...o(i), trans: .3, glass: r.chance(.4) ? G.shop : G.office }), 2));
-        else if (style === "shopping") F.push(...row(w, n, .5, y + 1.6, 17.2, i => ({ ...o(i), trans: .2, glass: f < 3 ? G.shop : G.office, mull: 2, sill: false }), 1.2));
-        else F.push(...row(w, n, 2.2, y + 3, fh - 6, i => ({ ...o(i), glass: f < 3 ? G.shop : G.office, trans: .74 }), 3));
+        else if (style === "tenant") F.push(...row(w, n, 1.2, y + 3.6, 13.6, i => ({ ...o(i), trans: .3, glass: G.office }), 2));
+        else if (style === "shopping") F.push(...row(w, n, .5, y + 1.6, 17.2, i => ({ ...o(i), trans: .2, glass: f < 2 ? G.shop : G.office, mull: 2, sill: false }), 1.2));
+        else F.push(...row(w, n, 2.2, y + 3, fh - 6, i => ({ ...o(i), glass: f < 2 ? G.shop : G.office, trans: .74 }), 3));
         const sn = Math.max(2, Math.round(d / 19));
         if (style === "shopping") R.push(...row(d, Math.round(d / 11), .5, y + 1.6, 17.2, i => ({ ...o(i), trans: .2, sill: false }), 1.2)); else R.push(...row(d, sn, d / sn - 8, y + 6, 8.4, i => ({ ...o(i), glass: i % 3 === 1 ? G.frosted : G.office }), (d / sn - 8) / 2));
         L.push(...row(d, sn, d / sn - 7, y + 7, 7, i => ({ ...o(i), glass: i % 2 ? G.office : G.frosted }), (d / sn - 7) / 2));
         B.push(...row(w, Math.max(2, n - 1), 5, y + 6.5, 8, i => ({ ...o(i), glass: i ? G.office : G.frosted }), 4));
       }
+      if (escape) { for (const o of B) if (o.x < 23 && o.y > gh) { o.x = 22.5 + (o.x < 6 ? 0 : 7); o.w = Math.min(o.w, 6); } for (let f = 1; f < floors; f++) B.push({ x: 4, y: at(f), w: 6, h: 13, fill: "panel", panel: { color: 0x66757a } }); }
       B.push({ x: 3, y: .2, w: 6, h: 13, fill: "panel", panel: { color: 0x717c80 } });
       if (style === "shopping") R.push(...row(d, 2, 3, 1, 16, i => ({ glass: G.shop, seed: r(), mull: 3, trans: .8, sill: false }), 3));
       k.walls(x, 0, z, w, H, d, s, { front: F, left: L, right: R, back: B, backStyle: { pattern: pattern === P.tile || pattern === P.brick ? P.plain : pattern, color: style === "office" ? 0xb9ab9a : color } });
@@ -96,7 +97,9 @@ export function block({ item, w, d, floors, style, color, pattern = P.plain, fra
       rooftop(k, r, x, roof, z, w, d, { sign });
       for (let f = 1; f < floors; f++) if (r.chance(.75)) condenser(k, x - 1.4, at(f) + 1, z - d * .6 - r.range(0, 9), -90);
       k.bar([x - .5, 0, z - 3], [x - .5, H - 3, z - 3], .6, { color: 0xc4c2b8, rough: .6 }); k.bar([x + w - 3, 0, z - d - .5], [x + w - 3, H - 3, z - d - .5], .6, { color: 0xc4c2b8, rough: .6 });
-      if (style === "tenant" || style === "business") { k.push(0, 0, z - d - .2, 90); k.pop(); }
+      if (escape) { k.push(x + w - 1, gh - fh, z - d, 90); fireStair(k, 0, 0, floors - 1, fh, 6.4, 19, fh - gh); k.pop(); }
+      else { k.box(x + w * .5, gh, z - d - 2.6, 3.4, H - gh + 3, 2.6, { color: 0xb5b9b6, rough: .45, grime: .7 }); for (let q = gh + 12; q < H; q += 20) k.box(x + w * .5 - .4, q, z - d - 2.9, 4.2, .8, 3, metal(0x8a8f8d)); }
+      for (let i = 0; i < Math.floor((w - 24) / 9); i++) condenser(k, x + 6 + i * 9, 0, z - d - 1.4, 180);
     },
   };
 }
@@ -140,7 +143,7 @@ export function mansion({ w, d = 48, floors, color, pattern = P.tile, rail = 0xe
       for (const q of [x - 2, x + w + 1.4]) k.box(q, 0, -front + 1, .6, 7, front - 2, { color: 0xbab6a9, rough: .8, grime: .9 });
       k.box(-W / 2 + 1, 0, -1.6, W - 2, 5, .8, { color: 0xc8c3b4, rough: .7, pattern: P.brick, grime: .7 });
       // clipped hedge
-      for (let q = -W / 2 + 2; q < W / 2 - 5; q += 4.4) k.box(q, 0, -4.8, 4.2, r.range(5, 6.4), 2.6, { color: r.pick([0x4d6633, 0x58713b, 0x455c30]), pattern: P.gravel, rough: 1, grime: .3 });
+      for (let q = -W / 2 + 2; q < W / 2 - 5; q += 4.4) k.bush(r, q, 0, -5.2, 5, r.range(5, 6.4), 3.4, r.pick([0x4d6633, 0x58713b, 0x455c30]), .12);
     },
   };
 }
@@ -209,12 +212,12 @@ export function restaurant() {
       k.box(x, lift - 1.4, z - bd, bw, 1.4, bd, { color: 0xbdb5a2, rough: .7, glow: .3, under: true }, "Y");
       const win = (W, n) => row(W, n, 1.4, 3, 15, () => ({ glass: G.shop, seed: r(), mull: 2, trans: .78, frame: BRONZE }), 4);
       k.walls(x, lift, z, bw, H, bd, s, { front: win(bw, 8), right: win(bd, 4), left: win(bd, 4), back: row(bw, 4, 20, 9, 7, () => ({ glass: G.frosted, seed: r() }), 12) });
-      for (const e of [0, 1]) k.box(x - 1.4, lift + H - 5 * e - 2, z - bd - 1.4, bw + 2.8, e ? 1 : 3, bd + 2.8, { color: e ? 0xf0e5c9 : 0xa53a1f, rough: .5, under: true }, "");
+      for (const e of [0, 1]) k.box(x - 1.4, lift + H - 5 * e - 2, z - bd - 1.4, bw + 2.8, e ? 1 : 3, bd + 2.8, { color: e ? 0xf0e5c9 : 0xa53a1f, rough: .5, under: true }, "Y");
       const y = k.flatRoof(x - 1, lift + H + 3, z + 1, bw + 2, bd + 2, { parapet: 2, coping: 0xa53a1f, color: 0x928f86 }); rooftop(k, r, x, y, z, bw, bd, { penthouse: true });
       k.signBox("restaurant", x + 42, lift + H - 1.6, z + 1.6, 50, 8.9, 1.4, 1.1);
       k.push(x + bw + 15, 0, z - 8); k.push(0, 0, 0, 90); k.stairs(-26, 0, -14.5, 31, lift, 10, { ...CONC, glow: .4 }); for (const q of [-14.5, -4.5]) k.railing([-26, 0, q], [5, lift, q], 7, metal(0x6c5040), { gap: 4 }); k.pop(); k.box(-15, lift - 1, -14, 11, 1, 10, { ...CONC, glow: .6, under: true }); k.pop();
       k.box(w / 2 - 12, 0, -10, 2.4, 40, 2.4, metal(0xa53a1f)); k.push(w / 2 - 10.8, 40, -8.8, 0); k.signBlade("blade7", 0, 0, -7, 14, 23, 2.2, 1.1); k.pop();
-      for (let q = -w / 2 + 2; q < w / 2 - 50; q += 4.6) k.box(q, 0, -5.4, 4.4, r.range(3, 4.4), 3.4, { color: r.pick([0x4d6633, 0x5c763c, 0x6b7c3f]), pattern: P.gravel, rough: 1, grime: .2 });
+      for (let q = -w / 2 + 2; q < w / 2 - 50; q += 4.6) k.bush(r, q, 0, -5.6, 5, r.range(3, 4.6), 4, r.pick([0x4d6633, 0x5c763c, 0x6b7c3f]));
     },
   };
 }
@@ -226,7 +229,8 @@ function garden(k, r, w, d, { gate = 0, color = 0xb9b3a4, pattern = P.concrete }
   for (const q of [-w / 2, w / 2 - t]) k.box(q, 0, -d, t, h, d - t, s); k.box(-w / 2 + t, 0, -d, w - 2 * t, h, t, s);
   for (const q of [gx - 1.2, gx + g]) k.box(q, 0, -1.3, 1.4, 8, 1.6, { ...s, pattern: P.brick, color: 0x9a7357 });
   k.railing([gx + .4, .4, -.5], [gx + g - .4, .4, -.5], 5.4, metal(0x3d3b38), { gap: 4, bars: .9 });
-  for (let i = 0; i < 5; i++) { const q = r.range(-w / 2 + 3, w / 2 - 8); if (Math.abs(q + 2 - gate) < 8) continue; const c = r.pick([0x4d6633, 0x5f7a3e, 0x6e8446]), hh = r.range(5, 9); k.box(q, 0, -5.4, r.range(3, 6), hh, 3.4, { color: c, pattern: P.gravel, rough: 1, grime: .2 }); }
+  for (let i = 0; i < 5; i++) { const q = r.range(-w / 2 + 3, w / 2 - 8); if (Math.abs(q + 2 - gate) < 8) continue; const c = r.pick([0x4d6633, 0x5f7a3e, 0x6e8446]), hh = r.range(5, 9); k.bush(r, q, 0, -6.4, r.range(4, 6.5), hh, 4.6, c); }
+  for (let i = 0; i < 4; i++) k.bush(r, r.pick([-w / 2 + 1.6, w / 2 - 6.4]), 0, r.range(-d + 4, -16), 4.6, r.range(4, 10), 4.6, r.pick([0x4d6633, 0x5f7a3e, 0x6e8446, 0x7b5a3a]));
 }
 
 // Detached house. kind: "garden" (23-403/404), "family" (23-405) or "old" (tiled, timber).
@@ -255,7 +259,7 @@ export function house({ item = "23-403A", kind = "garden", color = 0xd9cbb0, roo
       k.box(12 * mirror + 3.6, 10, z + .1, .9, 1.6, .7, { color: 0xffffff, glow: 1.8, under: true });
       const bx = mirror > 0 ? x + 2 : x + bw - 24; k.box(bx, 18, z, 22, .9, 7.5, { color: 0xdcd8cc, rough: .7, under: true }); k.box(bx, 18.9, z + 6.9, 22, 5.5, .6, { ...s, color: fam ? 0xc9b699 : color }); for (const q of [bx, bx + 21.4]) k.box(q, 18.9, z, .6, 5.5, 6.9, s); k.bar([bx, 25.1, z + 7.2], [bx + 22, 25.1, z + 7.2], .4, metal(ALU));
       condenser(k, x - 1.5, 0, z - 12, -90); condenser(k, x + bw + 1.5, 0, z - bd + 9, 90); for (const q of [x + .6, x + bw - .6]) k.bar([q, 0, z + .4], [q, H, z + .4], .5, { color: 0xd4d0c5, rough: .6 });
-      if (solar) { const m = 15 / (bd / 2), q = Math.hypot(1, m); void q; k.decal("solar", [x + bw * .3, H + 4 * m + 1.9, z - 4], [bw * .42, 0, 0], [0, 10 * m, -10], 0); }
+      if (solar) { const m = 15 / (bd / 2); k.decal("solar", [x + bw * .3, H + 4 * m + 1.9, z - 4], [bw * .42, 0, 0], [0, 10 * m, -10], 0); }
     },
   };
 }
@@ -306,7 +310,7 @@ export function parking({ w = 78, d = 70 } = {}) {
     plate(k, w, d, 6, { color: 0x626465, pattern: P.asphalt, rough: .95, grime: .5, glow: .12 }, { color: 0x626465, pattern: P.asphalt, rough: .95, grime: .5 }, .2);
     k.decal("parkingBays", [-w / 2 + 3, .16, -d + 48], [w - 14, 0, 0], [0, 0, -44]); wheelStops(k, -w / 2 + 3, w / 2 - 11, -d + 6, 5);
     k.railing([-w / 2 + .6, 0, -d + .8], [w / 2 - .6, 0, -d + .8], 8, metal(0xb9bfbd), { gap: 8, bars: 1.4 }); for (const q of [-w / 2 + .6, w / 2 - .6]) k.railing([q, 0, -d + .8], [q, 0, -8], 8, metal(0xb9bfbd), { gap: 8, bars: 1.4 });
-    k.box(w / 2 - 8, 0, -9, 1, 28, 1, metal(0xb9bfbd)); k.signBox("parking", w / 2 - 12.2, 15, -8, 9, 13.4, .8, 1.1); k.box(w / 2 - 9, 0, -16, 4, 10, 3, { color: 0xe3b81f, rough: .4, glow: .4 });
+    k.box(w / 2 - 8, 0, -9, 1, 28, 1, metal(0xb9bfbd)); k.signBox("parking", w / 2 - 12.2, 15, -8, 9, 13.4, .8, 1.1, 0xb9bcb8); k.box(w / 2 - 9, 0, -16, 4, 10, 3, { color: 0xe3b81f, rough: .4, glow: .4 });
     k.box(-w / 2 + 5, 0, -7, .8, 26, .8, metal(0x9aa0a0)); k.box(-w / 2 + 3.6, 26, -8.4, 3.6, .8, 4.4, { color: 0xffffff, glow: 1.8, under: true });
   } };
 }
@@ -356,13 +360,13 @@ export const CATALOG = {
   tenant: () => block({ item: "23-436C", style: "tenant", w: 46, d: 66, floors: 8, color: 0x9fa4a3, pattern: P.tile, blades: 5, fascia: 3, sign: "billboard1" }),
   tenant2: () => block({ item: "23-436C", style: "tenant", w: 38, d: 60, floors: 6, color: 0xc3b8a4, pattern: P.tile, blades: 4, fascia: 8 }),
   shopping: () => block({ item: "23-433A", style: "shopping", w: 60, d: 62, floors: 6, color: 0x6f8ca3, blades: 2, fascia: 9, frame: 0x8fa3b0 }),
-  office: () => block({ item: "23-431A", style: "office", w: 70, d: 62, floors: 6, color: 0x92543f, pattern: P.brick, fascia: 4 }),
+  office: () => block({ item: "23-431A", style: "office", w: 70, d: 62, floors: 6, color: 0x8a5f4c, pattern: P.brick, fascia: 4 }),
   business: () => block({ item: "23-435A", style: "business", w: 40, d: 64, floors: 6, color: 0xd9d0b8, blades: 3, fascia: 5 }),
   business2: () => block({ item: "23-435A", style: "business", w: 36, d: 58, floors: 7, color: 0xb7bcae, blades: 4, fascia: 0 }),
   business3: () => block({ item: "23-435A", style: "business", w: 34, d: 56, floors: 5, color: 0xc4ab92, pattern: P.tile, blades: 3, fascia: 10 }),
   low: () => block({ item: "23-435A", style: "tenant", w: 36, d: 50, floors: 3, color: 0xd6d1c3, blades: 1, fascia: 2 }),
-  low2: () => block({ item: "23-431A", style: "office", w: 44, d: 50, floors: 3, color: 0xa5735a, pattern: P.brick, blades: 1, fascia: 11 }),
-  mansionA: () => mansion({ w: 152, floors: 10, color: 0xb98f6f }), mansionB: () => mansion({ w: 114, floors: 12, color: 0xcfc4ae }), mansionC: () => mansion({ w: 152, floors: 7, color: 0xa3a79f, rail: 0xc7d0cf }), mansionD: () => mansion({ w: 114, floors: 8, color: 0x8f6a55 }),
+  low2: () => block({ item: "23-431A", style: "office", w: 44, d: 50, floors: 3, color: 0xa0806a, pattern: P.brick, blades: 1, fascia: 11 }),
+  mansionA: () => mansion({ w: 152, floors: 10, color: 0xb98f6f }), mansionB: () => mansion({ w: 114, floors: 12, color: 0xcfc4ae }), mansionC: () => mansion({ w: 152, floors: 7, color: 0xa3a79f, rail: 0xc7d0cf }), mansionD: () => mansion({ w: 114, floors: 8, color: 0x9c8068 }),
   mansionS: () => mansion({ w: 114, floors: 5, color: 0xb98f6f }),
   shopsRed: () => shops({ item: "23-408A" }), shopsBlue: () => shops({ item: "23-408B", units: 4, first: 4, color: 0x2f5f92 }),
   shops2: () => shops({ item: "23-408A", units: 3, floors: 2, first: 8, color: 0x8b8f8c }), shops2b: () => shops({ item: "23-408B", units: 2, floors: 2, first: 3, color: 0x8b8f8c, u: 32 }),
