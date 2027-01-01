@@ -78,7 +78,7 @@ app.step = (dt, render = true) => {
   app.time += dt;
   app.ops.update(dt);
   const state = { time: app.time, dt, hour: app.stage.timeOfDay, trains: app.ops.trains, switches: app.ops.switches };
-  app.track.update(dt, state); app.stage.update(dt, state); app.scenery.update(dt, state); app.ui.update(dt, state);
+  app.stage.update(dt, state); app.track.update(dt, state); app.scenery.update(dt, state); app.ui.update(dt, state);
   if (render) app.stage.render();
 };
 
