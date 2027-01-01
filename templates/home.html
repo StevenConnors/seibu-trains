@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
   <meta name="theme-color" content="#f4f2ea">
   <title>%%TITLE%%</title>
   <meta name="description" content="%%DESCRIPTION%%">
@@ -18,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/site.css">
-  <script type="importmap">{"imports":{"three":"/assets/vendor/three/build/three.module.min.js","three/addons/":"/assets/vendor/three/examples/jsm/"}}</script>
+  <link rel="stylesheet" href="%%SITE_CSS_URL%%">
+  %%IMPORT_MAP%%
   %%SCENE_PRELOADS%%
 </head>
 <body class="home-page">
@@ -78,8 +79,9 @@
     <span>%%FOOTER%%</span>
     <a href="#index">↑ %%BACK_TO_INDEX%%</a>
   </footer>
+  <script id="asset-manifest" type="application/json">%%ASSET_MANIFEST%%</script>
   <script id="home-data" type="application/json">%%HOME_DATA%%</script>
-  <script type="module" src="/assets/js/site.js"></script>
-  <script type="module" src="/assets/js/fleet.js"></script>
+  <script type="module" src="%%SITE_SCRIPT_URL%%"></script>
+  <script type="module" src="%%FLEET_SCRIPT_URL%%"></script>
 </body>
 </html>

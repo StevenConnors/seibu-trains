@@ -7,8 +7,7 @@ import { trackBed } from "./track.js";
 const stage = document.getElementById("stage");
 const main = document.querySelector(".train-main");
 const data = JSON.parse(document.getElementById("train-data").textContent);
-const loaderElement = document.getElementById("loader");
-const percentage = document.getElementById("pct");
+const assetManifest = JSON.parse(document.getElementById("asset-manifest").textContent);
 const fallbackElement = stage.querySelector("[data-stage-fallback]");
 const fallbackLabel = fallbackElement?.querySelector("span");
 let renderer;
@@ -17,11 +16,9 @@ try {
 } catch {
   console.info("WebGL is unavailable; showing the static train illustration.");
   if (fallbackLabel) fallbackLabel.textContent = `[ ${data.lang === "en" ? "3D VIEW UNAVAILABLE" : "3D表示を利用できません"} ]`;
-  loaderElement?.classList.add("done");
 }
 if (renderer) {
-  fallbackElement?.remove();
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.domElement.setAttribute("aria-hidden", "true");
@@ -462,9 +459,7 @@ function releaseModel() {
 }
 
 async function loadTrain(url, firstLoad = false) {
-  const model = await loader.loadAsync(url, event => {
-    if (event.total && percentage) percentage.textContent = String(Math.round(event.loaded / event.total * 100));
-  });
+  const model = await loader.loadAsync(url);
   releaseModel();
   train = model.scene;
   let bounds = new THREE.Box3().setFromObject(train);
@@ -558,8 +553,8 @@ try {
       if (note) note.textContent = button.dataset.note;
     }
   });
-  initialTrain = loadTrain(initialLivery?.glb ?? "/models/001.glb", true);
-  void new RGBELoader().loadAsync("/assets/railway.hdr").then(applyEnvironment).catch(error => {
+  initialTrain = loadTrain(initialLivery?.glb ?? assetManifest.defaultModel, true);
+  void new RGBELoader().loadAsync(assetManifest.railwayHdr).then(applyEnvironment).catch(error => {
     console.warn("Could not load railway lighting.", error);
   });
   await initialTrain;
@@ -570,6 +565,6 @@ try {
   renderer.setAnimationLoop(animate);
 } catch (error) {
   console.error(error);
-  if (loaderElement) loaderElement.textContent = `[ ${data.lang === "en" ? "Could not load the train" : "車両を読み込めません"} ]`;
+  if (fallbackLabel) fallbackLabel.textContent = `[ ${data.lang === "en" ? "Could not load the train" : "車両を読み込めません"} ]`;
 }
 }
