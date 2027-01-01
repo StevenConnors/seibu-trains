@@ -132,10 +132,10 @@ function bakeBasis(renderer) {
     bake({ walls: grey(.062), top: grey(.085), base: [.05, .045, .032], board: [.05, .05, .04], lights: add => windowPanes(add, [1, 1, 1], [.5, .5, .5]) }),
     bake({ walls: grey(.10), top: grey(.17), base: [.2, .17, .1], board: [.22, .2, .15], lights: add => { add(1100, 2600, -1600, floor + 5, 300, Math.PI / 2, 0, [.8, .68, .44]); add(1500, 2200, -1200, ceiling - 5, 300, Math.PI / 2, 0, [.3, .28, .25]); } }),
     bake({
-      walls: [.020, .0135, .0075], top: [.030, .020, .011], base: [.016, .0105, .005], board: [.010, .008, .005],
+      walls: [.022, .0168, .0112], top: [.033, .025, .0165], base: [.016, .0105, .005], board: [.010, .008, .005],
       lights(add, root, basic) {
         for (const [spot, r, v] of [[LANTERN, LANTERN.r, 1.5], [DESK_LAMP, 60, 3]]) {
-          const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12), basic([v, v * .66, v * .34]));
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12), basic([v, v * .74, v * .47]));
           ball.position.set(spot.x, spot.y + 200, spot.z); root.add(ball);
         }
         add(900, 1300, 2000, 700, z0 + 8, 0, 0, [.12, .075, .035]);
@@ -158,7 +158,7 @@ export function createLighting(ctx) {
     light.shadow.autoUpdate = false;
     group.add(light, light.target);
   }
-  const glow = new THREE.PointLight(0xffa85a, 0, 3600, 2);
+  const glow = new THREE.PointLight(0xffc28a, 0, 3600, 2);
   glow.position.set(LANTERN.x - 40, LANTERN.y + 30, LANTERN.z + 60);
   group.add(glow);
 

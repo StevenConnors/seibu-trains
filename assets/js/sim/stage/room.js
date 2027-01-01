@@ -114,7 +114,7 @@ export function createRoom() {
   const group = new THREE.Group();
   const maps = { tatami: textures.tatami(), timber: textures.timber(), plaster: textures.plaster(), washi: textures.washi(), cloth: textures.cloth(), print: textures.print() };
   const standard = options => inRoom(new THREE.MeshStandardMaterial({ vertexColors: true, ...options }));
-  const wood = standard({ map: maps.timber, bumpMap: maps.timber, bumpScale: .6, roughness: .52 });
+  const wood = standard({ map: maps.timber, bumpMap: maps.timber, bumpScale: .2, roughness: .5 });
   const mat = standard({ map: maps.tatami, bumpMap: maps.tatami, bumpScale: 1.2, roughness: .82 });
   const wall = standard({ map: maps.plaster, bumpMap: maps.plaster, bumpScale: 1, roughness: .96 });
   const fabric = standard({ map: maps.cloth, bumpMap: maps.cloth, bumpScale: .8, roughness: .95 });
@@ -128,7 +128,7 @@ export function createRoom() {
 
   const timberBatch = new Batch([600, 200]), matBatch = new Batch([128, 128]), wallBatch = new Batch([400, 400]), clothBatch = new Batch([12, 12]);
   const plain = new Batch([100, 100]), shiny = new Batch([100, 100]), paperBatch = new Batch([300, 300]), clear = new Batch([100, 100]);
-  const cedar = 0xc9a273, dark = 0x5a3d28, cream = 0xefe9da;
+  const cedar = 0xc4a883, dark = 0x5a3d28, cream = 0xefe9da;
 
   // Ten mats with their dark cloth borders.
   const L = 1760, W = 880, edge = 0x25392f;
@@ -194,8 +194,8 @@ export function createRoom() {
 
   // Bookshelf: books below, train cases and display boxes above.
   const pick = random(77), sx = 590, sw = 1120, sd = 300, sh = 1640, sz = z0 + 4, rows = 5;
-  const walnut = 0x7b5537;
-  timberBatch.box(sx, floor, sz, 24, sh, sd, walnut).box(sx + sw - 24, floor, sz, 24, sh, sd, walnut).box(sx, floor, sz, sw, sh, 8, 0x5d3f29).box(sx + sw / 2 - 10, floor, sz, 20, sh, sd - 4, walnut);
+  const walnut = 0x6d5544;
+  timberBatch.box(sx, floor, sz, 24, sh, sd, walnut).box(sx + sw - 24, floor, sz, 24, sh, sd, walnut).box(sx, floor, sz, sw, sh, 8, 0x50402f).box(sx + sw / 2 - 10, floor, sz, 20, sh, sd - 4, walnut);
   const shelfY = Array.from({ length: rows + 1 }, (_, i) => floor + 50 + i * (sh - 74) / rows);
   for (const y of shelfY) timberBatch.box(sx, y, sz, sw, 24, sd, walnut);
   const spines = [0x8c3b2e, 0x2f4f63, 0xd9c9a3, 0x3f5a44, 0xc7873a, 0xe6dfd0, 0x51394a, 0x23303a, 0xb9b2a4, 0x6c7d86];
@@ -228,7 +228,7 @@ export function createRoom() {
 
   // Low chest with a desk lamp, a controller and a print above.
   const cx = x1 - 400, cz = -160, top = floor + 440;
-  timberBatch.box(cx, top - 26, cz, 396, 26, 1160, walnut).box(cx + 8, floor + 40, cz + 10, 380, top - floor - 66, 1140, 0x86603f);
+  timberBatch.box(cx, top - 26, cz, 396, 26, 1160, walnut).box(cx + 8, floor + 40, cz + 10, 380, top - floor - 66, 1140, 0x765f4c);
   for (let k = 0; k < 3; k++) { timberBatch.box(cx - 6, floor + 60, cz + 24 + k * 374, 16, top - floor - 106, 364, walnut); plain.box(cx - 18, top - 210, cz + 156 + k * 374, 14, 10, 100, 0x3a3632); }
   plain.box(cx + 90, top, cz + 760, 220, 34, 160, 0x26282a).box(cx + 110, top + 34, cz + 790, 60, 6, 70, 0xb33a2c);
   for (let k = 0; k < 4; k++) plain.box(cx + 120 + k * 6, top + k * 26, cz + 960, 170, 25, 240 - k * 14, spines[k + 2], .06 * k - .1);
@@ -287,7 +287,7 @@ export function createRoom() {
   const picture = new THREE.Mesh(new THREE.PlaneGeometry(422, 592), new THREE.MeshStandardMaterial({ map: maps.print, roughness: .35 }));
   picture.rotation.y = -Math.PI / 2; picture.position.set(x1 - 24, 790, 355);
 
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(22000, 12000), view); sky.rotation.y = Math.PI / 2; sky.position.set(-6800, 300, 300);
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(48000, 16000), view); sky.rotation.y = Math.PI / 2; sky.position.set(-6800, 300, 300);
   add(sky, { cast: false, receive: false });
   add(matBatch.mesh(mat), { cast: false }); add(wallBatch.mesh(wall), { cast: false }); add(paperBatch.mesh(paper), { cast: false });
   add(timberBatch.mesh(wood)); add(plain.mesh(satin)); add(shiny.mesh(gloss)); add(clothBatch.mesh(fabric)); fabric.side = THREE.DoubleSide;
@@ -300,7 +300,7 @@ export function createRoom() {
     // The table is built to suit the baseboard and stays inside its fascia.
     setBoard({ width, depth }) {
       if (table) { group.remove(table); table.geometry.dispose(); }
-      const w = width - 50, d = depth - 50, batch = new Batch([600, 200]), leg = 78, tint = 0xb98d5f;
+      const w = width - 50, d = depth - 50, batch = new Batch([600, 200]), leg = 78, tint = 0xa68a6b;
       const planks = Math.round(d / 190), each = d / planks;
       for (let i = 0; i < planks; i++) batch.box(-w / 2, TABLE_TOP - 32, -d / 2 + i * each, w, 32, each - 1.5, tint);
       for (const s of [-1, 1]) {

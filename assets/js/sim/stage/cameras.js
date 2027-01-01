@@ -65,7 +65,7 @@ export function createCameras(ctx) {
       const height = low ? 9 + next() * 5 : 12 + next() * 26;
       if (!isClear(at.x, -at.z, 0, rail.z)) continue;
       // Prefer the sunny (window, -x) side, a close but not cramped stance and a short wait.
-      const score = next() * .5 + (side * way.z < 0 ? .35 : 0) - Math.abs(out - (low ? 46 : 62)) / 90 - Math.abs(d - (lead || 420)) / 500;
+      const score = next() * .5 + (side * way.z < 0 ? .35 : 0) - Math.abs(out - (low ? 60 : 74)) / 90 - Math.abs(d - (lead || 420)) / 500;
       if (!best || score > best.score) best = { score, position: V(at.x, Math.max(rail.z + height, GROUND + 9), at.z), low };
     }
     const fallback = toWorld(ahead(train, 420), 90).add(V(-90, 0, 90));
@@ -90,8 +90,8 @@ export function createCameras(ctx) {
       if (memory.turn === undefined) memory.turn = turn;
       memory.turn += Math.atan2(Math.sin(turn - memory.turn), Math.cos(turn - memory.turn)) * decay(dt, 1.4);
       const side = options.side ?? (memory.side ??= Math.sin(turn + Math.PI / 2) < 0 ? 1 : -1);
-      const reach = (options.distance ?? 250) * offset.zoom, yaw = memory.turn + side * (Math.PI / 2 - (options.yaw ?? .42)) + offset.yaw;
-      const pitch = clamp(Math.atan2((options.height ?? 78), options.distance ?? 250) + offset.pitch, .06, 1.35);
+      const reach = (options.distance ?? 320) * offset.zoom, yaw = memory.turn + side * (Math.PI / 2 - (options.yaw ?? .7)) + offset.yaw;
+      const pitch = clamp(Math.atan2((options.height ?? 92), options.distance ?? 320) + offset.pitch, .06, 1.35);
       const target = toWorld(middle, 11);
       return { position: target.clone().add(V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(reach)), target, fov: options.fov ?? 30, pupil: 3.6 };
     },
@@ -116,7 +116,7 @@ export function createCameras(ctx) {
       const range = position.distanceTo(memory.aim), still = clock - memory.began;
       if (!options.hold && !options.spot && (gone > length(train) + 330 || still > 16 || (still > 5 && Math.abs(train.speed) < 1))) memory.next = true;
       if (memory.next) { memory.next = false; memory.spot = null; return modes.trackside(dt, options); }
-      return { position: position.clone(), target: memory.aim.clone(), fov: options.fov ?? clamp(3600 / range + 17, 22, 44), pupil: 2.4, tight: true };
+      return { position: position.clone(), target: memory.aim.clone(), fov: options.fov ?? clamp(3900 / range + 18, 22, 52), pupil: 2.4, tight: true };
     },
     drone(dt, options) {
       const { width, depth } = board(), t = (options.start ?? 0) + clock * .045 * (options.speed ?? 1);
@@ -157,7 +157,9 @@ export function createCameras(ctx) {
     piece: item => { const piece = ctx.network.pieces.find(entry => entry.item === item); return toWorld({ ...piece.edges[0].points[piece.edges[0].points.length >> 1] }).toArray(); },
     // Offsets along x, up and towards the front edge, from where the truss crosses the main line.
     bridge(dx, up, dz) {
-      const truss = ctx.network.pieces.find(piece => piece.item === "20-437");
+      const spans = ctx.network.pieces.filter(piece => piece.def.deck === "truss");
+      const front = piece => piece.edges[0].points[piece.edges[0].points.length >> 1].y;
+      const truss = spans.sort((a, b) => front(a) - front(b))[0];
       if (!truss) return [dx, up, dz];
       const points = truss.edges[0].points, middle = points[points.length >> 1];
       return [middle.x + dx, up, -middle.y + dz];
