@@ -5,11 +5,13 @@ import { createPost } from "./post.js";
 import { createCameras } from "./cameras.js";
 import { smooth } from "./space.js";
 
+// `film` is what capture uses: close to `ultra`, far cheaper on a software renderer.
 export const QUALITY = {
-  low: { post: false, pixelRatio: 1, shadowSize: 1536, taps: 6, wideEvery: 4 },
-  medium: { post: true, pixelRatio: 1.25, shadowSize: 2048, taps: 8, wideEvery: 3, samples: 2, aoSlices: 1, aoSteps: 5, dofTaps: 24, bloomLevels: 5 },
-  high: { post: true, pixelRatio: 1.75, shadowSize: 4096, taps: 14, wideEvery: 2, samples: 4, aoSlices: 2, aoSteps: 6, dofTaps: 48, bloomLevels: 6, fxaa: true },
-  ultra: { post: true, pixelRatio: 2, shadowSize: 4096, taps: 28, wideEvery: 1, samples: 4, aoFull: true, aoSlices: 3, aoSteps: 7, dofTaps: 96, bloomLevels: 6, fxaa: true },
+  low: { post: false, pixelRatio: 1, shadowSize: 1024, taps: 4, wideEvery: 6 },
+  medium: { post: true, pixelRatio: 1, shadowSize: 1536, taps: 6, wideEvery: 4, samples: 2, aoSlices: 1, aoSteps: 4, dofTaps: 16, bloomLevels: 4, fxaa: true },
+  high: { post: true, pixelRatio: 1.5, shadowSize: 2048, taps: 10, wideEvery: 2, samples: 4, aoSlices: 2, aoSteps: 5, dofTaps: 32, bloomLevels: 5, fxaa: true },
+  film: { post: true, prepass: true, pixelRatio: 1, shadowSize: 3072, taps: 12, wideEvery: 1, samples: 2, aoSlices: 2, aoSteps: 5, dofTaps: 48, bloomLevels: 6, fxaa: true },
+  ultra: { post: true, prepass: true, pixelRatio: 2, shadowSize: 4096, taps: 28, wideEvery: 1, samples: 4, aoFull: true, aoSlices: 3, aoSteps: 7, dofTaps: 96, bloomLevels: 6, fxaa: true },
 };
 
 // Renderer settings, the apartment, light through the day, post-processing and cameras.
@@ -17,7 +19,7 @@ export const QUALITY = {
 //   setCamera(mode, options)          orbit table follow cab trackside drone station
 //   setPose({ position, target, fov, focus, aperture })   focus and lens opening in mm
 //   startTour(shots?) stopTour() updateTour(dt) touring   see tour.js
-//   setQuality("low" | "medium" | "high" | "ultra" | "auto")
+//   setQuality("low" | "medium" | "high" | "film" | "ultra" | "auto")
 //   onCameraChange, onTourEnd         optional callbacks for the UI
 export async function createStage(ctx) {
   const { scene, renderer, camera, capture } = ctx;
@@ -28,7 +30,7 @@ export async function createStage(ctx) {
   const group = new THREE.Group(); group.name = "stage"; group.add(room.group, lighting.group); scene.add(group);
 
   let level = null, auto = false, board = null, glide = null, skyHour = null;
-  const timing = { sum: 0, count: 0, slow: 0, fast: 0, ceiling: "high", last: 0 };
+  const timing = { sum: 0, count: 0, fast: 0, ceiling: "high", last: 0, skip: 8 };
   const ladder = ["low", "medium", "high"];
   const stage = {
     timeOfDay: 10, group, cameras,
@@ -46,10 +48,10 @@ export async function createStage(ctx) {
     startTour(shots) { glide = null; cameras.startTour(shots); }, stopTour() { cameras.stopTour(); },
     updateTour(dt) { const hour = cameras.updateTour(dt); if (hour !== undefined) stage.timeOfDay = hour; },
     setQuality(name) {
-      if (capture) name = "ultra";
+      if (capture && !QUALITY[name]) name = "film";
       auto = name === "auto";
       timing.ceiling = "high";
-      use(auto ? (matchMedia("(pointer: coarse)").matches ? "medium" : "high") : name in QUALITY ? name : "high");
+      use(auto ? ("medium") : name in QUALITY ? name : "high");
     },
     update(dt) {
       const layout = ctx.network?.layout;
@@ -69,7 +71,7 @@ export async function createStage(ctx) {
       const { pose } = cameras, { state } = lighting;
       lighting.frame(pose.target);
       const night = smooth(.3, 1, state.lamp);
-      post.render({ focus: pose.focus, aperture: pose.pupil, exposure: state.exposure, bloom: .05 + .09 * night });
+      post.render({ focus: pose.focus, aperture: pose.pupil * (1 - .4 * night * smooth(1000, 350, pose.focus)), exposure: state.exposure, bloom: .05 + .09 * night });
     },
     resize(width, height) { cameras.resize(width, height); post.resize(); },
     dispose() { cameras.dispose(); post.dispose(); room.dispose(); lighting.dispose(); scene.remove(group); },
@@ -82,17 +84,19 @@ export async function createStage(ctx) {
     renderer.setPixelRatio(capture ? 1 : Math.min(devicePixelRatio || 1, options.pixelRatio));
     lighting.setQuality(options); post.setQuality(options);
   }
-  // Steps down after about a second of slow frames, and back up only once.
+  // Starts at medium. A third of a second of slow frames steps down (straight to low when
+  // very slow); several seconds of fast ones step up, but never back to a level that failed.
   function adapt() {
     const now = performance.now(), took = now - timing.last; timing.last = now;
-    if (took > 250) return;
+    if (took > 1000 || timing.skip-- > 0) return;
     timing.sum += took;
-    if (++timing.count < 45) return;
+    if (++timing.count < 20 && timing.sum < 700) return;
     const mean = timing.sum / timing.count, at = ladder.indexOf(level); timing.sum = timing.count = 0;
-    timing.slow = mean > 26 ? timing.slow + 1 : 0; timing.fast = mean < 17.5 ? timing.fast + 1 : 0;
-    if (timing.slow >= 2 && at > 0) { timing.ceiling = ladder[at - 1]; timing.slow = 0; use(ladder[at - 1]); }
-    else if (timing.fast >= 8 && at < ladder.indexOf(timing.ceiling)) { timing.fast = 0; use(ladder[at + 1]); }
+    timing.fast = mean < 17.5 ? timing.fast + 1 : 0;
+    if (mean > 25 && at > 0) { const to = mean > 50 ? 0 : at - 1; timing.ceiling = ladder[to]; change(ladder[to]); }
+    else if (timing.fast >= 12 && at < ladder.indexOf(timing.ceiling)) change(ladder[at + 1]);
   }
+  function change(name) { timing.fast = 0; timing.skip = 8; use(name); }
 
   stage.setQuality(ctx.quality ?? "auto");
   lighting.setHour(stage.timeOfDay); room.setSky(lighting.state); skyHour = stage.timeOfDay;
