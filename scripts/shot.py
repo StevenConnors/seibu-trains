@@ -18,10 +18,11 @@ width, height = map(int, args.size.split("x"))
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which("google-chrome"), args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
     page = browser.new_page(viewport={"width": width, "height": height})
+    errors = []
     page.on("console", lambda m: print(f"[{m.type}] {m.text}") if m.type in ("error", "warning", "log") else None)
-    page.on("pageerror", lambda e: print("[pageerror]", e))
+    page.on("pageerror", lambda e: errors.append(e) or print("[pageerror]", e, flush=True))
     page.goto(f"{args.base}?capture&{args.url}")
-    page.wait_for_function("document.documentElement.dataset.simReady === 'true'", timeout=240000)
+    page.wait_for_function("document.documentElement.dataset.simReady === 'true'", timeout=60000)
     if args.run:
         page.evaluate("t => { for (let i = 0; i < t * 30; i++) sim.step(1 / 30, false) }", args.run)
     if args.js:

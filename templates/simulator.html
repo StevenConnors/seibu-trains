@@ -16,7 +16,26 @@
   <script type="importmap">{"imports":{"three":"/assets/vendor/three/build/three.module.min.js","three/addons/":"/assets/vendor/three/examples/jsm/"}}</script>
 </head>
 <body class="sim-page">
-  <canvas id="sim-canvas"></canvas>
+  <canvas id="sim-canvas" aria-label="%%TITLE%%"></canvas>
+  <div class="sim-loading" id="sim-loading" role="status">
+    <div class="sim-loading-inner">
+      <p class="sim-loading-brand">Seibu <i>trains</i></p>
+      <div class="sim-loading-wait">
+        <p class="mono"><span data-lang="en">Laying the track</span><span data-lang="ja">線路を敷いています</span> <span data-percent>0</span>%</p>
+        <div class="sim-loading-track"><i data-bar></i></div>
+      </div>
+      <div class="sim-loading-webgl">
+        <h1><span data-lang="en">This needs 3D graphics.</span><span data-lang="ja">3D表示が必要です。</span></h1>
+        <p><span data-lang="en">WebGL is switched off or unavailable in this browser. Turn on hardware acceleration in its settings, or open the page in another browser.</span><span data-lang="ja">このブラウザではWebGLを利用できません。設定でハードウェアアクセラレーションを有効にするか、別のブラウザで開いてください。</span></p>
+      </div>
+      <div class="sim-loading-error">
+        <h1><span data-lang="en">The layout did not load.</span><span data-lang="ja">レイアウトを読み込めませんでした。</span></h1>
+        <p><span data-lang="en">Check your connection, then reload the page.</span><span data-lang="ja">通信状況を確認して、ページを再読み込みしてください。</span></p>
+      </div>
+      <p class="sim-loading-home mono"><a href="%%HOME_URL%%"><span data-lang="en">← All trains</span><span data-lang="ja">← 車両一覧</span></a></p>
+      <noscript><p>JavaScript is required. JavaScriptを有効にしてください。</p></noscript>
+    </div>
+  </div>
   <div id="sim-ui"></div>
   <script type="module" src="/assets/js/sim/main.js"></script>
 </body>
