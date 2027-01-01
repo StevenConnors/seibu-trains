@@ -47,8 +47,8 @@ export function buildPlatform(k, length) {
     k.push(0, 0, 0, e > 0 ? 0 : 180);
     k.plane([L, -7, 21], [0, 0, -42], [0, TOP + 7, 0], side);
     k.railing([L - 1, TOP, 12], [L - 1, TOP, -12], 7.2, { color: 0xe2e2dc, rough: .4 }, { gap: 4, rails: 3 });
-    for (let i = 0; i < 7; i++) k.box(L, -7, -18.5, 12 - i * 1.7, 2 * (i + 1), 5, { color: 0xaeaba1, rough: .9, grime: .9 });
-    k.railing([L + .5, 6.5, -13.2], [L + 11.5, -4.5, -13.2], 6, STEEL, { gap: 6 });
+    for (let i = 0; i < 7; i++) k.box(L, -7, -14.5, 12 - i * 1.7, 2 * (i + 1), 5, { color: 0xaeaba1, rough: .9, grime: .9 });
+    k.railing([L + .5, 6.5, -9.2], [L + 11.5, -4.5, -9.2], 6, STEEL, { gap: 6 });
     k.push(L - 2, TOP + 7.4, 0, 90).decal("name", [-6, 2, .4], [12, 0, 0], [0, 4.5, 0], .9); k.pop();
     k.pop();
   }
@@ -81,7 +81,7 @@ function canopy(k) {
       k.box(x0, R, -C - .5, w, 1.7, 2 * C + 1, { color: 0xa5a9a6, rough: .6, grime: .9, pattern: P.plain, top: { pattern: P.membrane }, under: true });
       for (let x = x0 + 9; x < x1 - 12; x += 46) k.box(x, R + 1.7, -3, 11, 1.1, 6, { color: 0x9fa5a5, rough: .35 });
     }
-    for (const [x, t] of [[x0, -90], [x1, 90]]) { if (Math.abs(x) === 142 || x === 112) continue; k.push(x, 0, 0, t); k.poly([[-W, E - .9, 0], [W, E - .9, 0], [C, R + 1.7, 0], [-C, R + 1.7, 0]], { color: 0xe4e4de, rough: .4, grime: .5 }); k.poly([[-C, R + 1.7, -.3], [C, R + 1.7, -.3], [W, E - .9, -.3], [-W, E - .9, -.3]], STEEL); k.pop(); }
+    for (const [x, t] of [[x0, -90], [x1, 90]]) { if (Math.abs(x) === 142 || x === 112) continue; k.push(x, 0, 0, t); k.poly([[-W, E - .9, 0], [W, E - .9, 0], [C, R + 1.7, 0], [-C, R + 1.7, 0]], { color: 0xaab0ae, pattern: P.rib, rough: .55, grime: .7 }); k.box(-W, E - 1.2, 0, 2 * W, .9, .5, STEEL); k.signBox("lead", -7, E + .1, .1, 14, 3, .5, 1, 0x33383a); k.poly([[-C, R + 1.7, -.3], [C, R + 1.7, -.3], [W, E - .9, -.3], [-W, E - .9, -.3]], STEEL); k.pop(); }
   };
   run(X0, -142, false); run(-142, BOX.x0 + 1, true); run(BOX.x1 - 1, 112, true); run(112, X1, false);
   // H-section columns with haunched cross beams
@@ -122,7 +122,7 @@ function furniture(k, r, L) {
     k.box(-6.4, 1.9, -.2, 12.6, .6, .8, DARK); for (const q of [-5, 4.6]) k.box(q, 0, -.3, .6, 2, 1, DARK); k.pop();
   };
   for (const [x, c] of [[-272, 0x2b62a6], [-236, 0x2b62a6], [-200, 0xb8612c], [136, 0x2b62a6], [168, 0xb8612c]]) { seat(x, 2.6, 0, c); seat(x, -2.6, 180, c); }
-  const vend = (x, z, turn, key) => { k.push(x, TOP, z, turn); k.box(-3.3, 0, -2.4, 6.6, 12.2, 4.8, { color: key === "vending" ? 0xdfe0dc : 0xa6281f, rough: .3, grime: .2, glow: .4 }, "Z"); k.decal(key, [-3.3, 0, 2.4], [6.6, 0, 0], [0, 12.2, 0], 1.1); k.pop(); };
+  const vend = (x, z, turn, key) => { k.push(x, TOP, z, turn); k.box(-3.3, 0, -2.4, 6.6, 12.2, 4.8, { color: key === "vending" ? 0xdfe0dc : 0xa6281f, rough: .3, grime: .2, glow: .15 }, "Z"); k.decal(key, [-3.3, 0, 2.4], [6.6, 0, 0], [0, 12.2, 0], 1.1); k.pop(); };
   vend(-259, 0, -90, "vending"); vend(-164.5, 2.7, 0, "vending"); vend(-171.5, 2.7, 0, "vending2"); vend(-164.5, -2.7, 180, "vending2"); vend(-171.5, -2.7, 180, "vending");
   // kiosk, as on platform A
   k.push(186, TOP, 0);

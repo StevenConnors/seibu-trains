@@ -7,9 +7,9 @@ const PAVE = { color: 0xbab4a6, pattern: P.paving, rough: .85, grime: .6 }, ROAD
 function lamp(k, x, z) { k.tube(x, 0, z, .55, 30, metal(0x4b5557), 8); k.tube(x, 0, z, 1.1, 2, metal(0x4b5557), 8); for (const s of [-1, 1]) { k.bar([x, 29, z], [x + s * 5, 30.5, z], .5, metal(0x4b5557)); k.box(x + s * 5 - 2, 30, z - .9, 4, .8, 1.8, { color: 0xffffff, rough: .3, glow: 1.8, under: true }); } }
 function shelter(k, x, z, w, key) {
   for (const q of [x + 2, x + w - 2.8]) k.box(q, 0, z, .8, 15, .8, metal(0x6c787b));
-  k.box(x, 15, z - 3, w, .9, 9, { color: 0xa8b2b1, rough: .4, grime: .5, pattern: P.rib, under: true, glow: .6 }); k.clear([x + 2, 2, z + .2], [w - 4, 0, 0], [0, 10, 0], 0xbcd2d2, 55);
+  k.box(x, 15, z - 3, w, .9, 9, { color: 0xa8b2b1, rough: .4, grime: .5, pattern: P.rib, under: true, glow: .35, top: { glow: 0 } }); k.clear([x + 2, 2, z + .2], [w - 4, 0, 0], [0, 10, 0], 0xbcd2d2, 55);
   for (let q = x + 5; q < x + w - 8; q += 9) k.box(q, 0, z + 1.6, 7, 2.8, 2.2, { color: 0x8a6a48, pattern: P.wood, rough: .8, glow: .6 });
-  k.box(x + w / 2 - 6, 14.5, z + 1, 12, .5, 1, { color: 0xffffff, glow: 1.9, under: true }); k.signBox(key, x + 1, 15.9, z + 5.4, 10, 3.1, .6, 1);
+  k.box(x + w / 2 - 6, 14.5, z + 1, 12, .5, 1, { color: 0xffffff, glow: 1.9, under: true }); k.signBox(`${key}Sign`, x + 1, 15.9, z + 5.4, 10, 3.1, .6, 1);
 }
 function planter(k, r, x, z, w, d) {
   k.box(x, 0, z, w, 2.6, d, { color: 0xb29a80, pattern: P.brick, rough: .8, grime: .6 }); 
@@ -19,7 +19,7 @@ function planter(k, r, x, z, w, d) {
 // Ground cut into cells so lamplight falls off smoothly at night.
 function litPlane(k, x, y, z, w, d, s, lamps, reach = 26) {
   const nx = Math.ceil(w / 12), nz = Math.ceil(d / 12), a = w / nx, b = d / nz;
-  const light = (p, q) => .05 + Math.min(.8, lamps.reduce((sum, [lx, lz]) => sum + .95 / (1 + ((p - lx) ** 2 + (q - lz) ** 2) / reach ** 2) ** 2, 0));
+  const light = (p, q) => .05 + Math.min(.5, lamps.reduce((sum, [lx, lz]) => sum + .55 / (1 + ((p - lx) ** 2 + (q - lz) ** 2) / reach ** 2) ** 2, 0));
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const p = [x + i * a, x + i * a + a], q = [z + j * b + b, z + j * b];
     k.poly([[p[0], y, q[0]], [p[1], y, q[0]], [p[1], y, q[1]], [p[0], y, q[1]]], { ...s, glow: [light(p[0], q[0]), light(p[1], q[0]), light(p[1], q[1]), light(p[0], q[1])] }, [[p[0], q[0]], [p[1], q[0]], [p[1], q[1]], [p[0], q[1]]]);
@@ -42,8 +42,8 @@ export function buildPlaza(k, { x, y, w, d }) {
   const iz = edge + 42, iw = 168; k.box(-iw / 2, 0, iz, iw, .8, 22, { color: 0xc3bfb3, rough: .85, grime: .6 }); k.box(-iw / 2 + 1, .8, iz + 1, iw - 2, .05, 20, PAVE); planter(k, r, -iw / 2 + 6, iz + 5, 56, 11); planter(k, r, iw / 2 - 62, iz + 5, 56, 11);
   k.push(0, .8, iz + 11); k.tube(0, 0, 0, 1.2, 28, metal(0x6b5a48), 10); for (const t of [0, 90, 180, 270]) { k.push(0, 0, 0, t); k.decal("clock", [-4, 28.5, 4.25], [8, 0, 0], [0, 8, 0], 1); k.pop(); } k.box(-4.2, 28.2, -4.2, 8.4, 8.6, 8.4, metal(0x4b4238)); k.box(-5, 36.8, -5, 10, 1, 10, { ...metal(0x4b4238), under: true }); k.pop();
   // road lettering and bays
-  k.decal("bus", [-118, .16, edge + 15], [36, 0, 0], [0, 0, -11]); k.decal("bus", [-40, .16, edge + 15], [36, 0, 0], [0, 0, -11]); k.decal("taxi", [70, .16, edge + 15], [36, 0, 0], [0, 0, -11]);
-  for (const [a, b] of [[-136, -70], [-58, 8], [52, 118]]) { for (const q of [a, b]) k.box(q, 0, edge + 1.5, 1, .15, 16, { color: 0xe3e0d5, rough: .8 }); k.box(a, 0, edge + 17.5, b - a + 1, .15, 1, { color: 0xe3e0d5, rough: .8 }); }
+  k.decal("bus", [-118, .16, edge + 15], [36, 0, 0], [0, 0, -11], .3); k.decal("bus", [-40, .16, edge + 15], [36, 0, 0], [0, 0, -11], .3); k.decal("taxi", [70, .16, edge + 15], [36, 0, 0], [0, 0, -11], .3);
+  for (const [a, b] of [[-136, -70], [-58, 8], [52, 118]]) { for (const q of [a, b]) k.box(q, 0, edge + 1.5, 1, .15, 16, { color: 0xe3e0d5, rough: .8, glow: .35 }); k.box(a, 0, edge + 17.5, b - a + 1, .15, 1, { color: 0xe3e0d5, rough: .8, glow: .35 }); }
   // tactile route and shelters
   k.push(0, top, 0);
   k.box(x0 + 30, 0, z0 + 52, w - 60, .15, 2, { color: 0xdcae1b, pattern: P.tactile, rough: .8, glow }); 
