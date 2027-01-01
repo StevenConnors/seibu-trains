@@ -1,11 +1,42 @@
 import * as THREE from "three";
 import { GROUND } from "../sites.js";
+import { createGround } from "./ground.js";
+import { planLandscape } from "./plan.js";
+import { createPlants, plantTrees } from "./plants.js";
+import { createProps } from "./props.js";
+import { foliageAtlas, groundLayers } from "./textures.js";
+import { createTraffic } from "./traffic.js";
+import { random } from "./util.js";
 
 // Baseboard, ground cover, relief, roads, trees, people and road vehicles.
 export async function createLandscape(ctx, network, site, footprints) {
-  const { width, depth } = network.layout.board;
-  const group = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.BoxGeometry(width, 20, depth), new THREE.MeshStandardMaterial({ color: 0x76845a, roughness: 1 }));
-  base.position.y = GROUND - 10; base.receiveShadow = true; group.add(base);
-  return { group, update() {} };
+  const plan = planLandscape(network, site, ctx.sim.layoutId, footprints);
+  const crossings = site.roads.filter(road => road.levelCrossing).map(road => crossingAt(network, road));
+  plan.crossings = crossings; plan.ramps = crossings.flatMap(c => c.ramps);
+  const planting = plantTrees(plan, random(2024)), layers = groundLayers(), atlas = foliageAtlas();
+  const ground = createGround(plan, layers, planting.trees), plants = createPlants(plan, atlas, planting, random(7));
+  const props = createProps(ctx, plan, network, planting), traffic = createTraffic(ctx, plan, network, props);
+  const group = new THREE.Group(); group.name = "landscape";
+  group.add(ground.group, plants.group, props.group, traffic.group);
+  return {
+    group, plan, counts: plants.counts,
+    update(dt, state) { plants.update(ctx.camera); traffic.update(dt, state); props.update(dt, state); },
+    dispose() { for (const part of [ground, plants, props, traffic, layers.albedo, layers.normal, atlas]) part.dispose(); },
+  };
+}
+
+// Finds the rails across a north-south road and the ramps that climb to them.
+function crossingAt(network, road) {
+  const [x, y] = road.levelCrossing, half = road.width / 2 - 3, rails = [];
+  for (const edge of network.edges) for (let i = 1; i < edge.points.length; i++) {
+    const a = edge.points[i - 1], b = edge.points[i]; if (a.z > 12 || (a.x - x) * (b.x - x) > 0 || a.x === b.x) continue;
+    const at = a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x); if (Math.abs(at - y) < 60 && !rails.some(r => Math.abs(r - at) < 2)) rails.push(at);
+  }
+  rails.sort((a, b) => a - b);
+  const south = rails[0], north = rails.at(-1), deck = -.75, run = 46;
+  const climb = (edge, side) => [0, .12, .3, .5, .7, .88, 1].map(t => [edge + side * run * t, deck + (GROUND + .05 - deck) * t * t * (3 - 2 * t)]);
+  const ramps = [{ x, half, profile: climb(south - 6.1, -1).reverse() }, { x, half, profile: climb(north + 6.1, 1) }];
+  for (let i = 1; i < rails.length; i++) ramps.push({ x, half, profile: [[rails[i - 1] + 6.1, deck], [rails[i] - 6.1, deck]] });
+  const height = py => { const d = Math.max(south - 6.1 - py, py - north - 6.1, 0), t = Math.min(1, d / run); return deck + (GROUND - deck) * t * t * (3 - 2 * t); };
+  return { x, y, half, rails, south, north, ramps, height, deck, run };
 }
