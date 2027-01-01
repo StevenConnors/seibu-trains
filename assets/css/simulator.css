@@ -224,6 +224,54 @@ html[data-theme="night"] .editor-status[data-closed="true"] { color: #6cc79f; }
 .settings h3 + * { margin-bottom: 10px; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 7px 20px; }
 
+/* Control desk: two cabs either side of the track diagram and its levers */
+#sim-ui { --cab-a: #2f6db3; --cab-b: #c2571f; }
+.desk { position: absolute; right: 0; bottom: 0; left: 0; border-top: 1px solid var(--hairline); background: var(--paper); padding-bottom: env(safe-area-inset-bottom); }
+.has-desk .dock { display: none; }
+.desk-inner { display: grid; grid-template-columns: 250px minmax(0, 1fr) 250px; max-width: 1500px; margin: 0 auto; }
+.cab { --cab: var(--cab-a); padding: 12px 16px; border-top: 3px solid var(--cab); }
+.cab-b { --cab: var(--cab-b); }
+.cab header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: center; }
+.cab header select { text-overflow: ellipsis; }
+.cab-letter { display: grid; place-items: center; width: 30px; height: 30px; background: var(--cab); color: #fff; font-family: var(--serif); font-size: 19px; font-weight: 400; }
+.cab-body { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 16px; margin-top: 10px; }
+.cab-lever { --at: 0; position: relative; min-height: 168px; border: 1px solid var(--hairline); background: repeating-linear-gradient(0deg, var(--hairline) 0 1px, transparent 1px 10%) 0 15px / 9px calc(100% - 30px) no-repeat, var(--fill); cursor: ns-resize; touch-action: none; }
+.cab-lever::before { position: absolute; top: 15px; bottom: 15px; left: calc(50% - 3px); width: 6px; background: linear-gradient(0deg, var(--cab) calc(var(--at) * 100%), color-mix(in srgb, var(--ink) 30%, transparent) 0); content: ""; }
+.cab-lever[aria-disabled="true"] { opacity: .35; cursor: default; }
+.cab-handle { position: absolute; right: 7px; bottom: calc(15px + var(--at) * (100% - 30px) - 11px); left: 7px; height: 22px; border-radius: 3px; background: linear-gradient(#4a4844, #24231f 45%, #121110); box-shadow: 0 2px 4px #0007; }
+.cab-handle::after { position: absolute; top: 10px; right: 5px; left: 5px; height: 2px; background: #f4f2ea; content: ""; }
+.cab-side { display: grid; gap: 7px; align-content: start; }
+.cab-speed { min-width: 2.1ch; font-family: var(--serif); font-size: 34px; font-variant-numeric: tabular-nums lining-nums; line-height: .9; }
+.cab-status { overflow: hidden; color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
+.cab .segmented { display: flex; } .cab .segmented button { flex: 1; padding-inline: 4px; }
+.cab-keys { margin-top: 8px; color: var(--quiet); }
+.desk-track { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 8px; min-width: 0; padding: 12px 16px; border-inline: 1px solid var(--hairline); }
+.desk-maps { display: flex; gap: 18px; align-items: center; justify-content: center; min-height: 0; }
+.desk-maps .plan { min-width: 0; height: 128px; max-height: none; }
+.desk-maps .desk-whole { flex: 0 1 190px; } .desk-maps .desk-whole:only-child { flex-basis: 420px; }
+.desk-maps .desk-yard { flex: 1 1 0; }
+.desk-whole .plan-bed { stroke-width: 26; } .desk-whole .plan-rail, .desk-whole .plan-joint { display: none; }
+.desk-route { opacity: .55; stroke-width: 17; } .desk-whole .desk-route { stroke-width: 30; }
+.desk-train { stroke: color-mix(in srgb, var(--ink) 48%, var(--paper)); stroke-width: 26; } .desk-whole .desk-train { stroke-width: 44; }
+.desk-route.is-a, .desk-train.is-a { stroke: var(--cab-a); } .desk-route.is-b, .desk-train.is-b { stroke: var(--cab-b); }
+.desk-track-number { fill: var(--quiet); font-size: 32px; }
+.desk-bar { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.desk-note { color: var(--quiet); font-size: 12px; line-height: 1.35; }
+.desk-bar .sim-button { flex: none; }
+.desk-levers { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+#sim-ui .lever { display: grid; flex: 1 0 54px; grid-template-columns: 1fr auto; gap: 3px; align-items: center; max-width: 92px; padding: 5px 6px; border: 1px solid var(--hairline); background: none; color: var(--ink); }
+#sim-ui .lever:hover { border-color: var(--ink); }
+.lever-number { text-align: left; }
+.lever-plate { position: relative; grid-row: 2; grid-column: 1 / -1; justify-self: center; width: 34px; height: 38px; }
+.lever-plate::before { position: absolute; bottom: 2px; left: 8px; width: 18px; height: 18px; border: 2px solid #8d8b84; border-radius: 50%; background: #2a2925; content: ""; }
+.lever-bat { position: absolute; bottom: 10px; left: 13px; width: 8px; height: 27px; border-radius: 5px 5px 3px 3px; background: linear-gradient(90deg, #8f8d86, #f1efe8 40%, #a3a19a); box-shadow: 0 1px 2px #0006; transform: rotate(-24deg); transform-origin: 50% 100%; transition: transform .14s ease-out; }
+.lever[aria-checked="true"] .lever-bat { transform: rotate(24deg); }
+.lever-lamp { width: 9px; height: 9px; border-radius: 50%; background: #23825b; }
+.lever[data-lamp="diverge"] .lever-lamp { background: #d79a1c; }
+.lever[data-lamp="locked"] .lever-lamp { background: #b93a2e; }
+.lever[data-lamp="wait"] .lever-lamp { background: #d79a1c; animation: turning .4s ease-in-out infinite alternate; }
+.lever-to { grid-column: 1 / -1; min-height: 1.3em; overflow: hidden; font-size: 11px; text-align: center; white-space: nowrap; }
+
 @media (max-width: 1180px) {
   .sim-panel { max-height: calc(100% - 240px); }
   .dock { grid-template-columns: 210px auto auto; }
@@ -266,6 +314,19 @@ html[data-theme="night"] .editor-status[data-closed="true"] { color: #6cc79f; }
   .reveal { bottom: calc(8px + env(safe-area-inset-bottom)); width: 46px; height: 46px; }
   .simulator-teaser { grid-template-columns: 1fr; padding: 24px 0; }
   .simulator-teaser-title { font-size: clamp(24px, 7.4vw, 44px); }
+}
+@media (max-width: 820px) {
+  .desk { bottom: calc(46px + env(safe-area-inset-bottom)); padding-bottom: 0; }
+  .desk-inner { grid-template-columns: 1fr 1fr; }
+  .desk-track { grid-row: 1; grid-column: 1 / -1; gap: 6px; padding: 8px 10px; border: 0; }
+  .desk-maps { gap: 10px; } .desk-maps .plan { height: 66px; } .desk-maps .desk-whole { flex-basis: 84px; }
+  .cab { padding: 8px 10px; } .cab + .cab, .desk-track + .cab { border-left: 1px solid var(--hairline); }
+  .cab header { gap: 6px; } #sim-ui .cab header select { font-size: 16px; }
+  .cab-body { grid-template-columns: 50px minmax(0, 1fr); gap: 9px; margin-top: 7px; } .cab-side { gap: 5px; }
+  .cab .stop-button { padding: 0; }
+  .cab-look, .cab-keys { display: none !important; }
+  .cab-speed { font-size: 27px; }
+  .cab .segmented button { font-size: 12px; }
 }
 /* Phones held sideways */
 @media (max-height: 480px) and (min-width: 600px) {

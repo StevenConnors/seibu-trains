@@ -24,7 +24,7 @@ export const speedFor = throttle => throttle <= START_NOTCH ? 0 : TOP_SPEED * ((
 // state: "running" | "stopped" | "station" | "signal" | "buffer" | "parked" | "shunting"
 export function createOperations(ctx, network) {
   const switches = new Map(), trains = [], listeners = new Set();
-  const marks = new Map(), platformEdges = new Set();
+  const pending = new Map(), marks = new Map(), platformEdges = new Set();
   for (const station of network.layout.stations ?? []) markStation(station);
   const { blocks, of: blockOf } = buildBlocks(network, platformEdges);
   const sidings = findSidings(network);
@@ -36,7 +36,7 @@ export function createOperations(ctx, network) {
   const random = seeded(7);
 
   const ops = {
-    trains, switches, blocks, sidings, crossings, blockOf, speedFor, topSpeed: TOP_SPEED,
+    trains, switches, pending, blocks, sidings, crossings, blockOf, speedFor, topSpeed: TOP_SPEED,
     on(listener) { listeners.add(listener); return () => listeners.delete(listener); },
 
     // False when the turnout is locked by a train.
@@ -45,6 +45,14 @@ export function createOperations(ctx, network) {
       if (!block?.piece || ops.turnoutLocked(pieceIndex)) return false;
       if ((switches.get(pieceIndex) ?? "through") !== route) { switches.set(pieceIndex, route); emit("turnout", null, { pieceIndex, route }); }
       return true;
+    },
+    // Throws the turnout now, or as soon as the train holding it has cleared it.
+    // True when it moved at once.
+    requestTurnout(pieceIndex, route) {
+      pending.delete(pieceIndex);
+      if ((switches.get(pieceIndex) ?? "through") === route || ops.setTurnout(pieceIndex, route)) return true;
+      pending.set(pieceIndex, route);
+      return false;
     },
     turnoutLocked: pieceIndex => Boolean(blockOf.get(network.pieces[pieceIndex].edges[0]).holder),
 
@@ -161,6 +169,7 @@ export function createOperations(ctx, network) {
       for (let left = dt; left > 1e-6; left -= STEP) {
         const h = Math.min(left, STEP);
         clock += h;
+        for (const [index, route] of pending) if (ops.setTurnout(index, route)) pending.delete(index);
         for (const train of trains) drive(train, h);
       }
       const hour = ctx.stage?.timeOfDay ?? 14;

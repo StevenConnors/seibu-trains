@@ -3,6 +3,7 @@ import { modelInfo } from "./fleet.js";
 import { KMH } from "../ops/index.js";
 import { createPlan } from "./plan.js";
 import { createTrainsPanel, stateText } from "./trains-panel.js";
+import { createDesk } from "./desk.js";
 import { createMaps } from "./maps.js";
 import { createPartsPanel } from "./parts.js";
 import { createEditor } from "./editor.js";
@@ -20,7 +21,7 @@ const clockText = hour => { const minutes = Math.round(hour * 60) % 1440; return
 // Page controls. `app` is the object built in ../main.js.
 export function createUI(app) {
   const root = document.getElementById("sim-ui"), { query, capture } = app.ctx;
-  const ui = { selected: null, select, changeLayout, update, startCustom: () => view("build").start() };
+  const ui = { selected: null, select, changeLayout, update, startCustom: () => view("build").start(), watch: (train, mode) => { select(train); setCamera(mode); } };
   const sound = createSound(app);
   let camera = store.get("camera", "orbit"), open = null, age = 1, hidden = false, lastNetwork = null;
   if (!CAMERAS.includes(camera)) camera = "orbit";
@@ -80,24 +81,28 @@ export function createUI(app) {
   const tabs = el("nav.sim-tabs", { "aria-label": t("settings") });
   const title = el("h2", { tabindex: "-1" }), content = el("div.panel-body"), panel = el("aside.sim-panel", { hidden: true, "aria-labelledby": "panel-title" }, el("header", {}, title, iconButton("close", t("close"), () => show(null))), content);
   title.id = "panel-title";
-  const views = { maps: () => createMaps(app, ui), trains: () => createTrainsPanel(app, ui), plan: () => createPlan(app, ui), parts: () => createPartsPanel(app), build: () => createEditor(app, ui), settings: settingsPanel };
+  const views = { maps: () => createMaps(app, ui), desk: () => createDesk(app, ui), trains: () => createTrainsPanel(app, ui), plan: () => createPlan(app, ui), parts: () => createPartsPanel(app), build: () => createEditor(app, ui), settings: settingsPanel };
   for (const id of Object.keys(views)) {
     if (id === "maps") { panels.maps = { button: mapButton, view: null }; continue; }
     const button = el("button", { type: "button", "aria-expanded": "false", onclick: () => show(open === id ? null : id) }, t(id));
     panels[id] = { button, view: null };
     tabs.append(button);
   }
+  const desk = el("section.desk", { hidden: true, "aria-label": t("desk") });
   const reveal = el("button.reveal", { type: "button", "aria-label": t("show"), hidden: true, onclick: () => setHidden(false) }, icon("show"));
-  root.replaceChildren(el("header.sim-header", {}, el("a.brand", { href: lang === "ja" ? "/ja/" : "/", "aria-label": t("home") }, "Seibu ", el("i", {}, "trains")), mapButton, language), tabs, panel, dock, reveal);
+  root.replaceChildren(el("header.sim-header", {}, el("a.brand", { href: lang === "ja" ? "/ja/" : "/", "aria-label": t("home") }, "Seibu ", el("i", {}, "trains")), mapButton, language), tabs, panel, dock, desk, reveal);
+  // The 3D view shrinks to what the desk leaves free.
+  new ResizeObserver(() => { app.ctx.canvas.style.height = desk.hidden ? "" : `calc(100% - ${desk.offsetHeight}px)`; dispatchEvent(new Event("resize")); }).observe(desk);
 
   function view(id) { return panels[id].view ??= views[id](); }
   function show(id) {
     const previous = open;
     open = id;
     for (const [key, { button }] of Object.entries(panels)) button.setAttribute("aria-expanded", String(key === id));
-    panel.hidden = !id;
-    root.classList.toggle("has-panel", Boolean(id));
+    panel.hidden = !id || id === "desk"; desk.hidden = id !== "desk";
+    root.classList.toggle("has-panel", !panel.hidden); root.classList.toggle("has-desk", !desk.hidden);
     if (!id) { if (previous) panels[previous].button.focus({ preventScroll: true }); return; }
+    if (id === "desk") { desk.replaceChildren(view(id).node); view(id).update(1); return; }
     title.textContent = t(id); panel.dataset.panel = id;
     content.replaceChildren(view(id).node); content.scrollTop = 0;
     view(id).update(1);
@@ -110,7 +115,7 @@ export function createUI(app) {
       for (const button of quality.children) button.setAttribute("aria-pressed", String(button.dataset.level === level));
     } }, t(level))));
     const volume = el("input", { type: "range", min: 0, max: 1, step: .05, value: store.get("volume", .6), "aria-label": t("volume"), oninput: () => { sound.setVolume(Number(volume.value)); store.set("volume", Number(volume.value)); } });
-    const keys = [["↑ ↓", "kThrottle"], ["R", "direction"], ["S", "stop"], ["[ ]", "kTrains"], ["1–6", "kCamera"], ["T P L B", "kPanels"], ["Space", "pause"], ["M", "sound"], ["H", "kHide"]];
+    const keys = [["↑ ↓", "kThrottle"], ["R", "direction"], ["S", "stop"], ["[ ]", "kTrains"], ["1–6", "kCamera"], ["T P L B", "kPanels"], ["C", "kDesk"], ["Space", "pause"], ["M", "sound"], ["H", "kHide"]];
     return { update() {}, node: el("div.settings", {}, el("h3", {}, t("quality")), quality, el("h3", {}, t("volume")), volume, el("h3", {}, t("keys")), el("dl.keys", {}, ...keys.flatMap(([key, label]) => [el("dt.mono", {}, key), el("dd", {}, t(label))]))) };
   }
   function setQuality(level) { app.ctx.quality = level; app.stage.setQuality?.(level); }
@@ -156,9 +161,10 @@ export function createUI(app) {
   addEventListener("keydown", event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.("input, select, textarea")) return;
     const key = event.key.toLowerCase();
-    const panelKey = { t: "trains", p: "plan", l: "parts", b: "build" }[key];
+    const panelKey = { t: "trains", p: "plan", l: "parts", b: "build", c: "desk" }[key];
     if (key === "escape") { if (open) show(null); else if (hidden) setHidden(false); return; }
     if (panelKey) { if (hidden) setHidden(false); show(open === panelKey ? null : panelKey); }
+    else if (open === "desk" && view("desk").press(key)) { /* the cabs took it */ }
     else if (key === " ") { if (event.target.closest?.("button, a, [role=switch]")) return; togglePause(); }
     else if (key === "h") setHidden(!hidden);
     else if (key === "arrowup") nudge(.05);

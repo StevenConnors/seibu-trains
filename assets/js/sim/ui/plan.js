@@ -1,7 +1,7 @@
 import { el, t, pick } from "./strings.js";
 import { modelInfo } from "./fleet.js";
 
-const line = points => points.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${(-p.y).toFixed(1)}`).join("");
+export const line = points => points.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${(-p.y).toFixed(1)}`).join("");
 
 // A static drawing of a compiled layout, highest level last.
 export function drawTrack(network, { board = true } = {}) {

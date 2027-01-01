@@ -12,7 +12,7 @@ One world unit is one millimetre on the layout. Rail head is at the piece's `z`;
 | `scenery/landscape/` | Ground, roads, trees, people, vehicles |
 | `stage/` | Renderer, lighting, room, post-processing, cameras |
 | `ops/` | Throttles, blocks, station stops, turnouts |
-| `ui/` | Controls and parts list |
+| `ui/` | Controls, control desk (`desk.js`), map picker and parts list |
 
 Each module exports the function documented at the top of its `index.js`; `main.js` wires them.
 

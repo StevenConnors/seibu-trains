@@ -109,6 +109,31 @@ const meet = simulate("six-tatami", {
 expect(meet.events["parked e1"] === 1, "e1 was not stabled past y4");
 for (const id of ["y4", "e2"]) expect(find(meet.ops, id).state !== "signal", `${id} is stuck`);
 
+// Hands on everything: levers, throttles and reversers moved at random.
+for (const id of Object.keys(LAYOUTS)) {
+  let seed = 11;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647, script = {};
+  for (let time = 3; time < MINUTES * 60; time += 3) script[time] = (ops, network) => {
+    const turnouts = network.pieces.filter(piece => piece.def.kind === "turnout"), train = ops.trains[Math.floor(random() * ops.trains.length)];
+    if (turnouts.length) ops.requestTurnout(turnouts[Math.floor(random() * turnouts.length)].index, random() < .5 ? "through" : "diverge");
+    if (random() < .3) ops.setThrottle(train, random());
+    if (random() < .1) ops.reverse(train);
+    if (random() < .05) ops.stop(train);
+  };
+  simulate(id, script, " (hands on)");
+}
+
+// A lever thrown under a train waits for it, then moves.
+{
+  const network = compileLayout(LAYOUTS["six-tatami"]), ops = createOperations({ sim: { layoutId: "six-tatami" } }, network);
+  for (const spec of LAYOUTS["six-tatami"].trains) ops.add(spec, stub(spec));
+  const { index } = ops.sidings[0].throat;
+  for (let i = 0; i < 9000 && !ops.turnoutLocked(index); i++) ops.update(DT);
+  expect(ops.turnoutLocked(index) && !ops.requestTurnout(index, "diverge") && ops.pending.has(index), "a held turnout did not wait");
+  for (let i = 0; i < 9000 && ops.pending.size; i++) ops.update(DT);
+  expect(ops.switches.get(index) === "diverge" && !ops.pending.size, "a waiting turnout never moved");
+}
+
 // Nose to tail at full power round one loop.
 const ring = LAYOUTS["one-tatami"];
 LAYOUTS.chase = { ...ring, trains: [
