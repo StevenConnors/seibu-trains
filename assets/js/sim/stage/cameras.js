@@ -93,7 +93,7 @@ export function createCameras(ctx) {
       const reach = (options.distance ?? 320) * offset.zoom, yaw = memory.turn + side * (Math.PI / 2 - (options.yaw ?? .7)) + offset.yaw;
       const pitch = clamp(Math.atan2((options.height ?? 92), options.distance ?? 320) + offset.pitch, .06, 1.35);
       const target = toWorld(middle, 11);
-      return { position: target.clone().add(V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(reach)), target, fov: options.fov ?? 30, pupil: 3.6 };
+      return { position: target.clone().add(V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(reach)), target, fov: options.fov ?? 30, pupil: 2.6 };
     },
     cab(dt, options) {
       const train = findTrain(options.train); if (!train) return modes.table(dt, {});
@@ -116,7 +116,7 @@ export function createCameras(ctx) {
       const range = position.distanceTo(memory.aim), still = clock - memory.began;
       if (!options.hold && !options.spot && (gone > length(train) + 330 || still > 16 || (still > 5 && Math.abs(train.speed) < 1))) memory.next = true;
       if (memory.next) { memory.next = false; memory.spot = null; return modes.trackside(dt, options); }
-      return { position: position.clone(), target: memory.aim.clone(), fov: options.fov ?? clamp(3900 / range + 18, 22, 52), pupil: 2.4, tight: true };
+      return { position: position.clone(), target: memory.aim.clone(), fov: options.fov ?? clamp(3900 / range + 18, 22, 52), pupil: clamp(range * .0065, .7, 2.2), tight: true };
     },
     drone(dt, options) {
       const { width, depth } = board(), t = (options.start ?? 0) + clock * .045 * (options.speed ?? 1);
@@ -139,7 +139,7 @@ export function createCameras(ctx) {
       let focusAt = position.distanceTo(target);
       if (train) { const nose = toWorld(train.path.at(0)).sub(position), depth = -nose.dot(way) * end; if (depth > 60 && depth < size && Math.abs(nose.dot(out)) < 70) focusAt = depth; }
       memory.focus = (memory.focus ?? focusAt) + (focusAt - (memory.focus ?? focusAt)) * decay(dt, .5);
-      return { position, target, fov: options.fov ?? 27, pupil: 2.6, focusAt: memory.focus, tight: true };
+      return { position, target, fov: options.fov ?? 27, pupil: 1.5, focusAt: memory.focus, tight: true };
     },
     pose(dt, options) { return { ...options, position: options.position.clone(), target: options.target.clone() }; },
     path(dt, { path, seconds }) {
@@ -189,7 +189,7 @@ export function createCameras(ctx) {
     // Pull the near plane as far out as the surroundings allow, to keep depth precise.
     const { width, depth } = board(), p = next.position;
     const gap = Math.hypot(Math.max(Math.abs(p.x) - width / 2, 0), Math.max(p.y - 125, 0), Math.max(Math.abs(p.z) - depth / 2, 0));
-    camera.near = clamp(gap * .5, 1, 60); camera.far = 9500;
+    camera.near = clamp(gap * .5, 1, 60); camera.far = 32000;
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     const forward = camera.getWorldDirection(V());
     Object.assign(pose, { position: next.position.clone(), target: next.target.clone(), fov: next.fov, pupil: next.pupil ?? 4, focus: Math.max(next.focusAt ?? next.target.clone().sub(next.position).dot(forward), 15) });

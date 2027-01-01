@@ -37,7 +37,7 @@ float stagePcss( sampler2D map, vec4 coord, vec2 mapSize, float bias, float rang
   if ( c.z > 1.0 || any( lessThan( c.xy, vec2( 0.0 ) ) ) || any( greaterThan( c.xy, vec2( 1.0 ) ) ) ) return 1.0;
   float texel = extent / mapSize.x;
   float noise = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.2831853;
-  float search = clamp( 90.0 * spread, texel * 2.0, texel * 14.0 );
+  float search = clamp( 90.0 * spread, texel * 3.2, texel * 16.0 );
   float blockers = 0.0, depth = 0.0;
   for ( int i = 0; i < taps / 2; i ++ ) {
     float r = sqrt( ( float( i ) + 0.5 ) / float( taps / 2 ) ), a = float( i ) * 2.3999632 + noise;
@@ -45,7 +45,7 @@ float stagePcss( sampler2D map, vec4 coord, vec2 mapSize, float bias, float rang
     if ( d < c.z + bias - r * search * slope / range ) { blockers += 1.0; depth += d; }
   }
   if ( blockers < 0.5 ) return 1.0;
-  float radius = clamp( ( c.z - depth / blockers ) * range * spread, texel * 0.8, texel * 14.0 );
+  float radius = clamp( ( c.z - depth / blockers ) * range * spread, texel * 2.2, texel * 16.0 );
   float lit = 0.0;
   for ( int i = 0; i < taps; i ++ ) {
     float r = sqrt( ( float( i ) + 0.5 ) / float( taps ) ), a = float( i ) * 2.3999632 + noise;
@@ -83,8 +83,8 @@ float stageShadow( float spread, float slope, int taps ) {
   }
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 2
   if ( receiveShadow && stageFacing > 0.0 && directLight.color.r > 0.0001 ) {
-    float stageSlope = min( sqrt( 1.0 - stageFacing * stageFacing ) / max( stageFacing, 0.05 ), 4.0 );
-    directLight.color *= stageShadow( stageSpread, stageSlope, int( directionalLights[ 1 ].color.b + 0.5 ) );
+    float stageSlope = min( sqrt( 1.0 - stageFacing * stageFacing ) / max( stageFacing, 0.05 ), 8.0 );
+    directLight.color *= stageShadow( stageSpread, stageSlope, int( directionalLights[ 1 ].color.b + 0.5 ) ) * smoothstep( 0.0, 0.12, stageFacing );
   }
   #endif
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
@@ -191,7 +191,7 @@ export function createLighting(ctx) {
     light.target.updateMatrixWorld(); light.updateMatrixWorld();
     const view = light.shadow.camera;
     if (view.right !== radius) { view.left = view.bottom = -radius; view.right = view.top = radius; view.updateProjectionMatrix(); }
-    light.shadow.normalBias = texel * .9;
+    light.shadow.normalBias = texel * 1.6;
     light.shadow.bias = -(.12 + texel * .6) / DEPTH_RANGE;
     light.shadow.radius = radius * 2; // read as the map's extent in mm by stagePcss
   }
@@ -215,7 +215,7 @@ export function createLighting(ctx) {
     else direction.set(LANTERN.x, 1500, LANTERN.z - 200).normalize();
     const lampKey = sky.isSun ? 0 : smooth(0, .8, sky.lamp - .34) * LAMP_KEY;
     near.color.setRGB(...sky.sun); near.intensity = sky.isSun ? sky.sunI : lampKey;
-    if (!sky.isSun) near.color.setRGB(1, .62, .32);
+    if (!sky.isSun) near.color.setRGB(1, .77, .54);
     wide.color.r = sky.isSun ? 1 : 0; wide.color.g = sky.isSun ? .0048 : .035;
     glow.intensity = 90000 * sky.lamp;
     const weights = mix.uniforms.w.value;
