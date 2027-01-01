@@ -16,7 +16,7 @@ export async function createLandscape(ctx, network, site, footprints) {
   const planting = plantTrees(plan, random(2024)), layers = groundLayers(), atlas = foliageAtlas();
   const ground = createGround(plan, layers, planting.trees), plants = createPlants(plan, atlas, planting, random(7));
   const props = createProps(ctx, plan, network, planting), traffic = createTraffic(ctx, plan, network, props);
-  const group = new THREE.Group(); group.name = "landscape";
+  const group = new THREE.Group(); group.name = "landscape"; group.userData = { plan, vehicles: traffic.vehicles };
   group.add(ground.group, plants.group, props.group, traffic.group);
   return {
     group, plan, counts: plants.counts,

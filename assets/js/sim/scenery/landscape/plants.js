@@ -47,23 +47,23 @@ const SPECIES = {
       const a = i * 2.4 + rng() * .7, t = (i + .5) / lobes, e = mix(-.62, 1, t), k = Math.sqrt(Math.max(0, 1 - e * e * .85)) * rng.range(.44, .78);
       const c = V(Math.cos(a) * k * spread, crown.y + e * rise * .68, Math.sin(a) * k * spread), r = spread * rng.range(.38, .52) * (1 - .25 * t);
       if (fine > 1 || fine && i % 3 === 0) { const m = fork.clone().lerp(c, .55).add(V(0, -2, 0)); g.limb(fork, m, spread * .034, spread * .02, fine ? 4 : 3); g.limb(m, c, spread * .02, spread * .007, 3); }
-      const cards = [2, 6, 21][fine];
+      const cards = o.cards ?? [3, 6, 21][fine];
       for (let j = 0; j < cards; j++) {
         const y = 1 - 2 * (j + .5) / cards, q = Math.sqrt(1 - y * y), b = j * 2.4 + i, out = V(Math.cos(b) * q, y * squash, Math.sin(b) * q);
         const at = c.clone().addScaledVector(out, r * rng.range(.42, .9)), fromCrown = at.clone().sub(crown).multiply(V(1 / spread, 1 / rise, 1 / spread)), depth = clamp(fromCrown.length());
         const n = fromCrown.normalize().multiplyScalar(.75).addScaledVector(out, .6).add(V(0, .32, 0)).normalize();
         out.add(V(rng.range(-.5, .5), rng.range(-.5, .5), rng.range(-.5, .5)));
-        g.facing(at, out, r * [1.42, 1.14, .7][fine], cell, rng, mix(.34, 1, depth * .75 + .25 * clamp(y * .5 + .5)) * mix(.72, 1.05, clamp((at.y - height * base) / (height * (1 - base)))) * rng.range(.82, 1.14), n);
+        g.facing(at, out, r * [1.26, 1.14, .7][fine], cell, rng, mix(.34, 1, depth * .75 + .25 * clamp(y * .5 + .5)) * mix(.72, 1.05, clamp((at.y - height * base) / (height * (1 - base)))) * rng.range(.82, 1.14), n);
       }
     }
     return g;
   },
   cedar(rng, fine) { // sugi: a dense plumed cone
-    const g = new Plant(), H = 94, n = [15, 42, 165][fine], R = 14;
-    g.limb(V(0, -2, 0), V(0, H * .5, 0), 1.9, 1.2, fine > 1 ? 6 : 3, [.5, .36, .27]); if (fine) g.limb(V(0, H * .5, 0), V(0, H * .95, 0), 1.2, .3, 3, [.5, .36, .27]);
+    const g = new Plant(), H = 94, n = [24, 62, 165][fine], R = 14;
+    g.limb(V(0, -2, 0), V(0, H * .5, 0), 1.9, 1.2, fine > 1 ? 6 : 3, [.5, .36, .27]); if (fine > 1) g.limb(V(0, H * .5, 0), V(0, H * .95, 0), 1.2, .3, 3, [.5, .36, .27]);
     for (let i = 0; i < n; i++) {
       const t = (i + rng()) / n, h = 1 - Math.sqrt(1 - t * .985), y = mix(H * .17, H * .985, h), r = R * (1 - h ** 1.35) * smooth(-.22, .16, h) * rng.range(.5, 1.06) + .5, a = i * 2.4 + rng.range(-.4, .4), out = V(Math.cos(a), rng.range(-.1, .5), Math.sin(a));
-      const size = mix(6.3, 2.5, h) * [2.5, 1.65, 1][fine] * rng.range(.85, 1.15);
+      const size = mix(6.3, 2.5, h) * [2.05, 1.5, 1][fine] * rng.range(.85, 1.15);
       const u = V(-Math.sin(a), rng.range(-.25, .25), Math.cos(a)).normalize(), v = V(Math.cos(a) * rng.range(-.75, .1), 1, Math.sin(a) * rng.range(-.75, .1)).normalize();
       g.card(V(Math.cos(a) * r, y, Math.sin(a) * r), u.multiplyScalar(size), v.multiplyScalar(size), LEAF.cedar, V(out.x, .38, out.z).normalize(), mix(.5, 1.08, clamp(r / (R * (1 - h ** 1.35) + .6))) * mix(.72, 1.08, h));
     }
@@ -204,7 +204,10 @@ export function createPlants(plan, atlas, { trees, shrubs }, rng) {
       const geometry = SPECIES[kind](random(seed), fine).build(), mesh = new THREE.InstancedMesh(geometry, material, items.length);
       mesh.setColorAt(0, colour.setRGB(1, 1, 1)); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.receiveShadow = true; group.add(mesh); disposables.push(geometry); return mesh;
     });
-    if (kind !== "shrub") group.add(shadowOnly(levels[2].geometry, caster, items.map(item => item.matrix)));
+    if (kind !== "shrub") {
+      const hull = levels[2].geometry.clone(); hull.setIndex(Array.from(hull.index.array).filter((_, i) => i < 18 || Math.floor(i / 6) % 4)); disposables.push(hull); // three cards in four are enough for a shadow
+      group.add(shadowOnly(hull, caster, items.map(item => item.matrix)));
+    }
     levels[0].geometry.computeBoundingSphere(); const ball = levels[0].geometry.boundingSphere;
     sets.push({ items, levels, ranges: kind === "shrub" ? [230, 520] : [330, 820], lift: ball.center.y, reach: ball.radius });
   }

@@ -94,7 +94,7 @@ const FRAGMENT = /* glsl */`
   vec4 tar = LAND(plan / 30., 4.); vec4 tarN = BUMP(plan / 30., 4.);
   float stain = smoothstep(.35, .75, texture(landAlbedo, vec3(plan * vec2(.0031, .0057) + .2, 2.)).a);
   tar.rgb *= mix(.72, 1.06, stain) * mix(.9, 1.06, mid);
-  tar.rgb = mix(tar.rgb, vec3(.215, .215, .21), .45); float seam = abs(LAND(turned / 260., 6.).a - .46); tar.rgb *= mix(.62, 1., smoothstep(0., .012 + fwidth(seam), seam));
+  tar.rgb = mix(tar.rgb, vec3(.215, .215, .21), .45); float seam = abs(LAND(turned / 260., 6.).a - .46); tar.rgb *= mix(mix(1., .74, smoothstep(.5, .7, stain)), 1., smoothstep(0., .007 + fwidth(seam), seam));
   float gutter = smoothstep(-2.5 - aa, -2.5 + aa, road);
   tar.rgb = mix(tar.rgb, vec3(.36, .35, .325) * (.75 + .35 * mid), gutter);
   tar.rgb = mix(tar.rgb, vec3(.34, .29, .22), .5 * smoothstep(-5., 0., road) * smoothstep(.4, .7, mid));

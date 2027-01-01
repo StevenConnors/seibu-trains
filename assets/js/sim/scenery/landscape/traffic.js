@@ -103,7 +103,7 @@ export function createTraffic(ctx, plan, network, props) {
           if (o === v || Math.hypot(o.x - v.x, o.y - v.y) > 170) continue;
           const same = o.ux * v.ux + o.uy * v.uy > .5; if (!same && (j > i || v.stuck > 4)) continue;
           if (same && v.stuck > 14 && j > i) continue;
-          for (let d = front + 2; d < front + 75; d += 5) { const [x, y] = poseAt(v.path, v.s + d), dx = x - o.x, dy = y - o.y, along = dx * o.ux + dy * o.uy, across = Math.abs(dy * o.ux - dx * o.uy); if (Math.abs(along) < o.length / 2 + 2 && across < 9) { room = Math.min(room, d - front - 9); break; } }
+          for (let d = front + 2; d < front + 75; d += 5) { const [x, y] = poseAt(v.path, v.s + d), dx = x - o.x, dy = y - o.y, along = dx * o.ux + dy * o.uy, across = Math.abs(dy * o.ux - dx * o.uy); if (along > -o.length / 2 - 2 && along < o.length / 2 + (same ? 2 : 4 + o.speed * .9) && across < 9) { room = Math.min(room, d - front - 9); break; } }
         }
         const [ax, ay] = poseAt(v.path, v.s + front + 14), [bx, by] = poseAt(v.path, v.s + front + 24), bend = Math.abs((bx - ax) * v.uy - (by - ay) * v.ux) / 10;
         const target = Math.min(v.cruise * (1 - .5 * clamp(bend * 1.4)), room < 1e3 ? Math.sqrt(Math.max(0, room - 2) * 2 * 42) : 1e3);

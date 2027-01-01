@@ -170,7 +170,7 @@ export function createProps(ctx, plan, network, planting) {
   }
 
   // ---------- rocks ----------
-  const boulders = (x, y, r) => { at(kit, x, y, floor(x, y) - r * .35, rng() * 360); const v = []; for (let i = 0; i <= 4; i++) { v.push([]); for (let j = 0; j < 7; j++) { const a = i / 4 * Math.PI - Math.PI / 2, b = j / 7 * 6.283, q = r * rng.range(.72, 1.12); v[i].push([Math.cos(a) * Math.cos(b) * q * 1.3, Math.sin(a) * q * .8, -Math.cos(a) * Math.sin(b) * q]); } } for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const t = rng.range(.15, .25); kit.quad(v[i][j], v[i][(j + 1) % 7], v[i + 1][(j + 1) % 7], v[i + 1][j], new THREE.Color(t, t * .96, t * .87), STONE); } };
+  const boulders = (x, y, r) => { at(flat, x, y, floor(x, y) - r * .35, rng() * 360); const v = []; for (let i = 0; i <= 4; i++) { v.push([]); for (let j = 0; j < 7; j++) { const a = i / 4 * Math.PI - Math.PI / 2, b = j / 7 * 6.283, q = r * rng.range(.72, 1.12); v[i].push([Math.cos(a) * Math.cos(b) * q * 1.3, Math.sin(a) * q * .8, -Math.cos(a) * Math.sin(b) * q]); } } for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const t = rng.range(.15, .25); flat.quad(v[i][j], v[i][(j + 1) % 7], v[i + 1][(j + 1) % 7], v[i + 1][j], new THREE.Color(t, t * .96, t * .87), STONE); } };
   for (const p of plan.ponds) for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283 + rng() * .06; for (let r = .7; r < 1.3; r += .012) { const x = p.x + Math.cos(a) * p.rx * r, y = p.y + Math.sin(a) * p.ry * r; if (p.sdf(x, y) > 0) { if (rng() < .8) boulders(x, y, rng.range(1.8, 4.6)); break; } } }
   for (const p of plan.ponds) for (let i = 0; i < 420; i++) { // lotus pads in drifts
     const x = p.x + rng.range(-1, 1) * p.rx, y = p.y + rng.range(-1, 1) * p.ry, d = p.sdf(x, y); if (d > -5 || d < -44 || noise(x / 34 + 9, y / 34, 33) < .6) continue;
@@ -200,7 +200,7 @@ export function createProps(ctx, plan, network, planting) {
   if (!plan.kerbed.length) for (let x = -560; x < 560; x += rng.range(30, 90)) { const y = (rng() < .5 ? 1 : -1) * 17.2; stand(x, y, GROUND + .1, rng() < .5 ? 0 : 180, "walk"); }
 
   const meshes = [], solid = (k, cast) => { if (!k.p.length) return null; const mesh = new THREE.Mesh(k.build(), material); mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh); meshes.push(mesh); return mesh; };
-  solid(flat, false); kit.split(plan.width, 4).forEach(k => solid(k, true));
+  flat.split(plan.width, 4).forEach(k => solid(k, false)); kit.split(plan.width, 4).forEach(k => solid(k, true));
   // Figures swap to simple ones when they are only a few pixels tall.
   const near = people.split(plan.width, 6), figures = crowd.split(plan.width, 6).map((k, i) => { const far = solid(k, false), fine = solid(near[i], false); far?.geometry.computeBoundingBox(); return far && { far, fine, box: far.geometry.boundingBox }; }).filter(Boolean);
   if (shade.p.length) { const proxy = shadowOnly(shade.build(), material, [new THREE.Matrix4()]); group.add(proxy); meshes.push(proxy); }
