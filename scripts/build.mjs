@@ -46,6 +46,7 @@ copyTree(join(root, "assets"), join(dist, "assets"));
 copyTree(join(root, "public"), dist);
 
 const hashedAssetUrls = new Map();
+const modelFiles = new Set(readdirSync(join(dist, "models")).filter(file => file.endsWith(".glb")));
 
 function assetUrl(url) {
   if (!url || !url.startsWith("/")) return url;
@@ -284,6 +285,13 @@ function modelPath(file) {
   return file.startsWith("/") ? file : `/models/${file}`;
 }
 
+function heroModelPath(file) {
+  const fullPath = modelPath(file);
+  const filename = fullPath.split("/").at(-1);
+  const heroFilename = filename.replace(/\.glb$/, "-hero.glb");
+  return modelFiles.has(heroFilename) ? `/models/${heroFilename}` : fullPath;
+}
+
 function scenePreloads(script, model, param, alternatives) {
   const link = `<link rel="preload" as="fetch" crossorigin href="${escapeHTML(assetUrl(model))}">`;
   const versionedAlternatives = alternatives.map(([key, url]) => [key, assetUrl(url)]);
@@ -448,7 +456,7 @@ function liveryHTML(train, lang, text) {
   return `<div class="livery-switcher">
     <p class="livery-label mono">${text.liveryLabel}</p>
     <div class="livery-buttons" role="group" aria-label="${text.liveryLabel}">
-      ${available.map((livery, index) => `<button type="button" class="livery-button ${index === 0 ? "is-active" : ""}" data-livery="${escapeHTML(livery.id)}" data-glb="${escapeHTML(assetUrl(modelPath(livery.glb)))}" data-note="${escapeHTML(livery.note[lang])}" aria-pressed="${index === 0}">
+      ${available.map((livery, index) => `<button type="button" class="livery-button ${index === 0 ? "is-active" : ""}" data-livery="${escapeHTML(livery.id)}" data-glb="${escapeHTML(assetUrl(modelPath(livery.glb)))}" data-hero-glb="${escapeHTML(assetUrl(heroModelPath(livery.glb)))}" data-note="${escapeHTML(livery.note[lang])}" aria-pressed="${index === 0}">
         ${escapeHTML(livery.name[lang])}
       </button>`).join("")}
     </div>
@@ -489,8 +497,8 @@ function buildTrain(train, lang) {
     IMPORT_MAP: importMapMarkup(),
     ASSET_MANIFEST: safeJSON(assetManifest()),
     ALTERNATES: alternates(enPath, jaPath),
-    SCENE_PRELOADS: train.status === "ready" ? scenePreloads("train", modelPath(defaultLivery?.glb ?? "001.glb"),
-      "livery", alternateLiveries.map(livery => [livery.id, modelPath(livery.glb)])) : "",
+    SCENE_PRELOADS: train.status === "ready" ? scenePreloads("train", heroModelPath(defaultLivery?.glb ?? "001.glb"),
+      "livery", alternateLiveries.map(livery => [livery.id, heroModelPath(livery.glb)])) : "",
     HOME_URL: homePath(lang),
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
     ALT_LANG: lang === "en" ? "ja" : "en",
@@ -536,7 +544,11 @@ function buildTrain(train, lang) {
     TRAIN_DATA: safeJSON({
       ...train,
       lang,
-      liveries: train.liveries.map(livery => ({ ...livery, glb: livery.glb ? assetUrl(modelPath(livery.glb)) : null })),
+      liveries: train.liveries.map(livery => ({
+        ...livery,
+        glb: livery.glb ? assetUrl(modelPath(livery.glb)) : null,
+        heroGlb: livery.glb ? assetUrl(heroModelPath(livery.glb)) : null,
+      })),
     }),
   });
   const path = trainPath(lang, train.id);

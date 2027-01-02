@@ -47,7 +47,9 @@ document.querySelectorAll(".livery-button").forEach(button => {
     const note = document.querySelector(".livery-note");
     if (note) note.textContent = button.dataset.note;
     if (button.dataset.glb) {
-      window.dispatchEvent(new CustomEvent("seibu:livery", { detail: { glb: button.dataset.glb } }));
+      window.dispatchEvent(new CustomEvent("seibu:livery", {
+        detail: { glb: button.dataset.glb, heroGlb: button.dataset.heroGlb },
+      }));
     }
   });
 });

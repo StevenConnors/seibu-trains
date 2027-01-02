@@ -18,6 +18,7 @@ try {
   if (fallbackLabel) fallbackLabel.textContent = `[ ${data.lang === "en" ? "3D VIEW UNAVAILABLE" : "3D表示を利用できません"} ]`;
 }
 if (renderer) {
+  renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has("debug");
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -43,9 +44,18 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 let environment;
 let train;
 let track;
+let trackBuildGeneration = 0;
+let trackBuildPending = false;
 let trainBounds;
 let leadCarBounds;
 let initialTrain;
+let activeLivery;
+let activeGeneration = 0;
+let fullUpgradeTimer = 0;
+let fullLoadStarted = false;
+let fullModelReady = false;
+let firstFrameRendered = false;
+let heldCamera;
 let trainLength = 1;
 let trainHeight = 1;
 let trainStart = 0;
@@ -60,6 +70,8 @@ let lastX = 0;
 let night = document.documentElement.dataset.theme === "night";
 let lastFrame = performance.now();
 let dirty = true;
+let frameId = 0;
+let renderSuspended = true;
 
 function materialsOf(object) {
   if (!object.material) return [];
@@ -92,18 +104,76 @@ function applyEnvironment(sky) {
     if (["driver", "windscreen", "window"].includes(material.name)) glaze(material, environment);
   }
   dirty = true;
+  scheduleRender();
 }
 
-function addTrack() {
-  if (track || !train || data.trackType === "guideway" || train.getObjectByName("Guideway")) return;
-  track = trackBed(trainLength);
-  track.traverse(object => {
+function trackMaterialsOf(root) {
+  root.traverse(object => {
     for (const material of materialsOf(object)) {
       if (material.userData.dayColor && material.userData.nightColor) trackMaterials.add(material);
     }
   });
-  scene.add(track);
-  dirty = true;
+}
+
+function disposeTrack(root) {
+  if (!root) return;
+  scene.remove(root);
+  root.traverse(object => {
+    object.geometry?.dispose();
+    for (const material of materialsOf(object)) {
+      material.alphaMap?.dispose();
+      material.dispose();
+    }
+  });
+}
+
+async function addTrack() {
+  if (track || trackBuildPending || !train || data.trackType === "guideway" || train.getObjectByName("Guideway")) return;
+  const generation = ++trackBuildGeneration;
+  const length = trainLength;
+  trackBuildPending = true;
+  try {
+    const nextTrack = await trackBed(length);
+    if (generation !== trackBuildGeneration) {
+      disposeTrack(nextTrack);
+      return;
+    }
+    trackBuildPending = false;
+    track = nextTrack;
+    trackMaterialsOf(track);
+    scene.add(track);
+    dirty = true;
+    scheduleRender();
+  } catch (error) {
+    if (generation === trackBuildGeneration) trackBuildPending = false;
+    console.warn("Could not build the track fade texture.", error);
+  }
+}
+
+async function rebuildTrack() {
+  if (data.trackType === "guideway" || train?.getObjectByName("Guideway")) return;
+  const generation = ++trackBuildGeneration;
+  const length = trainLength;
+  trackBuildPending = true;
+  try {
+    const nextTrack = await trackBed(length);
+    if (generation !== trackBuildGeneration) {
+      disposeTrack(nextTrack);
+      return;
+    }
+    const previousTrack = track;
+    track = nextTrack;
+    trackMaterials.clear();
+    trackMaterialsOf(track);
+    scene.add(track);
+    disposeTrack(previousTrack);
+    trackBuildPending = false;
+    dirty = true;
+    scheduleRender();
+  } catch (error) {
+    if (generation === trackBuildGeneration) trackBuildPending = false;
+    console.warn("Could not rebuild the track fade texture.", error);
+  }
 }
 
 function coveLight(material) {
@@ -121,7 +191,7 @@ function coveLight(material) {
   };
 }
 
-function cabLights(car, rear) {
+function cabLights(car, rear, haloTarget = halos) {
   const lensPattern = rear ? /^(tail|backlight)$/i : /^head$/i;
   const boxes = [];
   car.updateWorldMatrix(true, true);
@@ -173,7 +243,7 @@ function cabLights(car, rear) {
     depthWrite: false,
   });
   glow.toneMapped = false;
-  halos.push(glow);
+  haloTarget.push(glow);
   for (const position of positions) {
     const sprite = new THREE.Sprite(glow);
     sprite.scale.setScalar(Math.max(.28, carSize.y * (rear ? .22 : .28)));
@@ -317,8 +387,11 @@ function onScroll() {
   const section = sections[index];
   if (!section) return;
   const start = scrollTop + section.getBoundingClientRect().top - rootTop;
-  targetTime = Math.min(sections.length - 1, index + Math.max(0, scrollTop - start) / Math.max(section.offsetHeight, 1));
+  const requestedTime = Math.min(sections.length - 1, index + Math.max(0, scrollTop - start) / Math.max(section.offsetHeight, 1));
+  targetTime = !narrowScreen && !fullModelReady ? Math.min(requestedTime, 1.95) : requestedTime;
   progress.forEach((dot, position) => dot.classList.toggle("on", Math.round(targetTime) === position));
+  if (narrowScreen && requestedTime > 0) startFullUpgrade();
+  scheduleRender();
 }
 
 const sections = [...document.querySelectorAll(".train-section[data-shot]")];
@@ -336,6 +409,7 @@ function resize() {
   shots = cameraPoints(narrowScreen);
   onScroll();
   dirty = true;
+  scheduleRender();
 }
 
 function frame() {
@@ -357,19 +431,39 @@ function frame() {
   const nearestCab = Math.min(target.x - trainStart, trainStart + trainLength - target.x);
   const dragRange = 1 - .58 * THREE.MathUtils.smoothstep(nearestCab, trainLength * .006, trainLength * .03);
   const angle = THREE.MathUtils.degToRad(value(1)) + drag * dragRange;
-  camera.position.set(target.x - distance * Math.cos(angle), value(3) + .085 * pullback, target.z + distance * Math.sin(angle));
-  keepCameraOutsideTrain(target);
-  camera.lookAt(target);
+  if (heldCamera) {
+    camera.position.copy(heldCamera.position);
+    camera.quaternion.copy(heldCamera.quaternion);
+    camera.updateMatrixWorld();
+    heldCamera = null;
+  } else {
+    camera.position.set(target.x - distance * Math.cos(angle), value(3) + .085 * pullback, target.z + distance * Math.sin(angle));
+    keepCameraOutsideTrain(target);
+    camera.lookAt(target);
+  }
   const width = stage.clientWidth;
   const height = stage.clientHeight;
   const vertical = THREE.MathUtils.lerp(value(5), .615, passing * passing);
   camera.setViewOffset(width, height, (.5 - value(4)) * width, (.5 - vertical) * height, width, height);
 }
 
+function scheduleRender() {
+  if (!renderer || frameId || renderSuspended || document.hidden) return;
+  lastFrame = performance.now();
+  frameId = requestAnimationFrame(animate);
+}
+
+function cancelRender() {
+  if (!frameId) return;
+  cancelAnimationFrame(frameId);
+  frameId = 0;
+}
+
 function animate(now) {
-  const elapsed = Math.min((now - lastFrame) / 1000, .1);
+  frameId = 0;
+  const elapsed = THREE.MathUtils.clamp((now - lastFrame) / 1000, 0, 1 / 30);
   lastFrame = now;
-  if (!dirty && !Math.abs(time - targetTime) && !Math.abs(drag) && Number(night) === light) return;
+  if (!dirty && Math.abs(time - targetTime) < .0005 && Math.abs(drag) < .0005 && Math.abs(Number(night) - light) < .0005) return;
   const approach = (current, target, speed) => Math.abs(target - current) < .0005 ? target : THREE.MathUtils.damp(current, target, speed, elapsed);
   time = approach(time, targetTime, 11);
   light = approach(light, Number(night), 5);
@@ -378,6 +472,19 @@ function animate(now) {
   frame();
   renderer.render(scene, camera);
   dirty = false;
+  if (!firstFrameRendered) {
+    firstFrameRendered = true;
+    fallbackElement?.remove();
+    document.documentElement.dataset.trainFirstFrameMs = String(Math.round(performance.now()));
+    window.setTimeout(() => {
+      void addTrack().catch(error => console.warn("Could not add the guide track.", error));
+      scheduleFullUpgrade();
+      scheduleAlternateLiveryWarmup();
+    }, 0);
+  }
+  if (Math.abs(time - targetTime) >= .0005 || Math.abs(drag) >= .0005 || Math.abs(Number(night) - light) >= .0005) {
+    frameId = requestAnimationFrame(animate);
+  }
 }
 
 let light = Number(night);
@@ -440,27 +547,50 @@ function softenGuideway(guideway) {
   });
 }
 
-function releaseModel() {
-  if (!train) return;
-  scene.remove(train);
-  train.traverse(object => {
-    if (!object.isMesh) return;
-    object.geometry.dispose();
-    for (const material of materialsOf(object)) material.dispose();
+function disposeModel(root, glowMaterials = []) {
+  if (!root) return;
+  root.traverse(object => {
+    object.geometry?.dispose();
+    for (const material of materialsOf(object)) {
+      for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+      material.dispose();
+    }
   });
-  train = null;
-  trainBounds = null;
-  leadCarBounds = null;
-  materialSet.clear();
-  halos.splice(0).forEach(glow => {
+  glowMaterials.forEach(glow => {
     glow.map?.dispose();
     glow.dispose();
   });
 }
 
-async function loadTrain(url, firstLoad = false) {
+async function compileScene(targetScene = scene) {
+  if (typeof renderer.compileAsync === "function") {
+    try {
+      await renderer.compileAsync(targetScene, camera);
+      return;
+    } catch (error) {
+      if (new URLSearchParams(location.search).has("debug")) console.warn("Async shader compilation failed; using compile().", error);
+    }
+  }
+  renderer.compile(targetScene, camera);
+}
+
+async function loadTrain(url, firstLoad = false, generation = activeGeneration) {
   const model = await loader.loadAsync(url);
-  releaseModel();
+  if (generation !== activeGeneration) {
+    disposeModel(model.scene);
+    return false;
+  }
+  const cameraPosition = camera.position.clone();
+  const cameraQuaternion = camera.quaternion.clone();
+  const previousTrain = train;
+  const previousHalos = [...halos];
+  if (!firstLoad) {
+    cancelRender();
+    renderSuspended = true;
+  }
+  if (previousTrain) scene.remove(previousTrain);
+  halos.length = 0;
+  materialSet.clear();
   train = model.scene;
   let bounds = new THREE.Box3().setFromObject(train);
   const firstCar = train.getObjectByName("Car1");
@@ -489,7 +619,7 @@ async function loadTrain(url, firstLoad = false) {
   trainStart = firstCar ? leadOrigin.x : bounds.min.x;
   trainZ = (bounds.min.z + bounds.max.z) / 2;
   const endCar = findEndCar(train);
-  if (firstCar) cabLights(firstCar, false);
+  cabLights(firstCar ?? train, false);
   if (endCar && endCar !== firstCar) cabLights(endCar, true);
 
   train.traverse(object => {
@@ -503,14 +633,95 @@ async function loadTrain(url, firstLoad = false) {
     }
   });
   scene.add(train);
-  if (firstLoad) addTrack();
   const triangles = [];
   train.traverse(object => {
     if (object.isMesh && object.geometry.index) triangles.push(object.geometry.index.count / 3);
   });
   const stat = document.getElementById("stat");
   if (stat) stat.textContent = `[ ${(triangles.reduce((sum, value) => sum + value, 0) / 1e6).toFixed(1)}M TRIS · ${(Number(model.parser.json.buffers?.[0]?.byteLength ?? 0) / 1e6).toFixed(1)} MB GLB ]`;
+  document.documentElement.dataset.trainModelTier = url === activeLivery?.glb ? "full" : "hero";
+  document.documentElement.dataset.trainModelUrl = url;
   resize();
+  if (!firstLoad) {
+    try {
+    await compileScene();
+    } finally {
+      renderSuspended = false;
+    }
+    if (previousTrain) disposeModel(previousTrain, previousHalos);
+    heldCamera = { position: cameraPosition, quaternion: cameraQuaternion };
+    renderSuspended = false;
+    if (track || trackBuildPending) void rebuildTrack();
+    dirty = true;
+    scheduleRender();
+  }
+  return true;
+}
+
+function scheduleFullUpgrade() {
+  if (!firstFrameRendered || !activeLivery) return;
+  if (!activeLivery.glb || !activeLivery.heroGlb || activeLivery.heroGlb === activeLivery.glb) {
+    fullModelReady = true;
+    return;
+  }
+  if (fullModelReady || fullLoadStarted) return;
+  if (narrowScreen && targetTime <= 0) {
+    if (!fullUpgradeTimer) fullUpgradeTimer = window.setTimeout(() => {
+      fullUpgradeTimer = 0;
+      void startFullUpgrade();
+    }, 3000);
+    return;
+  }
+  void startFullUpgrade();
+}
+
+async function startFullUpgrade() {
+  if (!firstFrameRendered || fullModelReady || fullLoadStarted || !activeLivery?.glb) return;
+  fullLoadStarted = true;
+  clearTimeout(fullUpgradeTimer);
+  fullUpgradeTimer = 0;
+  const generation = activeGeneration;
+  try {
+    const swapped = await loadTrain(activeLivery.glb, false, generation);
+    if (!swapped || generation !== activeGeneration) return;
+    fullModelReady = true;
+    fullLoadStarted = false;
+    onScroll();
+  } catch (error) {
+    fullLoadStarted = false;
+    console.error("Could not upgrade to the full train model.", error);
+  }
+}
+
+function scheduleAlternateLiveryWarmup() {
+  const alternate = data.liveries.find(item => item.glb && item.id !== activeLivery?.id);
+  if (!alternate) return;
+  const warm = async () => {
+    if (document.hidden || alternate.id === activeLivery?.id) return;
+    try {
+      const model = await loader.loadAsync(alternate.heroGlb || alternate.glb);
+      const root = model.scene;
+      root.traverse(object => {
+        for (const material of materialsOf(object)) {
+          if (environment && ["driver", "windscreen", "window"].includes(material.name)) glaze(material, environment);
+          if (upholstery.has(material.name)) coveLight(material);
+          if (material.name === "marker") material.emissive.set(0xe3faff);
+        }
+      });
+      const warmScene = new THREE.Scene();
+      warmScene.environment = environment;
+      warmScene.fog = scene.fog;
+      const warmKey = key.clone();
+      const warmRim = rim.clone();
+      warmScene.add(warmKey, warmKey.target, warmRim, warmRim.target, root);
+      await compileScene(warmScene);
+      disposeModel(root);
+    } catch (error) {
+      console.warn("Could not precompile the alternate livery.", error);
+    }
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(() => void warm(), { timeout: 2500 });
+  else window.setTimeout(() => void warm(), 1200);
 }
 
 stage.addEventListener("pointerdown", event => {
@@ -518,15 +729,19 @@ stage.addEventListener("pointerdown", event => {
   pointer = event.pointerId;
   lastX = event.clientX;
   stage.setPointerCapture(pointer);
+  scheduleRender();
 });
 stage.addEventListener("pointermove", event => {
   if (pointer !== event.pointerId) return;
   drag = THREE.MathUtils.clamp(drag + (event.clientX - lastX) * .004, -1.16, 1.16);
   lastX = event.clientX;
   dirty = true;
+  scheduleRender();
 });
 stage.addEventListener("lostpointercapture", () => {
   pointer = null;
+  dirty = true;
+  scheduleRender();
 });
 main?.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("scroll", onScroll, { passive: true });
@@ -534,16 +749,39 @@ window.addEventListener("resize", resize);
 window.addEventListener("seibu:theme", event => {
   night = event.detail.night;
   dirty = true;
+  scheduleRender();
 });
 window.addEventListener("seibu:livery", event => {
-  initialTrain.then(() => loadTrain(event.detail.glb)).catch(error => {
+  if (!initialTrain) return;
+  const livery = data.liveries.find(item => item.glb === event.detail.glb);
+  if (!livery) return;
+  activeLivery = livery;
+  activeGeneration++;
+  const generation = activeGeneration;
+  clearTimeout(fullUpgradeTimer);
+  fullUpgradeTimer = 0;
+  fullLoadStarted = false;
+  fullModelReady = !livery.heroGlb || livery.heroGlb === livery.glb;
+  dirty = true;
+  scheduleRender();
+  initialTrain = initialTrain.then(() => loadTrain(event.detail.heroGlb || livery.heroGlb || livery.glb, false, generation));
+  initialTrain.then(() => scheduleFullUpgrade()).catch(error => {
     console.error("Could not load the selected livery.", error);
+    renderSuspended = false;
+    scheduleRender();
   });
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelRender();
+  else scheduleRender();
 });
 
 try {
   const requestedLivery = new URLSearchParams(window.location.search).get("livery");
   const initialLivery = data.liveries.find(item => item.id === requestedLivery && item.glb) ?? data.liveries.find(item => item.glb);
+  activeLivery = initialLivery;
+  activeGeneration++;
+  fullModelReady = !initialLivery?.glb || !initialLivery.heroGlb || initialLivery.heroGlb === initialLivery.glb;
   document.querySelectorAll(".livery-button").forEach(button => {
     const active = button.dataset.livery === initialLivery?.id;
     button.classList.toggle("is-active", active);
@@ -553,17 +791,18 @@ try {
       if (note) note.textContent = button.dataset.note;
     }
   });
-  initialTrain = loadTrain(initialLivery?.glb ?? assetManifest.defaultModel, true);
+  initialTrain = loadTrain(initialLivery?.heroGlb ?? initialLivery?.glb ?? assetManifest.defaultModel, true, activeGeneration);
   void new RGBELoader().loadAsync(assetManifest.railwayHdr).then(applyEnvironment).catch(error => {
     console.warn("Could not load railway lighting.", error);
   });
   await initialTrain;
-  fallbackElement?.remove();
+  await compileScene();
+  renderSuspended = false;
   time = targetTime;
-  lastFrame = performance.now();
-  animate(lastFrame);
-  renderer.setAnimationLoop(animate);
+  dirty = true;
+  scheduleRender();
 } catch (error) {
+  renderSuspended = false;
   console.error(error);
   if (fallbackLabel) fallbackLabel.textContent = `[ ${data.lang === "en" ? "Could not load the train" : "車両を読み込めません"} ]`;
 }
