@@ -20,6 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="%%SITE_CSS_URL%%">
+  <link rel="stylesheet" href="%%SIMULATOR_CSS_URL%%">
   %%IMPORT_MAP%%
   %%SCENE_PRELOADS%%
 </head>
@@ -27,6 +28,7 @@
   <header class="site-nav">
     <a class="brand" href="%%HOME_URL%%" aria-label="Seibu trains home">Seibu <i>trains</i></a>
     <nav class="nav-actions mono" aria-label="Site controls">
+      <a href="%%SIMULATOR_URL%%">%%SIMULATOR_LINK%%</a>
       <a class="language-switch" href="%%ALT_LANG_URL%%" lang="%%ALT_LANG%%">%%ALT_LANG_LABEL%%</a>
       <button class="theme-button" type="button" aria-label="Toggle Morning / Night theme" data-morning="%%MORNING%%" data-night="%%NIGHT%%">[ %%MORNING%% ]</button>
     </nav>
@@ -61,6 +63,11 @@
         </div>
       </div>
     </section>
+    <a class="simulator-teaser" href="%%SIMULATOR_URL%%">
+      <span class="eyebrow mono">%%SIMULATOR_KICKER%%</span>
+      <span class="simulator-teaser-title">%%SIMULATOR_TITLE%% <span aria-hidden="true">→</span></span>
+      <span class="simulator-teaser-text">%%SIMULATOR_TEXT%%</span>
+    </a>
     <section class="home-index" id="index">
       <div class="index-heading">
         <div>

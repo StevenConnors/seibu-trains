@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { groundFingerprint } from "./sim-ground.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -44,6 +45,16 @@ function copyTree(source, destination) {
 
 copyTree(join(root, "assets"), join(dist, "assets"));
 copyTree(join(root, "public"), dist);
+const bakedGround = join(dist, "assets/sim/ground"), groundSource = join(bakedGround, "source.json");
+if (existsSync(groundSource) && JSON.parse(readFileSync(groundSource, "utf8")).fingerprint !== groundFingerprint()) {
+  console.warn("Ground textures are out of date, so the simulator will draw them itself and load slowly. Run: npm run build:ground");
+  rmSync(bakedGround, { recursive: true });
+}
+const partsCatalog = join(root, "content/kato.json");
+if (existsSync(partsCatalog)) {
+  mkdirSync(join(dist, "assets/data"), { recursive: true });
+  cpSync(partsCatalog, join(dist, "assets/data/kato.json"));
+}
 
 const hashedAssetUrls = new Map();
 const modelFiles = new Set(readdirSync(join(dist, "models")).filter(file => file.endsWith(".glb")));
@@ -71,10 +82,17 @@ function assetManifest() {
   };
 }
 
-function importMapMarkup() {
+function simulatorManifest() {
+  const list = (folder, extension) => !existsSync(join(dist, folder)) ? [] : readdirSync(join(dist, folder))
+    .filter(file => file.endsWith(extension)).map(file => `/${folder}/${file}`);
+  const paths = ["/assets/data/kato.json", ...list("assets/sim/ground", ".webp"), ...list("models/sim", ".glb"), ...list("posters", ".webp")];
+  return Object.fromEntries(paths.map(path => [path, assetUrl(path)]));
+}
+
+function importMapMarkup(entries = ["/assets/js/site.js", "/assets/js/fleet.js", "/assets/js/train.js", "/assets/js/poster.js"]) {
   const imports = {};
   const visited = new Set();
-  const queue = ["/assets/js/site.js", "/assets/js/fleet.js", "/assets/js/train.js", "/assets/js/poster.js"];
+  const queue = [...entries];
   const importPattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["']([^"']+)["']/g;
   while (queue.length) {
     const pathname = queue.pop();
@@ -131,6 +149,10 @@ writeFileSync(join(dist, "poster-render.html"), fill(readFileSync(join(root, "te
 const copy = {
   en: {
     alt: "JA",
+    simulatorLink: "Simulator",
+    simulatorKicker: "N GAUGE / 1:150",
+    simulatorTitle: "Run them on a layout",
+    simulatorText: "Drive the fleet around a model railway built from real Kato track, with the parts list to build it yourself.",
     morning: "Morning",
     night: "Night",
     homeTitle: "Seibu trains — A visual railway encyclopedia",
@@ -177,6 +199,10 @@ const copy = {
   },
   ja: {
     alt: "EN",
+    simulatorLink: "Nゲージ",
+    simulatorKicker: "Nゲージ / 1:150",
+    simulatorTitle: "レイアウトで走らせる",
+    simulatorText: "実在のKATO線路で組んだ鉄道模型の上で、車両を運転できます。実際に組むための部品表も付いています。",
     morning: "朝",
     night: "夜",
     homeTitle: "西武鉄道図鑑 — Seibu trains",
@@ -374,11 +400,17 @@ function buildHome(lang) {
     OG_ALT: escapeHTML(text.arcCaption),
     ALTERNATES: alternates(enPath, jaPath),
     SITE_CSS_URL: assetUrl("/assets/css/site.css"),
+    SIMULATOR_CSS_URL: assetUrl("/assets/css/simulator.css"),
     IMPORT_MAP: importMapMarkup(),
     ASSET_MANIFEST: safeJSON(assetManifest()),
     SCENE_PRELOADS: scenePreloads("fleet", payload[0].hero, "focus",
       payload.slice(1).map((entry, index) => [index + 2, entry.hero])),
     HOME_URL: homePath(lang),
+    SIMULATOR_URL: lang === "ja" ? "/ja/ngauge/" : "/ngauge/",
+    SIMULATOR_LINK: text.simulatorLink,
+    SIMULATOR_KICKER: text.simulatorKicker,
+    SIMULATOR_TITLE: text.simulatorTitle,
+    SIMULATOR_TEXT: text.simulatorText,
     ALT_LANG_URL: lang === "en" ? jaPath : enPath,
     ALT_LANG: lang === "en" ? "ja" : "en",
     ALT_LANG_LABEL: text.alt,
@@ -557,9 +589,39 @@ function buildTrain(train, lang) {
   writeFileSync(output, html);
 }
 
-for (const lang of ["en", "ja"]) buildHome(lang);
+const simulatorCopy = {
+  en: { title: "N-gauge simulator | Seibu trains", description: "Run Seibu trains on a 1:150 layout built from real Kato Unitrack pieces, with a shopping list for building it at home." },
+  ja: { title: "Nゲージ・シミュレーター | 西武鉄道図鑑", description: "KATOユニトラックの実在パーツで組んだ1/150レイアウトに西武の車両を走らせるシミュレーター。購入リスト付き。" },
+};
+
+function buildSimulator(lang) {
+  const enPath = "/ngauge/";
+  const jaPath = "/ja/ngauge/";
+  const path = lang === "ja" ? jaPath : enPath;
+  const html = fill(readFileSync(join(root, "templates/simulator.html"), "utf8"), {
+    LANG: lang,
+    TITLE: simulatorCopy[lang].title,
+    DESCRIPTION: simulatorCopy[lang].description,
+    CANONICAL: `${origin}${path}`,
+    HOME_URL: homePath(lang),
+    ALTERNATES: alternates(enPath, jaPath),
+    SITE_CSS_URL: assetUrl("/assets/css/site.css"),
+    SIMULATOR_CSS_URL: assetUrl("/assets/css/simulator.css"),
+    SIMULATOR_SCRIPT_URL: assetUrl("/assets/js/sim/main.js"),
+    IMPORT_MAP: importMapMarkup(["/assets/js/sim/main.js"]),
+    SIMULATOR_ASSETS: safeJSON(simulatorManifest()),
+  });
+  const output = join(dist, path.slice(1), "index.html");
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, html);
+}
+
+for (const lang of ["en", "ja"]) {
+  buildHome(lang);
+  buildSimulator(lang);
+}
 for (const train of trains) {
   buildTrain(train, "en");
   buildTrain(train, "ja");
 }
-console.log(`Built ${trains.length * 2 + 2} static pages in ${dist}`);
+console.log(`Built ${trains.length * 2 + 4} static pages in ${dist}`);
