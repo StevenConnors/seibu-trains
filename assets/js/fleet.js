@@ -663,10 +663,15 @@ function loadSceneEnvironment() {
 }
 
 async function loadEnvironmentTexture(url) {
-  const response = await fetch(url, { mode: "cors", credentials: "same-origin" });
-  if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
-  const data = new RGBELoader().parse(await response.arrayBuffer());
-  const texture = new THREE.DataTexture(data.data, data.width, data.height, THREE.RGBAFormat, data.type);
+  let data;
+  try {
+    const buffer = await window.__seibuHdr;
+    if (!buffer) throw new Error("The HDR buffer is unavailable.");
+    data = new RGBELoader().parse(buffer);
+  } catch {
+    return new RGBELoader().loadAsync(url);
+  }
+  const texture = new THREE.DataTexture(data.data, data.width, data.height, data.format ?? THREE.RGBAFormat, data.type);
   texture.colorSpace = THREE.LinearSRGBColorSpace;
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;

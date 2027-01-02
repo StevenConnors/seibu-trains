@@ -320,7 +320,7 @@ function heroModelPath(file) {
 
 function scenePreloads(script, model, param, alternatives) {
   const link = `<link rel="preload" as="fetch" crossorigin href="${escapeHTML(assetUrl(model))}">`;
-  const hdrPreload = `<link rel="preload" as="fetch" crossorigin href="${assetUrl("/assets/railway.hdr")}">`;
+  const hdrScript = `<script>window.__seibuHdr = fetch("${escapeHTML(assetUrl("/assets/railway.hdr"))}").then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))).catch(() => {});</script>`;
   const posterPreload = script === "fleet"
     ? `<link rel="preload" as="image" fetchpriority="high" href="${assetUrl("/posters/001.webp")}">`
     : "";
@@ -341,7 +341,7 @@ function scenePreloads(script, model, param, alternatives) {
     "/assets/js/site.js",
     "/assets/js/track.js",
     `/assets/js/${script}.js`,
-  ].map(url => `<link rel="modulepreload" href="${assetUrl(url)}">`).concat(preload, hdrPreload, posterPreload).join("\n  ");
+  ].map(url => `<link rel="modulepreload" href="${assetUrl(url)}">`).concat(preload, hdrScript, posterPreload).join("\n  ");
 }
 
 function localizedName(train, lang) {
