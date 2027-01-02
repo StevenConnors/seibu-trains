@@ -14,7 +14,7 @@ const decay = (dt, seconds) => 1 - Math.exp(-dt / seconds);
 export function createCameras(ctx) {
   const { camera, canvas } = ctx;
   const pose = { position: V(-900, 900, 1700), target: V(), fov: 35, focus: 1800, pupil: 6 };
-  const rig = { mode: "table", options: {}, pose, tour: null, onChange: null };
+  const rig = { mode: "table", options: {}, pose, tour: null, onChange: null, get moving() { return Boolean(blend); } };
   const orbit = { target: V(0, 0, 40), yaw: -.42, pitch: .46, distance: 2300, want: { target: V(0, 0, 40), yaw: -.42, pitch: .46, distance: 2300 } };
   const offset = { yaw: 0, pitch: 0, zoom: 1, want: { yaw: 0, pitch: 0, zoom: 1 } };
   let clock = 0, blend = null, memory = {}, aspect = 16 / 9;

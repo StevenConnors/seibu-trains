@@ -15,4 +15,4 @@ createServer(async (request, response) => {
     response.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream", "cache-control": "no-store" });
     response.end(body);
   } catch { response.writeHead(404).end("Not found"); }
-}).listen(port, () => console.log(`http://localhost:${port}/simulator/`));
+}).listen(port, () => console.log(`http://localhost:${port}/ngauge/`));

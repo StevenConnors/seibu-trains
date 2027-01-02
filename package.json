@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:hero": "node scripts/create-hero.mjs",
+    "build:ground": "python3 scripts/bake-sim-ground.py",
     "serve": "node scripts/serve.mjs",
     "check:layouts": "node assets/js/sim/core/check.mjs"
   },

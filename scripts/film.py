@@ -44,7 +44,7 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--size", default="1920x1080")
     parser.add_argument("--url", default="")
-    parser.add_argument("--base", default="http://localhost:4173/simulator/")
+    parser.add_argument("--base", default="http://localhost:4173/ngauge/")
     parser.add_argument("--frames", default="/tmp/film")
     args = parser.parse_args()
     folder = pathlib.Path(args.frames)

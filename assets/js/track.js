@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breathe } from "./pace.js";
 
 // Fixed formation. Bake the broad under-car shadow and the tighter shadows of
 // the sleepers and rail feet in track coordinates, independent of camera angle.
@@ -47,7 +48,7 @@ function finish(params, length, ballast = false, nightColor) {
   return material;
 }
 
-function makeFadeTexture(length, span) {
+async function makeFadeTexture(length, span) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 256;
@@ -67,6 +68,7 @@ function makeFadeTexture(length, span) {
       pixels.data[pixel + 2] = alpha;
       pixels.data[pixel + 3] = 255;
     }
+    if (y % 16 === 15) await breathe();
   }
   context.putImageData(pixels, 0, 0);
   const texture = new THREE.CanvasTexture(canvas);
@@ -77,14 +79,15 @@ function makeFadeTexture(length, span) {
   return texture;
 }
 
-export function trackBed(length) {
+export async function trackBed(length) {
   const track = new THREE.Group();
   const span = length + frontExtension * 2;
   const middle = length / 2;
+  const fade = await makeFadeTexture(length, span);
   const bed = new THREE.Mesh(new THREE.PlaneGeometry(span, 3.5, Math.ceil(span / 1.5), 3),
     finish({
       color: 0xf4f2ea,
-      alphaMap: makeFadeTexture(length, span),
+      alphaMap: fade,
       transparent: true,
       depthWrite: false,
       opacity: .32,

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breathe } from "../../pace.js";
 import { GROUND } from "../sites.js";
 import { LAYER, rippleNormal, woodTexture } from "./textures.js";
 import { clamp, fbm, mix, noise, rectDistance, shadowOnly, smooth } from "./util.js";
@@ -7,7 +8,7 @@ const FASCIA = 9, CELL = 20;
 
 // Two RGBA maps across the board. A: road distance, soil, gravel, lushness.
 // B: paving, leaf litter, crop rows, damp/shade.
-function paintMasks(plan, trees) {
+export function paintMasks(plan, trees) {
   const nx = Math.round(plan.width / 2), ny = Math.round(plan.depth / 2);
   const a = new Uint8Array(nx * ny * 4), b = new Uint8Array(nx * ny * 4);
   const shade = new Float32Array(nx * ny);
@@ -53,8 +54,11 @@ function paintMasks(plan, trees) {
     a[o] = clamp(128 + road * 4, 0, 255); a[o + 1] = clamp(soil) * 255; a[o + 2] = clamp(gravel) * 255; a[o + 3] = lush * 255;
     b[o] = clamp(paving) * 255; b[o + 1] = clamp(litter) * 255; b[o + 2] = rows * 255; b[o + 3] = clamp(Math.max(damp, shade[o / 4] * .35)) * 255;
   }
-  return [a, b].map(data => {
-    const t = new THREE.DataTexture(data, nx, ny);
+  return { width: nx, height: ny, data: [a, b] };
+}
+function maskTextures({ width, height, data }) {
+  return data.map(pixels => {
+    const t = new THREE.DataTexture(pixels, width, height);
     Object.assign(t, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); return t;
   });
 }
@@ -104,12 +108,13 @@ const FRAGMENT = /* glsl */`
   diffuseColor.rgb = land.rgb * vec3(1., .985, .95);
 `;
 
-export function createGround(plan, layers, trees) {
+export async function createGround(plan, layers, trees, masks) {
   const group = new THREE.Group(), disposables = [];
   const w = plan.width - 2 * FASCIA + 2, d = plan.depth - 2 * FASCIA + 2;
   const nx = Math.round(w / CELL), ny = Math.round(d / CELL), cx = w / nx, cy = d / ny, x0 = -w / 2, y0 = -d / 2;
   const level = new Uint8Array(nx * ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!i) await breathe();
     let n = 1, lo = 1e9, hi = -1e9, detail = false;
     for (let v = 0; v <= 4; v++) for (let u = 0; u <= 4; u++) {
       const x = x0 + (i + u / 4) * cx, y = y0 + (j + v / 4) * cy, h = plan.height(x, y); lo = Math.min(lo, h); hi = Math.max(hi, h);
@@ -125,6 +130,7 @@ export function createGround(plan, layers, trees) {
     normal.set(height(x - 1.5, y) - height(x + 1.5, y), plan.terraces && rectDistance(x, y, plan.terraces.rect) < 8 ? 7 : 3, -(height(x, y - 1.5) - height(x, y + 1.5))).normalize(); normals.push(normal.x, normal.y, normal.z);
   };
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!i) await breathe();
     const n = level[j * nx + i], ox = x0 + i * cx, oy = y0 + j * cy, base = positions.length / 3;
     const near = (a, b) => a < 0 || b < 0 || a >= nx || b >= ny ? n : level[b * nx + a];
     const along = (m, t, f) => { const k = Math.min(m - 1, Math.floor(t * m)); return mix(f(k / m), f((k + 1) / m), t * m - k); };
@@ -156,7 +162,7 @@ export function createGround(plan, layers, trees) {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3)); geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3)); geometry.setIndex(index);
-  const [landA, landB] = paintMasks(plan, trees);
+  const [landA, landB] = maskTextures(masks ?? paintMasks(plan, trees));
   const material = new THREE.MeshStandardMaterial({ roughness: 1 });
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, { landA: { value: landA }, landB: { value: landB }, landAlbedo: { value: layers.albedo }, landNormal: { value: layers.normal }, boardSize: { value: new THREE.Vector2(plan.width, plan.depth) } });
@@ -171,6 +177,7 @@ export function createGround(plan, layers, trees) {
   const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true; group.add(mesh);
   const hill = [];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!i) await breathe();
     const at = (a, b) => { const x = x0 + (i + a) * cx, y = y0 + (j + b) * cy, h = height(x, y); return [x, h + GROUND - 2.5, -y, h]; }, q = [at(0, 0), at(1, 0), at(1, 1), at(0, 1)];
     if (Math.max(...q.map(p => p[3])) > 7) for (const k of [0, 1, 2, 0, 2, 3]) hill.push(...q[k].slice(0, 3));
   }

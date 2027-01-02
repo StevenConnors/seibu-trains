@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breathe } from "../../pace.js";
 import { GROUND } from "../sites.js";
 import { LEAF, leafCell } from "./textures.js";
 import { clamp, fbm, mix, noise, random, rectDistance, shadowOnly, smooth } from "./util.js";
@@ -192,13 +193,14 @@ function foliageMaterial(atlas, grass) {
   return material;
 }
 
-export function createPlants(plan, atlas, { trees, shrubs }, rng) {
+export async function createPlants(plan, atlas, { trees, shrubs }, rng) {
   const group = new THREE.Group(), material = foliageMaterial(atlas), grassMaterial = foliageMaterial(atlas, [430, 700]), cropMaterial = foliageMaterial(atlas, [1350, 1750]), sets = [], caster = new THREE.MeshBasicMaterial({ map: atlas, alphaTest: .4, side: THREE.DoubleSide }), disposables = [material, grassMaterial, cropMaterial, caster];
   const matrix = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = V(0, 1, 0), place = V(), size = V(), colour = new THREE.Color();
   const pose = item => { const s = item.scale; return new THREE.Matrix4().compose(place.set(item.x, plan.height(item.x, item.y) + GROUND - (item.kind === "shrub" ? .5 * s : .2), -item.y), turn.setFromAxisAngle(up, item.turn), size.set(s, s * item.stretch, s)); };
   const all = [...trees, ...shrubs]; for (const item of all) item.matrix = pose(item);
   let triangles = 0;
   for (const kind of Object.keys(SPECIES)) {
+    await breathe();
     const items = all.filter(item => item.kind === kind); if (!items.length) continue;
     const seed = kind.length * 101 + kind.charCodeAt(0), levels = [2, 1, 0].map(fine => {
       const geometry = SPECIES[kind](random(seed), fine).build(), mesh = new THREE.InstancedMesh(geometry, material, items.length);
@@ -219,6 +221,7 @@ export function createPlants(plan, atlas, { trees, shrubs }, rng) {
   const blade = (x, y, h, wide, tint, crop = "") => { const id = `${Math.floor(x / TILE)},${Math.floor(y / TILE)}${crop}`; if (!tiles.has(id)) tiles.set(id, []); tiles.get(id).push([x, y, h, wide, tint]); };
   const jitter = (c, k = .14) => { const m = rng.range(1 - k, 1 + k); return c.map(v => v * m * rng.range(.96, 1.04)); };
   for (let i = 0; i < plan.width * plan.depth / 46; i++) {
+    if (i % 500 === 0) await breathe();
     const x = rng.range(-.5, .5) * plan.width, y = rng.range(-.5, .5) * plan.depth, track = plan.track(x, y), via = plan.viaduct(x, y), n1 = fbm(x / 70, y / 70, 4, 3), n2 = fbm(x / 14, y / 14, 3, 13);
     const weeds = Math.max(smooth(36, 20, track), .8 * smooth(44, 22, via)), zone = plan.zoneAt(x, y);
     if (zone === "plaza" || zone === "shopping" || track < 15.5 || plan.street(x, y) < 1 || plan.building(x, y) < 1.5) continue;
@@ -229,6 +232,7 @@ export function createPlants(plan, atlas, { trees, shrubs }, rng) {
     const lush = clamp(.72 + (n1 - .5) * 2.1 + (n2 - .5) * .7 - weeds * .22), h = rng.range(1.1, 2.3) * mix(1, 1.75, weeds * rng()); blade(x, y, h, rng.range(2.4, 4), jitter([mix(.52, .36, lush), mix(.43, .44, lush), mix(.24, .15, lush)]));
   }
   for (const field of plan.fields) {
+    await breathe();
     const [x0, y0, x1, y1] = field.rect; if (field.kind !== "gold" && field.kind !== "veg") continue;
     const gold = field.kind === "gold", beds = [[.36, .46, .14], [.27, .41, .2], [.46, .52, .18], [.3, .34, .15]];
     for (let y = y0 + 2; y < y1; y += gold ? 3.6 : 6) { const bed = beds[Math.floor((y - y0) / 24) % 4]; for (let x = x0 + 2; x < x1; x += gold ? 4.1 : 4.4) { const px = x + rng.range(-.7, .7), py = y + rng.range(-.4, .4); if (field.sdf(px, py) > -2.2 || !gold && rng() < .08) continue; blade(px, py, gold ? rng.range(5, 6.4) : rng.range(1.8, 3), gold ? rng.range(4.4, 5.8) : rng.range(3, 4.6), jitter(gold ? [.66, .5, .17] : bed, .1), ",crop"); } }
@@ -240,6 +244,7 @@ export function createPlants(plan, atlas, { trees, shrubs }, rng) {
   for (const field of plan.fields) if (field.kind === "flooded") for (let y = field.rect[1] + 3; y < field.rect[3]; y += 5.2) for (let x = field.rect[0] + 3; x < field.rect[2]; x += 3.4) if (field.sdf(x, y) < -4) blade(x + rng.range(-.4, .4), y + rng.range(-.3, .3), rng.range(3.4, 4.6), 2.5, jitter([.3, .5, .13]), ",crop");
   const grass = [];
   for (const [id, list] of tiles) {
+    await breathe();
     const mesh = new THREE.InstancedMesh(tuftGeometry, id.endsWith("crop") ? cropMaterial : grassMaterial, list.length), [i, j] = id.split(",").map(Number);
     list.forEach(([x, y, h, wide, tint], n) => { mesh.setMatrixAt(n, matrix.compose(place.set(x, plan.height(x, y) + GROUND - .1, -y), turn.setFromAxisAngle(up, rng() * 6.283), size.set(wide, h, wide))); mesh.setColorAt(n, colour.setRGB(...tint)); });
     mesh.receiveShadow = true; mesh.frustumCulled = true; mesh.computeBoundingSphere(); mesh.boundingSphere.radius += 10; mesh.userData.centre = V((i + .5) * TILE, 0, -(j + .5) * TILE); mesh.userData.crop = id.endsWith("crop"); group.add(mesh); grass.push(mesh);

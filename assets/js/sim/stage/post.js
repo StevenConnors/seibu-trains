@@ -321,6 +321,13 @@ export function createPost({ renderer, scene, camera }) {
       }
     },
     maxCoc: height => height * .03,
+    // Programs depend on where the scene is drawn, so this sets up the same target as render().
+    compile() {
+      if (options?.post) renderer.setRenderTarget(targets.scene);
+      else { renderer.toneMapping = THREE.AgXToneMapping; renderer.setRenderTarget(null); }
+      const ready = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
+      return ready;
+    },
     // `lens` = { focus, aperture (entrance pupil, mm), exposure, bloom }
     render(lens) {
       if (!options?.post) {
