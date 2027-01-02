@@ -12,7 +12,7 @@ parser.add_argument("--url", default="")
 parser.add_argument("--js", default="")
 parser.add_argument("--run", type=float, default=0)
 parser.add_argument("--size", default="1600x900")
-parser.add_argument("--base", default="http://localhost:4173/simulator/")
+parser.add_argument("--base", default="http://localhost:4173/ngauge/")
 args = parser.parse_args()
 width, height = map(int, args.size.split("x"))
 with sync_playwright() as p:

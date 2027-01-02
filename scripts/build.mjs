@@ -406,7 +406,7 @@ function buildHome(lang) {
     SCENE_PRELOADS: scenePreloads("fleet", payload[0].hero, "focus",
       payload.slice(1).map((entry, index) => [index + 2, entry.hero])),
     HOME_URL: homePath(lang),
-    SIMULATOR_URL: lang === "ja" ? "/ja/simulator/" : "/simulator/",
+    SIMULATOR_URL: lang === "ja" ? "/ja/ngauge/" : "/ngauge/",
     SIMULATOR_LINK: text.simulatorLink,
     SIMULATOR_KICKER: text.simulatorKicker,
     SIMULATOR_TITLE: text.simulatorTitle,
@@ -595,8 +595,8 @@ const simulatorCopy = {
 };
 
 function buildSimulator(lang) {
-  const enPath = "/simulator/";
-  const jaPath = "/ja/simulator/";
+  const enPath = "/ngauge/";
+  const jaPath = "/ja/ngauge/";
   const path = lang === "ja" ? jaPath : enPath;
   const html = fill(readFileSync(join(root, "templates/simulator.html"), "utf8"), {
     LANG: lang,

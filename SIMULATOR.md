@@ -1,6 +1,6 @@
 # N-gauge simulator
 
-`/simulator/` runs the Seibu models on a layout of real Kato Unitrack pieces at 1:150 on 9 mm gauge.
+`/ngauge/` runs the Seibu models on a layout of real Kato Unitrack pieces at 1:150 on 9 mm gauge.
 One world unit is one millimetre on the layout. Rail head is at the piece's `z`; ground is -7.
 
 | Path under `assets/js/sim/` | Owns |
@@ -17,7 +17,7 @@ One world unit is one millimetre on the layout. Rail head is at the piece's `z`;
 Each module exports the function documented at the top of its `index.js`; `main.js` wires them.
 
 ```sh
-npm run build && npm run serve        # http://localhost:4173/simulator/
+npm run build && npm run serve        # http://localhost:4173/ngauge/
 python3 scripts/shot.py out.png --run 10 --js "sim.stage.setCamera('table')"
 ```
 

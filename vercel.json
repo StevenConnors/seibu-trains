@@ -67,7 +67,7 @@
       ]
     },
     {
-      "source": "/simulator/",
+      "source": "/ngauge/",
       "headers": [
         {
           "key": "Cache-Control",
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "source": "/ja/simulator/",
+      "source": "/ja/ngauge/",
       "headers": [
         {
           "key": "Cache-Control",

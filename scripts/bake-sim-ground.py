@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets/sim/ground"
-BASE = "http://localhost:4199/simulator/"
+BASE = "http://localhost:4199/ngauge/"
 ENCODING = {"edges": {"lossless": True, "quality": 100}, "masks": {"quality": 85}, "layers": {"quality": 85}, "foliage": {"quality": 90}}
 
 DRAW = """async () => {

@@ -76,7 +76,7 @@ export function createUI(app) {
   // ---- Header and panels
   const mapName = el("span"), mapButton = el("button.layout-picker", { type: "button", "aria-expanded": "false", onclick: () => show(open === "maps" ? null : "maps") }, mapName, icon("hide"));
   const other = lang === "ja" ? "en" : "ja";
-  const language = el("a.sim-language.mono", { href: lang === "ja" ? "/simulator/" : "/ja/simulator/", lang: other, hreflang: other, onclick: () => { language.href = language.getAttribute("href").split(/[?#]/)[0] + `?layout=${app.layoutId === "custom" ? "three-tatami" : app.layoutId}` + location.hash; } }, lang === "ja" ? "EN" : "日本語");
+  const language = el("a.sim-language.mono", { href: lang === "ja" ? "/ngauge/" : "/ja/ngauge/", lang: other, hreflang: other, onclick: () => { language.href = language.getAttribute("href").split(/[?#]/)[0] + `?layout=${app.layoutId === "custom" ? "three-tatami" : app.layoutId}` + location.hash; } }, lang === "ja" ? "EN" : "日本語");
   const panels = {};
   const tabs = el("nav.sim-tabs", { "aria-label": t("settings") });
   const title = el("h2", { tabindex: "-1" }), content = el("div.panel-body"), panel = el("aside.sim-panel", { hidden: true, "aria-labelledby": "panel-title" }, el("header", {}, title, iconButton("close", t("close"), () => show(null))), content);
