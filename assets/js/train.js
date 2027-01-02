@@ -46,6 +46,7 @@ let train;
 let track;
 let trackBuildGeneration = 0;
 let trackBuildPending = false;
+const warmedLiveries = new Set();
 let trainBounds;
 let leadCarBounds;
 let initialTrain;
@@ -134,6 +135,7 @@ async function addTrack() {
   trackBuildPending = true;
   try {
     const nextTrack = await trackBed(length);
+    await compileTrack(nextTrack);
     if (generation !== trackBuildGeneration) {
       disposeTrack(nextTrack);
       return;
@@ -157,6 +159,7 @@ async function rebuildTrack() {
   trackBuildPending = true;
   try {
     const nextTrack = await trackBed(length);
+    await compileTrack(nextTrack);
     if (generation !== trackBuildGeneration) {
       disposeTrack(nextTrack);
       return;
@@ -562,16 +565,26 @@ function disposeModel(root, glowMaterials = []) {
   });
 }
 
-async function compileScene(targetScene = scene) {
+async function compileScene(targetScene = scene, sceneForLights = targetScene) {
   if (typeof renderer.compileAsync === "function") {
     try {
-      await renderer.compileAsync(targetScene, camera);
+      await renderer.compileAsync(targetScene, camera, sceneForLights);
       return;
     } catch (error) {
       if (new URLSearchParams(location.search).has("debug")) console.warn("Async shader compilation failed; using compile().", error);
     }
   }
-  renderer.compile(targetScene, camera);
+  renderer.compile(targetScene, camera, sceneForLights);
+}
+
+async function compileTrack(trackRoot) {
+  const trackScene = new THREE.Scene();
+  trackScene.add(trackRoot);
+  try {
+    await compileScene(trackScene, scene);
+  } finally {
+    trackScene.remove(trackRoot);
+  }
 }
 
 async function loadTrain(url, firstLoad = false, generation = activeGeneration) {
@@ -694,12 +707,10 @@ async function startFullUpgrade() {
 }
 
 function scheduleAlternateLiveryWarmup() {
-  const alternate = data.liveries.find(item => item.glb && item.id !== activeLivery?.id);
-  if (!alternate) return;
-  const warm = async () => {
-    if (document.hidden || alternate.id === activeLivery?.id) return;
+  const warm = async livery => {
+    if (document.hidden || livery.id === activeLivery?.id) return;
     try {
-      const model = await loader.loadAsync(alternate.heroGlb || alternate.glb);
+      const model = await loader.loadAsync(livery.heroGlb || livery.glb);
       const root = model.scene;
       root.traverse(object => {
         for (const material of materialsOf(object)) {
@@ -720,8 +731,20 @@ function scheduleAlternateLiveryWarmup() {
       console.warn("Could not precompile the alternate livery.", error);
     }
   };
-  if (typeof requestIdleCallback === "function") requestIdleCallback(() => void warm(), { timeout: 2500 });
-  else window.setTimeout(() => void warm(), 1200);
+  document.querySelectorAll(".livery-button").forEach(button => {
+    const start = () => {
+      const livery = data.liveries.find(item => item.id === button.dataset.livery && item.glb);
+      if (!livery || livery.id === activeLivery?.id || document.hidden || warmedLiveries.has(livery.id)) return;
+      warmedLiveries.add(livery.id);
+      button.removeEventListener("pointerenter", start);
+      button.removeEventListener("focus", start);
+      button.removeEventListener("touchstart", start);
+      void warm(livery);
+    };
+    button.addEventListener("pointerenter", start);
+    button.addEventListener("focus", start);
+    button.addEventListener("touchstart", start, { passive: true });
+  });
 }
 
 stage.addEventListener("pointerdown", event => {

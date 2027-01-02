@@ -349,6 +349,16 @@ function addHeadlights(model, trainIndex) {
   void trainIndex;
 }
 
+const whiteAlphaMap = new THREE.DataTexture(
+  new Uint8Array([255, 255, 255, 255]),
+  1,
+  1,
+  THREE.RGBAFormat,
+);
+whiteAlphaMap.minFilter = THREE.NearestFilter;
+whiteAlphaMap.magFilter = THREE.NearestFilter;
+whiteAlphaMap.generateMipmaps = false;
+whiteAlphaMap.needsUpdate = true;
 let ballastFade;
 
 async function makeBallastFade() {
@@ -411,17 +421,17 @@ async function makeGuidewayFadeTexture(innerAtEnd) {
   return texture;
 }
 const guidewayExtensionTextures = [null, null];
-const guidewayExtensionMaterials = guidewayExtensionTextures.map(map => new THREE.MeshBasicMaterial({
+const guidewayExtensionMaterials = guidewayExtensionTextures.map(() => new THREE.MeshBasicMaterial({
   color: guidewayDayColor,
-  alphaMap: map,
+  alphaMap: whiteAlphaMap,
   transparent: true,
   opacity: 0,
   depthWrite: false,
   side: THREE.DoubleSide,
 }));
-const guidewayRailMaterials = guidewayExtensionTextures.map(map => new THREE.MeshBasicMaterial({
+const guidewayRailMaterials = guidewayExtensionTextures.map(() => new THREE.MeshBasicMaterial({
   color: guideRailDayColor,
-  alphaMap: map,
+  alphaMap: whiteAlphaMap,
   transparent: true,
   opacity: 0,
   depthWrite: false,
@@ -429,7 +439,7 @@ const guidewayRailMaterials = guidewayExtensionTextures.map(map => new THREE.Mes
 const ballastGeometry = new THREE.PlaneGeometry(ballastLength, ballastWidth);
 const ballastMaterial = new THREE.MeshBasicMaterial({
   color: paperColor,
-  alphaMap: ballastFade,
+  alphaMap: whiteAlphaMap,
   transparent: true,
   opacity: 0,
   depthWrite: false,
@@ -504,7 +514,7 @@ function buildTracks() {
   const railGeometry = new THREE.BoxGeometry(trackLength, .06, .045);
   railMaterial = new THREE.MeshStandardMaterial({
     color: railDayColor,
-    alphaMap: ballastFade,
+    alphaMap: whiteAlphaMap,
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -596,21 +606,16 @@ async function prepareTrackFadeTextures() {
 
   ballastMaterial.alphaMap = ballastFade;
   ballastMaterial.opacity = .28;
-  ballastMaterial.needsUpdate = true;
   railMaterial.alphaMap = ballastFade;
   railMaterial.opacity = .92;
-  railMaterial.needsUpdate = true;
   sleeperMaterial.opacity = .62;
-  sleeperMaterial.needsUpdate = true;
   guidewayExtensionMaterials.forEach((material, index) => {
     material.alphaMap = guidewayExtensionTextures[index];
     material.opacity = .88;
-    material.needsUpdate = true;
   });
   guidewayRailMaterials.forEach((material, index) => {
     material.alphaMap = guidewayExtensionTextures[index];
     material.opacity = .68;
-    material.needsUpdate = true;
   });
   scheduleRender();
 }
