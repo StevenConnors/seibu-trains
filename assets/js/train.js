@@ -100,12 +100,31 @@ function glaze(material, panorama) {
 function applyEnvironment(sky) {
   environment = sky;
   environment.mapping = THREE.EquirectangularReflectionMapping;
+  try {
+    renderer.initTexture(environment);
+  } catch (error) {
+    if (new URLSearchParams(location.search).has("debug")) console.warn("Could not upload the railway environment texture.", error);
+  }
   scene.environment = environment;
   for (const material of materialSet) {
     if (["driver", "windscreen", "window"].includes(material.name)) glaze(material, environment);
   }
   dirty = true;
   scheduleRender();
+}
+
+async function loadEnvironmentTexture(url) {
+  const response = await fetch(url, { mode: "cors", credentials: "same-origin" });
+  if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
+  const data = new RGBELoader().parse(await response.arrayBuffer());
+  const texture = new THREE.DataTexture(data.data, data.width, data.height, THREE.RGBAFormat, data.type);
+  texture.colorSpace = THREE.LinearSRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.flipY = true;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 function trackMaterialsOf(root) {
@@ -814,11 +833,23 @@ try {
       if (note) note.textContent = button.dataset.note;
     }
   });
-  initialTrain = loadTrain(initialLivery?.heroGlb ?? initialLivery?.glb ?? assetManifest.defaultModel, true, activeGeneration);
-  void new RGBELoader().loadAsync(assetManifest.railwayHdr).then(applyEnvironment).catch(error => {
+  const environmentPromise = loadEnvironmentTexture(assetManifest.railwayHdr).then(sky => {
+    applyEnvironment(sky);
+    return sky;
+  }).catch(error => {
     console.warn("Could not load railway lighting.", error);
+    return null;
   });
+  initialTrain = loadTrain(initialLivery?.heroGlb ?? initialLivery?.glb ?? assetManifest.defaultModel, true, activeGeneration);
   await initialTrain;
+  let environmentTimer = 0;
+  await Promise.race([
+    environmentPromise,
+    new Promise(resolve => {
+      environmentTimer = window.setTimeout(resolve, 2000);
+    }),
+  ]);
+  window.clearTimeout(environmentTimer);
   await compileScene();
   renderSuspended = false;
   time = targetTime;

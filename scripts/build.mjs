@@ -320,6 +320,10 @@ function heroModelPath(file) {
 
 function scenePreloads(script, model, param, alternatives) {
   const link = `<link rel="preload" as="fetch" crossorigin href="${escapeHTML(assetUrl(model))}">`;
+  const hdrPreload = `<link rel="preload" as="fetch" crossorigin href="${assetUrl("/assets/railway.hdr")}">`;
+  const posterPreload = script === "fleet"
+    ? `<link rel="preload" as="image" fetchpriority="high" href="${assetUrl("/posters/001.webp")}">`
+    : "";
   const versionedAlternatives = alternatives.map(([key, url]) => [key, assetUrl(url)]);
   const preload = alternatives.length ? `<template id="scene-model-preload">${link}</template>
   <script>{
@@ -337,7 +341,7 @@ function scenePreloads(script, model, param, alternatives) {
     "/assets/js/site.js",
     "/assets/js/track.js",
     `/assets/js/${script}.js`,
-  ].map(url => `<link rel="modulepreload" href="${assetUrl(url)}">`).concat(preload).join("\n  ");
+  ].map(url => `<link rel="modulepreload" href="${assetUrl(url)}">`).concat(preload, hdrPreload, posterPreload).join("\n  ");
 }
 
 function localizedName(train, lang) {
@@ -358,7 +362,7 @@ function posterFilename(hero) {
 }
 
 function posterMarkup() {
-  return `<img class="fleet-poster" id="fleet-poster" src="${assetUrl("/posters/001.webp")}" alt="" decoding="async">`;
+  return `<img class="fleet-poster" id="fleet-poster" src="${assetUrl("/posters/001.webp")}" alt="" decoding="async" fetchpriority="high">`;
 }
 
 function fleetIndex(lang) {

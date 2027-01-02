@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { trackPitch, trackRailOffset } from "./track.js";
 import { breathe } from "./pace.js";
@@ -141,7 +142,6 @@ let currentLoadState;
 let longTaskObserver;
 let firstHeroRenderAt = 0;
 let cameraFrameCount = 0;
-let baseCompilePromise = Promise.resolve();
 if (params.has("measure") && typeof PerformanceObserver !== "undefined" && PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
   longTaskObserver = new PerformanceObserver(list => {
     for (const entry of list.getEntries()) {
@@ -186,6 +186,14 @@ let modelQueueRunning = false;
 let queueStartupReady = false;
 let allModelsAllowed = false;
 let firstModelRendered = false;
+let initialFocusReady = false;
+let initialFocusPrepared = false;
+let initialFocusReadyAt = 0;
+let initialRevealRequested = false;
+let initialRevealTimer = 0;
+let environmentPromise = Promise.resolve(null);
+let environmentReady = false;
+let trackFadesReady = false;
 let initialMeasurement = Promise.resolve();
 let initialPromise;
 const failedModelLoads = new Set();
@@ -617,20 +625,89 @@ async function prepareTrackFadeTextures() {
     material.alphaMap = guidewayExtensionTextures[index];
     material.opacity = .68;
   });
+  for (const texture of [ballastFade, ...guidewayExtensionTextures]) {
+    try {
+      renderer.initTexture(texture);
+    } catch (error) {
+      if (params.has("measure")) console.warn("Could not upload a track fade texture.", error);
+    }
+  }
   scheduleRender();
 }
 
 function loadSceneAssets() {
   if (deferredStarted) return;
   deferredStarted = true;
-  const hdrPromise = import("three/addons/loaders/RGBELoader.js").then(({ RGBELoader }) => new RGBELoader().loadAsync(assetManifest.railwayHdr));
-  void Promise.all([prepareTrackFadeTextures(), hdrPromise]).then(([, hdr]) => {
+  void uploadTexturesWhenIdle([contactShadowTexture, groundGlowTexture, haloMaterial?.map], scheduleRender);
+}
+
+function loadSceneEnvironment() {
+  return loadEnvironmentTexture(assetManifest.railwayHdr).then(hdr => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
-    void uploadTexturesWhenIdle([hdr, ballastFade, ...guidewayExtensionTextures, contactShadowTexture, groundGlowTexture, haloMaterial?.map], () => {
-      scene.environment = hdr;
-      scheduleRender();
-    });
-  }).catch(error => console.error("Could not load fleet scene assets.", error));
+    try {
+      renderer.initTexture(hdr);
+    } catch (error) {
+      if (params.has("measure")) console.warn("Could not upload the railway environment texture.", error);
+    }
+    scene.environment = hdr;
+    environmentReady = true;
+    maybeRevealFirstModel();
+    scheduleRender();
+    return hdr;
+  }).catch(error => {
+    environmentReady = true;
+    console.error("Could not load fleet scene assets.", error);
+    maybeRevealFirstModel();
+    return null;
+  });
+}
+
+async function loadEnvironmentTexture(url) {
+  const response = await fetch(url, { mode: "cors", credentials: "same-origin" });
+  if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
+  const data = new RGBELoader().parse(await response.arrayBuffer());
+  const texture = new THREE.DataTexture(data.data, data.width, data.height, THREE.RGBAFormat, data.type);
+  texture.colorSpace = THREE.LinearSRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.flipY = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+async function waitForInitialEnvironment(modelReadyAt) {
+  if (environmentReady) return;
+  const remaining = 2000 - (performance.now() - modelReadyAt);
+  if (remaining <= 0) return;
+  let timer = 0;
+  await Promise.race([
+    environmentPromise,
+    new Promise(resolve => {
+      timer = window.setTimeout(resolve, remaining);
+    }),
+  ]);
+  window.clearTimeout(timer);
+}
+
+function maybeRevealFirstModel() {
+  if (firstModelRendered || initialRevealRequested || !initialFocusReady) return;
+  const remaining = 2000 - (performance.now() - initialFocusReadyAt);
+  if ((!environmentReady || !trackFadesReady) && remaining > 0) {
+    if (!initialRevealTimer) {
+      initialRevealTimer = window.setTimeout(() => {
+        initialRevealTimer = 0;
+        maybeRevealFirstModel();
+      }, remaining);
+    }
+    return;
+  }
+  if (!initialFocusPrepared) return;
+  window.clearTimeout(initialRevealTimer);
+  initialRevealTimer = 0;
+  initialRevealRequested = true;
+  document.documentElement.dataset.fleetLoadPhase = "waiting-for-first-frame";
+  scheduleRender();
 }
 
 function uploadTexturesWhenIdle(textures, onComplete = () => {}) {
@@ -813,10 +890,20 @@ function loadModel(index) {
     const textureUploadStartedAt = performance.now();
     await uploadModelTexturesWhenIdle(model);
     const textureUploadMs = Math.round(performance.now() - textureUploadStartedAt);
+    const initialFocusModel = !firstModelRendered && index === displayedFocusIndex;
+    const modelReadyAt = performance.now();
+    if (initialFocusModel) {
+      initialFocusReady = true;
+      initialFocusPrepared = false;
+      initialFocusReadyAt = modelReadyAt;
+      maybeRevealFirstModel();
+      await waitForInitialEnvironment(modelReadyAt);
+    } else if (!environmentReady) {
+      await environmentPromise;
+    }
     const compileScene = new THREE.Scene();
     compileScene.add(groups[index]);
     const compileStartedAt = performance.now();
-    await baseCompilePromise;
     if (typeof renderer.compileAsync === "function") {
       try {
         await renderer.compileAsync(compileScene, camera, scene);
@@ -859,9 +946,8 @@ function loadModel(index) {
     });
     document.documentElement.dataset.heroLoadTimeline = JSON.stringify(loadTimeline);
     if (!firstModelRendered && index === displayedFocusIndex) {
-      firstModelRendered = true;
-      posterLayer.classList.add("is-loaded");
-      document.documentElement.dataset.fleetLoadPhase = "first-model-ready";
+      initialFocusPrepared = true;
+      maybeRevealFirstModel();
     }
     if (displayedFocusIndex === index) loading.textContent = "";
     if (firstModelRendered) scheduleRender();
@@ -1186,7 +1272,7 @@ function publishScreenHeights() {
 }
 
 function scheduleRender() {
-  if (!renderer || frameId || !visible || document.hidden) return;
+  if (!renderer || frameId || !visible || document.hidden || (!firstModelRendered && !initialRevealRequested)) return;
   frameId = requestAnimationFrame(renderFrame);
 }
 
@@ -1198,7 +1284,7 @@ function cancelRender() {
 
 function renderFrame(time) {
   frameId = 0;
-  if (!renderer || !visible || document.hidden) return;
+  if (!renderer || !visible || document.hidden || (!firstModelRendered && !initialRevealRequested)) return;
   const frameTime = Number.isFinite(time) ? time : performance.now();
   const elapsed = lastFrame ? (frameTime - lastFrame) / 1000 : 1 / 60;
   const delta = Number.isFinite(elapsed)
@@ -1323,6 +1409,17 @@ function renderFrame(time) {
   updateLighting();
   const renderStartedAt = performance.now();
   renderer.render(scene, camera);
+  if (initialRevealRequested && !firstModelRendered) {
+    firstModelRendered = true;
+    initialRevealRequested = false;
+    posterLayer.classList.add("is-loaded");
+    canvas.classList.add("is-visible");
+    document.documentElement.dataset.fleetLoadPhase = "first-frame-rendered";
+    document.documentElement.dataset.fleetFirst3DRevealMs = String(Math.round(performance.now()));
+    initialMeasurement = params.has("measure") ? measureInitialLoad() : Promise.resolve();
+    scheduleIdle(loadSceneAssets);
+    void loadRemainingHeroes();
+  }
   if (firstModelRendered && !firstHeroRenderAt) firstHeroRenderAt = performance.now();
   const renderDuration = performance.now() - renderStartedAt;
   publishScreenHeights();
@@ -1554,7 +1651,6 @@ function initRenderer() {
   buildTracks();
   resizeRenderer();
   if (params.has("measure")) startupTimings.rendererSetupMs = Math.round(performance.now() - setupStartedAt);
-  baseCompilePromise = Promise.resolve();
 }
 
 function resizeRenderer() {
@@ -1707,16 +1803,17 @@ if (renderer) {
     nightTarget = event.detail.night ? 1 : 0;
     scheduleRender();
   });
+  environmentPromise = loadSceneEnvironment();
   initialPromise = loadModel(focusIndex);
-  const startupPromise = initialPromise.then(async () => {
-    initialMeasurement = params.has("measure") ? measureInitialLoad() : Promise.resolve();
-    document.documentElement.dataset.fleetLoadPhase = "waiting-for-first-frame";
-    await nextFrame();
-    document.documentElement.dataset.fleetLoadPhase = "first-frame-rendered";
-    scheduleIdle(loadSceneAssets);
-    loadRemainingHeroes();
+  void prepareTrackFadeTextures().then(() => {
+    trackFadesReady = true;
+    maybeRevealFirstModel();
+  }).catch(error => {
+    trackFadesReady = true;
+    console.error("Could not prepare fleet track fades.", error);
+    maybeRevealFirstModel();
   });
-  startupPromise.catch(error => console.error("Could not load the initial train.", error));
+  initialPromise.catch(error => console.error("Could not load the initial train.", error));
 
   const observer = new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
