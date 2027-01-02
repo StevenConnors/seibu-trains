@@ -101,7 +101,10 @@ export class Geo {
     g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.col, 3));
     for (const key in this.more) g.setAttribute(key, new THREE.Float32BufferAttribute(this.more[key], this.extras[key]));
-    g.setIndex(this.idx); return g;
+    g.setIndex(this.idx);
+    // Long-lived closures may still hold this builder, so let its arrays go.
+    this.pos = this.nor = this.uv = this.col = this.idx = []; this.more = {};
+    return g;
   }
 }
 export const rgb = hex => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };

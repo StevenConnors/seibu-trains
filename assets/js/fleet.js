@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { trackPitch, trackRailOffset } from "./track.js";
+import { breathe } from "./pace.js";
 
 const data = JSON.parse(document.getElementById("home-data").textContent);
 const assetManifest = JSON.parse(document.getElementById("asset-manifest").textContent);
@@ -348,33 +349,50 @@ function addHeadlights(model, trainIndex) {
   void trainIndex;
 }
 
-const ballastFadeCanvas = document.createElement("canvas");
-ballastFadeCanvas.width = 1024;
-ballastFadeCanvas.height = 256;
-const ballastFadeContext = ballastFadeCanvas.getContext("2d");
-const ballastFadePixels = ballastFadeContext.createImageData(ballastFadeCanvas.width, ballastFadeCanvas.height);
-const noseUV = (trackFrontExtension + ballastEdgeExtension) / ballastLength;
-for (let y = 0; y < ballastFadeCanvas.height; y++) {
-  const across = Math.abs(y / (ballastFadeCanvas.height - 1) * 2 - 1);
-  for (let x = 0; x < ballastFadeCanvas.width; x++) {
-    const u = x / (ballastFadeCanvas.width - 1);
-    const along = u < noseUV ? (noseUV - u) / noseUV : (u - noseUV) / (1 - noseUV);
-    const radius = Math.hypot(along, across);
-    const falloff = THREE.MathUtils.clamp((radius - .18) / .82, 0, 1);
-    const alpha = Math.round((1 - falloff * falloff * (3 - 2 * falloff)) * 255);
-    const pixel = (y * ballastFadeCanvas.width + x) * 4;
-    ballastFadePixels.data[pixel] = alpha;
-    ballastFadePixels.data[pixel + 1] = alpha;
-    ballastFadePixels.data[pixel + 2] = alpha;
-    ballastFadePixels.data[pixel + 3] = 255;
+const whiteAlphaMap = new THREE.DataTexture(
+  new Uint8Array([255, 255, 255, 255]),
+  1,
+  1,
+  THREE.RGBAFormat,
+);
+whiteAlphaMap.minFilter = THREE.NearestFilter;
+whiteAlphaMap.magFilter = THREE.NearestFilter;
+whiteAlphaMap.generateMipmaps = false;
+whiteAlphaMap.needsUpdate = true;
+let ballastFade;
+
+async function makeBallastFade() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 256;
+  const context = canvas.getContext("2d");
+  const pixels = context.createImageData(canvas.width, canvas.height);
+  const noseUV = (trackFrontExtension + ballastEdgeExtension) / ballastLength;
+  for (let y = 0; y < canvas.height; y++) {
+    const across = Math.abs(y / (canvas.height - 1) * 2 - 1);
+    for (let x = 0; x < canvas.width; x++) {
+      const u = x / (canvas.width - 1);
+      const along = u < noseUV ? (noseUV - u) / noseUV : (u - noseUV) / (1 - noseUV);
+      const radius = Math.hypot(along, across);
+      const falloff = THREE.MathUtils.clamp((radius - .18) / .82, 0, 1);
+      const alpha = Math.round((1 - falloff * falloff * (3 - 2 * falloff)) * 255);
+      const pixel = (y * canvas.width + x) * 4;
+      pixels.data[pixel] = alpha;
+      pixels.data[pixel + 1] = alpha;
+      pixels.data[pixel + 2] = alpha;
+      pixels.data[pixel + 3] = 255;
+    }
+    if (y % 16 === 15) await breathe();
   }
+  context.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  return texture;
 }
-ballastFadeContext.putImageData(ballastFadePixels, 0, 0);
-const ballastFade = new THREE.CanvasTexture(ballastFadeCanvas);
-ballastFade.minFilter = THREE.LinearMipmapLinearFilter;
-ballastFade.magFilter = THREE.LinearFilter;
-ballastFade.generateMipmaps = true;
-function makeGuidewayFadeTexture(innerAtEnd) {
+
+async function makeGuidewayFadeTexture(innerAtEnd) {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 128;
@@ -393,6 +411,7 @@ function makeGuidewayFadeTexture(innerAtEnd) {
       pixels.data[pixel + 2] = alpha;
       pixels.data[pixel + 3] = 255;
     }
+    if (y % 8 === 7) await breathe();
   }
   context.putImageData(pixels, 0, 0);
   const texture = new THREE.CanvasTexture(canvas);
@@ -401,31 +420,28 @@ function makeGuidewayFadeTexture(innerAtEnd) {
   texture.generateMipmaps = true;
   return texture;
 }
-const guidewayExtensionTextures = [
-  makeGuidewayFadeTexture(false),
-  makeGuidewayFadeTexture(true),
-];
-const guidewayExtensionMaterials = guidewayExtensionTextures.map(map => new THREE.MeshBasicMaterial({
+const guidewayExtensionTextures = [null, null];
+const guidewayExtensionMaterials = guidewayExtensionTextures.map(() => new THREE.MeshBasicMaterial({
   color: guidewayDayColor,
-  alphaMap: map,
+  alphaMap: whiteAlphaMap,
   transparent: true,
-  opacity: .88,
+  opacity: 0,
   depthWrite: false,
   side: THREE.DoubleSide,
 }));
-const guidewayRailMaterials = guidewayExtensionTextures.map(map => new THREE.MeshBasicMaterial({
+const guidewayRailMaterials = guidewayExtensionTextures.map(() => new THREE.MeshBasicMaterial({
   color: guideRailDayColor,
-  alphaMap: map,
+  alphaMap: whiteAlphaMap,
   transparent: true,
-  opacity: .68,
+  opacity: 0,
   depthWrite: false,
 }));
 const ballastGeometry = new THREE.PlaneGeometry(ballastLength, ballastWidth);
 const ballastMaterial = new THREE.MeshBasicMaterial({
   color: paperColor,
-  alphaMap: ballastFade,
+  alphaMap: whiteAlphaMap,
   transparent: true,
-  opacity: .28,
+  opacity: 0,
   depthWrite: false,
   side: THREE.DoubleSide,
 });
@@ -492,15 +508,15 @@ function buildTracks() {
   sleeperMaterial = new THREE.MeshBasicMaterial({
     color: sleeperDayColor,
     transparent: true,
-    opacity: .62,
+    opacity: 0,
     depthWrite: false,
   });
   const railGeometry = new THREE.BoxGeometry(trackLength, .06, .045);
   railMaterial = new THREE.MeshStandardMaterial({
     color: railDayColor,
-    alphaMap: ballastFade,
+    alphaMap: whiteAlphaMap,
     transparent: true,
-    opacity: .92,
+    opacity: 0,
     depthWrite: false,
     metalness: .72,
     roughness: .3,
@@ -509,9 +525,9 @@ function buildTracks() {
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
   const scale = new THREE.Vector3(1, 1, 1);
-  ballastFade.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  if (ballastFade) ballastFade.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
   for (const texture of guidewayExtensionTextures) {
-    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+    if (texture) texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
   }
   for (let trackIndex = 0; trackIndex < trains.length; trackIndex++) {
     if (trains[trackIndex].trackType === "guideway") continue;
@@ -579,16 +595,42 @@ function addGuidewayExtensions(group, length) {
   }
 }
 
+async function prepareTrackFadeTextures() {
+  ballastFade = await makeBallastFade();
+  await breathe();
+  guidewayExtensionTextures[0] = await makeGuidewayFadeTexture(false);
+  await breathe();
+  guidewayExtensionTextures[1] = await makeGuidewayFadeTexture(true);
+  ballastFade.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  for (const texture of guidewayExtensionTextures) texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+
+  ballastMaterial.alphaMap = ballastFade;
+  ballastMaterial.opacity = .28;
+  railMaterial.alphaMap = ballastFade;
+  railMaterial.opacity = .92;
+  sleeperMaterial.opacity = .62;
+  guidewayExtensionMaterials.forEach((material, index) => {
+    material.alphaMap = guidewayExtensionTextures[index];
+    material.opacity = .88;
+  });
+  guidewayRailMaterials.forEach((material, index) => {
+    material.alphaMap = guidewayExtensionTextures[index];
+    material.opacity = .68;
+  });
+  scheduleRender();
+}
+
 function loadSceneAssets() {
   if (deferredStarted) return;
   deferredStarted = true;
-  import("three/addons/loaders/RGBELoader.js").then(({ RGBELoader }) => new RGBELoader().loadAsync(assetManifest.railwayHdr)).then(hdr => {
+  const hdrPromise = import("three/addons/loaders/RGBELoader.js").then(({ RGBELoader }) => new RGBELoader().loadAsync(assetManifest.railwayHdr));
+  void Promise.all([prepareTrackFadeTextures(), hdrPromise]).then(([, hdr]) => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
-    void uploadTexturesWhenIdle([hdr, ballastFade, contactShadowTexture, groundGlowTexture, haloMaterial?.map], () => {
+    void uploadTexturesWhenIdle([hdr, ballastFade, ...guidewayExtensionTextures, contactShadowTexture, groundGlowTexture, haloMaterial?.map], () => {
       scene.environment = hdr;
       scheduleRender();
     });
-    }).catch(error => console.error("Could not load railway lighting.", error));
+  }).catch(error => console.error("Could not load fleet scene assets.", error));
 }
 
 function uploadTexturesWhenIdle(textures, onComplete = () => {}) {
@@ -1478,6 +1520,7 @@ function initRenderer() {
     setFallback();
     return;
   }
+  renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has("debug");
   if (params.has("measure")) startupTimings.rendererConstructorMs = Math.round(performance.now() - rendererStartedAt);
   const setupStartedAt = performance.now();
   posterLayer.setAttribute("aria-hidden", "true");

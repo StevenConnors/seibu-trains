@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breathe } from "../pace.js";
 import { seeded } from "./geo.js";
 
 const canvasTexture = (canvas, srgb, size) => {
@@ -88,9 +89,12 @@ float tNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(t
 `;
 export const WOOD = 0x322a24, CONCRETE_TIE = 0xbab8b0;
 
-export function createMaterials() {
+// The same on every map, so drawn once.
+let stone = null, crete = null;
+
+export async function createMaterials() {
   const uniforms = { uHeight: { value: 900 } };
-  const stone = ballast(1024, 30), crete = concrete(512);
+  stone ??= ballast(1024, 30); await breathe(); crete ??= concrete(512); await breathe();
   const owned = [];
   const own = m => (owned.push(m), m);
 

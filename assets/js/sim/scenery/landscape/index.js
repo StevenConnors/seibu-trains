@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { GROUND } from "../sites.js";
+import { breathe } from "../../pace.js";
+import { readMasks } from "./baked.js";
 import { createGround } from "./ground.js";
 import { planLandscape } from "./plan.js";
 import { createPlants, plantTrees } from "./plants.js";
@@ -8,20 +10,39 @@ import { foliageAtlas, groundLayers } from "./textures.js";
 import { createTraffic } from "./traffic.js";
 import { random } from "./util.js";
 
-// Baseboard, ground cover, relief, roads, trees, people and road vehicles.
-export async function createLandscape(ctx, network, site, footprints) {
-  const plan = planLandscape(network, site, ctx.sim.layoutId, footprints);
+// Ground and foliage textures are the same on every map, so they outlive map changes.
+let shared = null;
+function sharedTextures() {
+  shared ??= Promise.all([groundLayers(), foliageAtlas()]).then(([layers, atlas]) => ({ layers, atlas }));
+  shared.catch(() => { shared = null; });
+  return shared;
+}
+
+// Starts the downloads early; pass the result to createLandscape.
+export const loadTextures = layoutId => Promise.all([readMasks(layoutId), sharedTextures()]);
+
+// Where everything goes, before any geometry is made.
+export function planScene(network, site, layoutId, footprints) {
+  const plan = planLandscape(network, site, layoutId, footprints);
   const crossings = site.roads.filter(road => road.levelCrossing).map(road => crossingAt(network, road));
   plan.crossings = crossings; plan.ramps = crossings.flatMap(c => c.ramps);
-  const planting = plantTrees(plan, random(2024)), layers = groundLayers(), atlas = foliageAtlas();
-  const ground = createGround(plan, layers, planting.trees), plants = createPlants(plan, atlas, planting, random(7));
-  const props = createProps(ctx, plan, network, planting), traffic = createTraffic(ctx, plan, network, props);
+  return { plan, planting: plantTrees(plan, random(2024)) };
+}
+
+// Baseboard, ground cover, relief, roads, trees, people and road vehicles.
+export async function createLandscape(ctx, network, site, footprints, textures) {
+  const { plan, planting } = planScene(network, site, ctx.sim.layoutId, footprints); await breathe();
+  const [masks, { layers, atlas }] = await textures;
+  const ground = await createGround(plan, layers, planting.trees, masks); await breathe();
+  const plants = await createPlants(plan, atlas, planting, random(7)); await breathe();
+  const props = await createProps(ctx, plan, network, planting); await breathe();
+  const traffic = createTraffic(ctx, plan, network, props);
   const group = new THREE.Group(); group.name = "landscape"; group.userData = { plan, vehicles: traffic.vehicles };
   group.add(ground.group, plants.group, props.group, traffic.group);
   return {
     group, plan, counts: plants.counts,
     update(dt, state) { plants.update(ctx.camera); traffic.update(dt, state); props.update(dt, state); },
-    dispose() { for (const part of [ground, plants, props, traffic, layers.albedo, layers.normal, atlas]) part.dispose(); },
+    dispose() { for (const part of [ground, plants, props, traffic]) part.dispose(); },
   };
 }
 
